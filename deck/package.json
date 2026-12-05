@@ -1,0 +1,13 @@
+{
+  "name": "sahaj-idea-deck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Build script for the Sahaj idea-phase deck (PPTX)",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
+  }
+}

@@ -62,6 +62,7 @@ packages/
   guard/      PII scrubbing, injection scoring, output safety checks (no I/O)
   eval/       Sahaj-Bench types, dataset loader and report runner
   widget/     Lit + Shadow DOM embeddable assistant
+deck/         Native PPTX build for the 10-slide idea-phase deck (pptxgenjs)
 db/
   migrations/ Postgres 16 + pgvector schema (append-only versions, messages, audit)
   seed/       Deterministic local seed: site key, widget config, index pointer
@@ -161,10 +162,30 @@ two-key admin approval, and the full eval harness.
 | `pnpm typecheck`              | TypeScript across every workspace package         |
 | `pnpm test`                   | Vitest: contracts, AI mock, guard, eval, API      |
 | `pnpm bench`                  | Load the Sahaj-Bench smoke set and print a report |
+| `pnpm deck`                   | Rebuild the idea-phase PPTX (run `cd deck && npm install` once) |
 | `pnpm db:up` / `db:down`      | Compose Postgres (pgvector) + Redis               |
 | `pnpm db:migrate` / `db:seed` | Apply SQL migrations / dev seed                   |
 
 Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7**.
+
+---
+
+## Idea-phase deck
+
+The 10-slide AUreka deck is generated from source, not hand-edited:
+
+```bash
+cd deck
+npm install
+npm run build     # writes deck/sahaj-idea-deck.pptx
+```
+
+Every layer — including the architecture diagram — is native, editable PowerPoint geometry. Copy
+comes from `.context/`; illustrative values are labelled on the slide. The build has no network
+dependency and no reference to the running app.
+
+`python scripts/check_encoding.py` (from `deck/`) verifies that non-ASCII copy survived the OOXML
+round-trip and that every Devanagari run is explicitly assigned a Devanagari-capable font.
 
 ---
 
