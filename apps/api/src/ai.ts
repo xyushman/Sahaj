@@ -1,0 +1,63 @@
+import {
+  MockChatProvider,
+  MockEmbeddingProvider,
+  NoopRerankProvider,
+  createAiProviders,
+} from "@sahaj/ai";
+import type { AiConfig } from "@sahaj/ai";
+import { aiConfig } from "./config";
+
+function hasKeyForChat(config: AiConfig): boolean {
+  switch (config.chatProvider) {
+    case "gemini":
+      return Boolean(config.geminiApiKey);
+    case "grok":
+      return Boolean(config.xaiApiKey);
+    case "openai":
+      return Boolean(config.openaiApiKey);
+    case "bedrock":
+      return true;
+    case "mock":
+      return true;
+  }
+}
+
+function hasKeyForEmbeddings(config: AiConfig): boolean {
+  switch (config.embeddingProvider) {
+    case "gemini":
+      return Boolean(config.geminiApiKey);
+    case "openai":
+      return Boolean(config.openaiApiKey);
+    case "bedrock":
+      return true;
+    case "mock":
+      return true;
+  }
+}
+
+/**
+ * Fail safe: if a real provider is selected without its key, log loudly and use
+ * the deterministic mock so local dev never white-screens. Production should
+ * treat this as a misconfiguration at deploy time.
+ */
+function resolveConfig(): AiConfig {
+  const config = { ...aiConfig };
+
+  if (!hasKeyForChat(config)) {
+    console.warn(`[ai] CHAT_PROVIDER=${config.chatProvider} has no API key; falling back to mock.`);
+    config.chatProvider = "mock";
+  }
+
+  if (!hasKeyForEmbeddings(config)) {
+    console.warn(
+      `[ai] EMBEDDING_PROVIDER=${config.embeddingProvider} has no API key; falling back to mock.`,
+    );
+    config.embeddingProvider = "mock";
+  }
+
+  return config;
+}
+
+export const ai = createAiProviders(resolveConfig());
+
+export { MockChatProvider, MockEmbeddingProvider, NoopRerankProvider };

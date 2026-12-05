@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build
+dist/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# runtime
+var/
+.env
+.env.local
+.env.*.local
+
+# tooling
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# editors
+.idea/
+.vscode/*
+!.vscode/extensions.json

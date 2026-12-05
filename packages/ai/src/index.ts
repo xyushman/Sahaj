@@ -1,0 +1,104 @@
+import { BedrockChatProvider, BedrockEmbeddingProvider } from "./bedrock";
+import { GeminiChatProvider, GeminiEmbeddingProvider } from "./gemini";
+import {
+  MockChatProvider,
+  MockEmbeddingProvider,
+  MockRerankProvider,
+  NoopRerankProvider,
+} from "./mock";
+import { OpenAiCompatibleChatProvider, OpenAiEmbeddingProvider } from "./openai-compatible";
+import type {
+  AiConfig,
+  AiProviders,
+  ChatProvider,
+  EmbeddingProvider,
+  RerankProvider,
+} from "./types";
+
+export * from "./types";
+export * from "./prompt";
+export {
+  MockChatProvider,
+  MockEmbeddingProvider,
+  MockRerankProvider,
+  NoopRerankProvider,
+  deterministicVector,
+} from "./mock";
+export { GeminiChatProvider, GeminiEmbeddingProvider } from "./gemini";
+export { OpenAiCompatibleChatProvider, OpenAiEmbeddingProvider } from "./openai-compatible";
+
+export function createAiProviders(cfg: AiConfig): AiProviders {
+  return {
+    chat: createChatProvider(cfg),
+    embeddings: createEmbeddingProvider(cfg),
+    rerank: createRerankProvider(cfg),
+  };
+}
+
+function createChatProvider(cfg: AiConfig): ChatProvider {
+  switch (cfg.chatProvider) {
+    case "mock":
+      return new MockChatProvider();
+    case "gemini":
+      return new GeminiChatProvider({
+        apiKey: cfg.geminiApiKey ?? "",
+        chatModel: cfg.geminiChatModel,
+        embeddingModel: cfg.geminiEmbeddingModel,
+        embeddingDimensions: cfg.embeddingDimensions,
+      });
+    case "grok":
+      return new OpenAiCompatibleChatProvider({
+        label: "grok",
+        apiKey: cfg.xaiApiKey ?? "",
+        baseUrl: cfg.xaiBaseUrl,
+        chatModel: cfg.xaiChatModel,
+        embeddingDimensions: cfg.embeddingDimensions,
+      });
+    case "openai":
+      return new OpenAiCompatibleChatProvider({
+        label: "openai",
+        apiKey: cfg.openaiApiKey ?? "",
+        baseUrl: cfg.openaiBaseUrl,
+        chatModel: cfg.openaiChatModel,
+        embeddingModel: cfg.openaiEmbeddingModel,
+        embeddingDimensions: cfg.embeddingDimensions,
+      });
+    case "bedrock":
+      return new BedrockChatProvider();
+  }
+}
+
+function createEmbeddingProvider(cfg: AiConfig): EmbeddingProvider {
+  switch (cfg.embeddingProvider) {
+    case "mock":
+      return new MockEmbeddingProvider(cfg.embeddingDimensions);
+    case "gemini":
+      return new GeminiEmbeddingProvider({
+        apiKey: cfg.geminiApiKey ?? "",
+        chatModel: cfg.geminiChatModel,
+        embeddingModel: cfg.geminiEmbeddingModel,
+        embeddingDimensions: cfg.embeddingDimensions,
+      });
+    case "openai":
+      return new OpenAiEmbeddingProvider({
+        label: "openai",
+        apiKey: cfg.openaiApiKey ?? "",
+        baseUrl: cfg.openaiBaseUrl,
+        chatModel: cfg.openaiChatModel,
+        embeddingModel: cfg.openaiEmbeddingModel,
+        embeddingDimensions: cfg.embeddingDimensions,
+      });
+    case "bedrock":
+      return new BedrockEmbeddingProvider();
+  }
+}
+
+function createRerankProvider(cfg: AiConfig): RerankProvider {
+  switch (cfg.rerankProvider) {
+    case "mock":
+      return new MockRerankProvider();
+    case "none":
+    case "bedrock":
+      return new NoopRerankProvider();
+  }
+}

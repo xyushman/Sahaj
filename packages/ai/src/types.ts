@@ -1,0 +1,94 @@
+import type { Lang } from "@sahaj/types";
+
+export interface RetrievedChunk {
+  id: string;
+  title: string;
+  url: string;
+  text: string;
+  score: number;
+  pageType?: "html" | "pdf";
+}
+
+export interface ConversationTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface GenerationRequest {
+  message: string;
+  lang: Lang;
+  chunks: RetrievedChunk[];
+  /** Facts rendered as "product / attribute: value [chunk_id]". Numbers must come from here. */
+  facts?: string[];
+  history?: ConversationTurn[];
+}
+
+export interface GeneratedSegment {
+  text: string;
+  citations: string[];
+}
+
+export interface GeneratedHandoff {
+  kind: "secure_channel" | "human" | "official_page";
+  label: string;
+  url: string;
+  reason: string;
+}
+
+export interface GenerationResult {
+  segments: GeneratedSegment[];
+  followUps: string[];
+  confidence: number;
+  handoff?: GeneratedHandoff;
+}
+
+export interface ChatProvider {
+  readonly name: string;
+  generate(req: GenerationRequest): Promise<GenerationResult>;
+}
+
+export interface EmbeddingProvider {
+  readonly name: string;
+  readonly dimensions: number;
+  embed(texts: string[]): Promise<number[][]>;
+}
+
+export interface RerankProvider {
+  readonly name: string;
+  rerank(query: string, chunks: RetrievedChunk[], topN: number): Promise<RetrievedChunk[]>;
+}
+
+export interface AiProviders {
+  chat: ChatProvider;
+  embeddings: EmbeddingProvider;
+  rerank: RerankProvider;
+}
+
+export type ChatProviderName = "mock" | "gemini" | "grok" | "openai" | "bedrock";
+export type EmbeddingProviderName = "mock" | "gemini" | "openai" | "bedrock";
+export type RerankProviderName = "none" | "bedrock" | "mock";
+
+export interface AiConfig {
+  chatProvider: ChatProviderName;
+  embeddingProvider: EmbeddingProviderName;
+  rerankProvider: RerankProviderName;
+  geminiApiKey?: string;
+  geminiChatModel: string;
+  geminiEmbeddingModel: string;
+  xaiApiKey?: string;
+  xaiBaseUrl: string;
+  xaiChatModel: string;
+  openaiApiKey?: string;
+  openaiBaseUrl: string;
+  openaiChatModel: string;
+  openaiEmbeddingModel: string;
+  embeddingDimensions: number;
+}
+
+export class AiProviderError extends Error {
+  readonly code = "UPSTREAM_UNAVAILABLE";
+  constructor(message: string) {
+    super(message);
+    this.name = "AiProviderError";
+  }
+}

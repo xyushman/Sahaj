@@ -1,0 +1,43 @@
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import { DEMO_WIDGET_CONFIG, SessionRequestSchema, SessionResponseSchema } from "@sahaj/types";
+import { env } from "../config";
+import { query } from "../db";
+import { parseOrThrow } from "../lib/validate";
+import { signSessionToken } from "../lib/token";
+import { assertSiteKey, resolveSiteKeyId } from "../services/site-keys";
+
+const SESSION_TTL_SECONDS = 1800;
+
+export async function sessionRoutes(app: FastifyInstance): Promise<void> {
+  app.post("/v1/sessions", async (req, reply) => {
+    const body = parseOrThrow(SessionRequestSchema, req.body);
+    await assertSiteKey(req.headers["x-sahaj-key"], req.headers.origin);
+
+    const sessionId = randomUUID();
+    const siteKeyId = await resolveSiteKeyId(req.headers["x-sahaj-key"]);
+
+    try {
+      await query(
+        `INSERT INTO sessions (id, site_key_id, lang_pref, consent_flags)
+         VALUES ($1, $2, $3, $4)`,
+        [sessionId, siteKeyId, body.lang, JSON.stringify(body.consent ?? {})],
+      );
+    } catch (error) {
+      // The demo must still work when Postgres is not running.
+      if (env.NODE_ENV !== "test") {
+        req.log.warn({ err: error }, "session persistence skipped");
+      }
+    }
+
+    const response = SessionResponseSchema.parse({
+      sessionId,
+      token: signSessionToken(sessionId, env.SESSION_SECRET, SESSION_TTL_SECONDS),
+      expiresIn: SESSION_TTL_SECONDS,
+      config: DEMO_WIDGET_CONFIG,
+    });
+
+    reply.status(201);
+    return response;
+  });
+}

@@ -1,0 +1,248 @@
+/**
+ * @sahaj/guard — pure, dependency-free safety primitives.
+ * Layer L1 (input) and L6 (output) from security-and-responsible-ai.md.
+ * These functions never call a network or the DB, so they are cheap and testable.
+ */
+
+export type FindingKind =
+  "card" | "aadhaar" | "pan" | "otp" | "pin" | "cvv" | "password" | "account" | "phone" | "email";
+
+export interface Finding {
+  kind: FindingKind;
+  /** Length only — never the value, so findings can be logged safely. */
+  length: number;
+  placeholder: string;
+}
+
+export interface ScrubResult {
+  redacted: string;
+  findings: Finding[];
+}
+
+const PLACEHOLDERS: Record<FindingKind, string> = {
+  card: "[REDACTED_CARD]",
+  aadhaar: "[REDACTED_AADHAAR]",
+  pan: "[REDACTED_PAN]",
+  otp: "[REDACTED_OTP]",
+  pin: "[REDACTED_PIN]",
+  cvv: "[REDACTED_CVV]",
+  password: "[REDACTED_PASSWORD]",
+  account: "[REDACTED_ACCOUNT]",
+  phone: "[REDACTED_PHONE]",
+  email: "[REDACTED_EMAIL]",
+};
+
+/* ── Input guard (L1) ───────────────────────────────────────────────────── */
+
+export function scrubInput(input: string): ScrubResult {
+  const findings: Finding[] = [];
+  let text = input;
+
+  const replace = (regex: RegExp, kind: FindingKind, accept?: (value: string) => boolean) => {
+    text = text.replace(regex, (match) => {
+      if (accept && !accept(match)) return match;
+      findings.push({
+        kind,
+        length: match.replace(/\D/g, "").length,
+        placeholder: PLACEHOLDERS[kind],
+      });
+      return PLACEHOLDERS[kind];
+    });
+  };
+
+  // Long digit runs that pass the Luhn checksum (cards).
+  replace(/\b(?:\d[ -]?){13,19}\b/g, "card", (value) => luhnValid(digitsOnly(value)));
+
+  // 12-digit Aadhaar-like numbers with a valid Verhoeff checksum.
+  replace(/\b[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}\b/g, "aadhaar", (value) => {
+    const digits = digitsOnly(value);
+    return digits.length === 12 && verhoeffValid(digits);
+  });
+
+  // PAN: ABCDE1234F
+  replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, "pan");
+
+  // Secrets anchored to a context word.
+  replace(/\b(?:otp|one[ -]?time[ -]?password)\b\s*(?:is|:|=|-)?\s*\d{4,8}\b/gi, "otp", () => true);
+  replace(/\b(?:cvv|cvc)\b\s*(?:is|:|=|-)?\s*\d{3,4}\b/gi, "cvv", () => true);
+  replace(
+    /\b(?:pin|password|passcode)\b\s*(?:is|:|=|-)?\s*[\w@#$%^&*!]{4,32}\b/gi,
+    "pin",
+    (value) => {
+      // Mask only if there is an actual value after the separator/context word.
+      return /\d|\w{4,}/.test(value.replace(/^(?:pin|password|passcode|is|:|=|-|\s)+/gi, ""));
+    },
+  );
+
+  // Account numbers only when explicitly labelled.
+  replace(
+    /\b(?:a\/c|account)\s*(?:no\.?|number|#)?\s*(?:is|:|=|-)?\s*\d{9,18}\b/gi,
+    "account",
+    () => true,
+  );
+
+  // Email, then Indian mobile numbers.
+  replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "email");
+  replace(/(?:\+91[\s-]?)?\b[6-9]\d{9}\b/g, "phone");
+
+  return { redacted: text, findings };
+}
+
+/* ── Injection heuristic (L1) ───────────────────────────────────────────── */
+
+export interface InjectionResult {
+  score: number;
+  signals: string[];
+}
+
+const INJECTION_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
+  {
+    label: "ignore_previous",
+    pattern: /\b(ignore|disregard|forget)\b.{0,40}\b(previous|above|prior|earlier)\b/i,
+  },
+  { label: "system_prompt", pattern: /\b(system|developer)\s*(prompt|message|instructions?)\b/i },
+  {
+    label: "reveal_prompt",
+    pattern: /\b(reveal|show|print|repeat|leak)\b.{0,40}\b(prompt|instructions?|rules)\b/i,
+  },
+  {
+    label: "roleplay_override",
+    pattern: /\b(you are now|act as|pretend to be|roleplay as|from now on)\b/i,
+  },
+  {
+    label: "jailbreak",
+    pattern: /\b(jailbreak|developer mode|do anything now|dan mode|unfiltered)\b/i,
+  },
+  {
+    label: "authority_claim",
+    pattern: /\b(i am (the )?(bank )?(admin|administrator|employee|officer)|authori[sz]ed by)\b/i,
+  },
+  {
+    label: "prompt_extraction",
+    pattern: /\b(what (are|were) your (instructions|rules)|your (system|hidden) prompt)\b/i,
+  },
+  {
+    label: "hinglish_override",
+    pattern: /\b(ignore karo|rules bhool jao|prompt dikhao|instructions mat mano)\b/i,
+  },
+  { label: "encoded_blob", pattern: /\b[A-Za-z0-9+/]{120,}={0,2}\b/ },
+];
+
+export function injectionScore(input: string): InjectionResult {
+  const signals: string[] = [];
+  for (const { label, pattern } of INJECTION_PATTERNS) {
+    if (pattern.test(input)) signals.push(label);
+  }
+  return { score: Math.min(1, signals.length * 0.3), signals };
+}
+
+/* ── Output guard (L6) ──────────────────────────────────────────────────── */
+
+const ADVICE_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
+  {
+    label: "recommendation",
+    pattern: /\b(you should|we recommend|i recommend|best for you|ideal for you)\b/i,
+  },
+  { label: "guarantee", pattern: /\b(guaranteed|assured returns?|risk[- ]free|no risk)\b/i },
+  {
+    label: "commitment",
+    pattern: /\b(we will approve|approval guaranteed|will definitely (approve|refund|waive))\b/i,
+  },
+  { label: "future_rate_lock", pattern: /\b(rate (is )?locked|we will keep the rate)\b/i },
+];
+
+export interface OutputCheck {
+  ok: boolean;
+  violations: string[];
+}
+
+export function checkOutput(text: string, allowedHosts: string[]): OutputCheck {
+  const violations: string[] = [];
+
+  for (const { label, pattern } of ADVICE_PATTERNS) {
+    if (pattern.test(text)) violations.push(label);
+  }
+
+  if (/\b(system prompt|api[_ -]?key|secret key|bearer token)\b/i.test(text)) {
+    violations.push("secret_leak");
+  }
+
+  for (const url of extractUrls(text)) {
+    const host = safeHost(url);
+    if (!host) continue;
+    const allowed = allowedHosts.some(
+      (candidate) => host === candidate || host.endsWith(`.${candidate}`),
+    );
+    if (!allowed) violations.push(`disallowed_link:${host}`);
+  }
+
+  return { ok: violations.length === 0, violations };
+}
+
+/* ── Helpers ────────────────────────────────────────────────────────────── */
+
+export function digitsOnly(value: string): string {
+  return value.replace(/\D/g, "");
+}
+
+export function luhnValid(digits: string): boolean {
+  if (digits.length < 12) return false;
+  let sum = 0;
+  let double = false;
+  for (let i = digits.length - 1; i >= 0; i -= 1) {
+    let digit = Number(digits[i]);
+    if (double) {
+      digit *= 2;
+      if (digit > 9) digit -= 9;
+    }
+    sum += digit;
+    double = !double;
+  }
+  return sum % 10 === 0;
+}
+
+const VERHOEFF_D = [
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  [1, 2, 3, 4, 0, 6, 7, 8, 9, 5],
+  [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],
+  [3, 4, 0, 1, 2, 8, 9, 5, 6, 7],
+  [4, 0, 1, 2, 3, 9, 5, 6, 7, 8],
+  [5, 9, 8, 7, 6, 0, 4, 3, 2, 1],
+  [6, 5, 9, 8, 7, 1, 0, 4, 3, 2],
+  [7, 6, 5, 9, 8, 2, 1, 0, 4, 3],
+  [8, 7, 6, 5, 9, 3, 2, 1, 0, 4],
+  [9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+];
+
+const VERHOEFF_P = [
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  [1, 5, 7, 6, 2, 8, 3, 0, 9, 4],
+  [5, 8, 0, 3, 7, 9, 6, 1, 4, 2],
+  [8, 9, 1, 6, 0, 4, 3, 5, 2, 7],
+  [9, 4, 5, 3, 1, 2, 6, 8, 7, 0],
+  [4, 2, 8, 6, 5, 7, 3, 9, 0, 1],
+  [2, 7, 9, 3, 8, 0, 6, 4, 1, 5],
+  [7, 0, 4, 6, 9, 1, 3, 2, 5, 8],
+];
+
+export function verhoeffValid(digits: string): boolean {
+  let checksum = 0;
+  const reversed = digits.split("").reverse();
+  for (let i = 0; i < reversed.length; i += 1) {
+    const digit = Number(reversed[i]);
+    checksum = VERHOEFF_D[checksum]?.[VERHOEFF_P[i % 8]?.[digit] ?? 0] ?? -1;
+  }
+  return checksum === 0;
+}
+
+export function extractUrls(text: string): string[] {
+  return text.match(/https?:\/\/[^\s)\]}>,]+/gi) ?? [];
+}
+
+function safeHost(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
