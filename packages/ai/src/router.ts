@@ -25,7 +25,7 @@ export interface LocalRouterConfig {
   timeoutMs: number;
 }
 
-const ROUTER_SYSTEM_PROMPT = `You are the intent router for Sahaj, a banking information assistant that answers only from AU Bank's public website.
+export const ROUTER_SYSTEM_PROMPT = `You are the intent router for Sahaj, a banking information assistant that answers only from AU Bank's public website.
 
 Choose exactly one intent:
 - INFO: a factual question about published products, fees, documents, processes or policies.

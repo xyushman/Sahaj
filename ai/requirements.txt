@@ -1,0 +1,17 @@
+# Sahaj Unsloth training kit
+# Python 3.10–3.12 (3.13 is not supported by the CUDA stack yet).
+#
+# Install Unsloth first; it pins compatible versions of transformers/trl/peft:
+#   pip install "unsloth[cu121-torch250] @ git+https://github.com/unslothai/unsloth.git"
+# or follow https://docs.unsloth.ai/get-started/install-and-update for your CUDA.
+#
+# The scripts import these at runtime, so `--help` works before installation.
+unsloth
+datasets>=2.20
+accelerate>=0.34
+peft>=0.13
+transformers>=4.46
+trl>=0.12
+huggingface_hub>=0.26
+sentencepiece
+protobuf

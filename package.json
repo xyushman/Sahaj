@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "bench": "pnpm --filter @sahaj/eval bench",
+    "ai:data": "tsx ai/build_dataset.ts",
     "bench:offline": "pnpm --filter @sahaj/eval bench -- --offline",
     "deck": "node deck/build.mjs",
     "format": "prettier --write .",
