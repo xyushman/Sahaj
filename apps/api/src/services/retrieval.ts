@@ -1,33 +1,393 @@
+import type { Citation, Lang, SearchResult } from "@sahaj/types";
 import type { RetrievedChunk } from "@sahaj/ai";
-import { DEMO_CITATIONS, type Citation } from "@sahaj/types";
+import { cosineSimilarity } from "@sahaj/ai";
+import {
+  CORPUS_PAGES,
+  allChunks,
+  citationForChunk,
+  factsForChunks,
+  localizedSummary,
+  pageForChunk,
+  type CorpusChunk,
+  type CorpusFact,
+} from "@sahaj/corpus";
+import { ai } from "../ai";
+import { query as dbQuery } from "../db";
+import { normalizeQuery } from "./normalize";
 
-/**
- * Phase 1 demo retrieval over curated chunks.
- * Phase 2 swaps this for Postgres FTS + pgvector + RRF behind the same shape.
- */
-export function retrieveDemoChunks(query: string, limit = 4): RetrievedChunk[] {
-  const terms = query
-    .toLowerCase()
-    .split(/[^a-z0-9\u0900-\u097F]+/)
-    .filter((term) => term.length > 2);
+export interface RetrievalResult {
+  chunks: RetrievedChunk[];
+  citations: Map<string, Citation>;
+  facts: CorpusFact[];
+  bestScore: number;
+  source: "corpus" | "db";
+  tookMs: number;
+}
 
-  const scored = DEMO_CITATIONS.map((citation) => {
-    const haystack = `${citation.title} ${citation.snippet}`.toLowerCase();
-    const hits = terms.filter((term) => haystack.includes(term)).length;
+interface IndexedDoc {
+  chunk: CorpusChunk;
+  pageId: string;
+  title: string;
+  tokens: string[];
+  termFreq: Map<string, number>;
+  length: number;
+}
+
+interface Bm25Index {
+  docs: IndexedDoc[];
+  idf: Map<string, number>;
+  avgLength: number;
+}
+
+const index = buildIndex();
+const corpusVectors = new Map<string, number[]>();
+let corpusVectorsPromise: Promise<void> | undefined;
+let warnedDb = false;
+
+async function ensureCorpusVectors(): Promise<void> {
+  if (corpusVectors.size > 0) return;
+  corpusVectorsPromise ??= (async () => {
+    try {
+      const vectors = await ai.embeddings.embed(index.docs.map((doc) => docText(doc)));
+      index.docs.forEach((doc, i) => {
+        const vector = vectors[i];
+        if (vector && vector.length > 0) corpusVectors.set(doc.chunk.id, vector);
+      });
+    } catch {
+      // BM25 still works; leave the map empty so cosine contributes zero.
+    }
+  })();
+  await corpusVectorsPromise;
+}
+
+export async function retrieve(
+  rawQuery: string,
+  lang: Lang,
+  options: { limit?: number; minScore?: number } = {},
+): Promise<RetrievalResult> {
+  const startedAt = Date.now();
+  const limit = options.limit ?? 6;
+  const minScore = options.minScore ?? 0.12;
+  const normalized = normalizeQuery(rawQuery);
+  await ensureCorpusVectors();
+  const queryVector = await embedQuery(normalized.expandedText);
+
+  const fromDb = await retrieveFromDb(normalized.expandedText, queryVector, limit);
+  if (fromDb && fromDb.chunks.length > 0) {
     return {
-      id: citation.id,
-      title: citation.title,
-      url: citation.url,
-      text: citation.snippet,
-      score: 0.55 + hits * 0.1,
-      pageType: citation.pageType,
-    } satisfies RetrievedChunk;
+      ...fromDb,
+      facts: factsForChunks(fromDb.chunks.map((chunk) => chunk.id)),
+      bestScore: fromDb.chunks[0]?.score ?? 0,
+      source: "db",
+      tookMs: Date.now() - startedAt,
+    };
+  }
+
+  const bm25Scores = scoreBm25(index, normalized.expandedTokens);
+  const maxBm25 = bm25Scores.reduce((max, score) => Math.max(max, score), 0) || 1;
+
+  const scored = index.docs.map((doc, i) => {
+    const bm25 = bm25Scores[i] ?? 0;
+    const vector = cosineSimilarity(queryVector, corpusVectors.get(doc.chunk.id) ?? []);
+    const titleBonus = normalized.expandedTokens.some((term) =>
+      doc.title.toLowerCase().includes(term),
+    )
+      ? 0.05
+      : 0;
+    const keywordBonus = normalized.expandedTokens.some((term) =>
+      doc.chunk.keywords.some((keyword) => keyword.toLowerCase().includes(term)),
+    )
+      ? 0.04
+      : 0;
+    const score = clamp(0.56 * (bm25 / maxBm25) + 0.4 * Math.max(0, vector) + titleBonus + keywordBonus);
+    return { doc, bm25, vector, score };
   });
 
-  return scored.sort((a, b) => b.score - a.score).slice(0, limit);
+  const ranked = scored.sort((a, b) => b.score - a.score);
+  const strong = ranked.filter((entry) => entry.score >= minScore);
+
+  // Keep a small nearest-page fallback for the honest cannot_find state.
+  const picked = (strong.length > 0 ? strong : ranked.slice(0, 3)).slice(0, limit);
+
+  const chunks: RetrievedChunk[] = [];
+  const citations = new Map<string, Citation>();
+
+  for (const entry of picked) {
+    const page = pageForChunk(entry.doc.chunk.id);
+    if (!page) continue;
+    const citation = citationForChunk(entry.doc.chunk.id);
+    if (!citation) continue;
+    citations.set(citation.id, citation);
+    chunks.push({
+      id: entry.doc.chunk.id,
+      title: citation.title,
+      url: citation.url,
+      text: entry.doc.chunk.text,
+      score: round(entry.score),
+      pageType: page.pageType,
+      localized: {
+        hi: localizedSummary(page, "hi"),
+        hinglish: localizedSummary(page, "hinglish"),
+      },
+    });
+  }
+
+  return {
+    chunks,
+    citations,
+    facts: factsForChunks(chunks.map((chunk) => chunk.id)),
+    bestScore: chunks[0]?.score ?? 0,
+    source: "corpus",
+    tookMs: Date.now() - startedAt,
+  };
 }
 
-export function citationsByIds(ids: string[]): Citation[] {
-  const unique = [...new Set(ids)];
-  return DEMO_CITATIONS.filter((citation) => unique.includes(citation.id));
+export function searchOfficial(rawQuery: string, limit: number, lang: Lang = "en"): SearchResult[] {
+  const normalized = normalizeQuery(rawQuery);
+  const bm25Scores = scoreBm25(index, normalized.expandedTokens);
+  const maxBm25 = bm25Scores.reduce((max, score) => Math.max(max, score), 0) || 1;
+
+  const byPage = new Map<string, { score: number; chunk: CorpusChunk; pageTitle: string; url: string; snippet: string }>();
+
+  index.docs.forEach((doc, i) => {
+    const bm25 = bm25Scores[i] ?? 0;
+    if (bm25 <= 0) return;
+    const page = pageForChunk(doc.chunk.id);
+    if (!page) return;
+    const score = 0.6 * (bm25 / maxBm25) + 0.4;
+    const existing = byPage.get(page.id);
+    if (!existing || existing.score < score) {
+      byPage.set(page.id, {
+        score,
+        chunk: doc.chunk,
+        pageTitle: page.title,
+        url: page.url,
+        snippet: localizedSummary(page, lang),
+      });
+    }
+  });
+
+  return [...byPage.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((entry) => ({
+      title: entry.pageTitle,
+      url: entry.url,
+      snippet: entry.snippet,
+      score: round(Math.min(0.99, entry.score)),
+    }));
 }
+
+/* ── BM25 ───────────────────────────────────────────────────────────────── */
+
+function buildIndex(): Bm25Index {
+  const docs: IndexedDoc[] = allChunks().map((chunk) => {
+    const page = pageForChunk(chunk.id);
+    const title = page ? `${page.title} ${chunk.heading}` : chunk.heading;
+    const tokens = tokenizeForIndex(`${title} ${chunk.text} ${chunk.keywords.join(" ")}`);
+    const termFreq = new Map<string, number>();
+    for (const token of tokens) termFreq.set(token, (termFreq.get(token) ?? 0) + 1);
+    return {
+      chunk,
+      pageId: chunk.pageId,
+      title,
+      tokens,
+      termFreq,
+      length: tokens.length,
+    };
+  });
+
+  const df = new Map<string, number>();
+  for (const doc of docs) {
+    for (const token of new Set(doc.tokens)) df.set(token, (df.get(token) ?? 0) + 1);
+  }
+  const idf = new Map<string, number>();
+  const total = docs.length || 1;
+  for (const [token, count] of df) {
+    idf.set(token, Math.log(1 + (total - count + 0.5) / (count + 0.5)));
+  }
+  const avgLength = docs.reduce((sum, doc) => sum + doc.length, 0) / total;
+
+  return { docs, idf, avgLength };
+}
+
+function scoreBm25(current: Bm25Index, queryTokens: string[]): number[] {
+  const k1 = 1.4;
+  const b = 0.72;
+  return current.docs.map((doc) => {
+    let score = 0;
+    for (const token of queryTokens) {
+      const tf = doc.termFreq.get(token) ?? 0;
+      if (tf === 0) continue;
+      const idf = current.idf.get(token) ?? 0;
+      const denominator = tf + k1 * (1 - b + (b * doc.length) / (current.avgLength || 1));
+      score += idf * ((tf * (k1 + 1)) / denominator);
+    }
+    return score;
+  });
+}
+
+function tokenizeForIndex(text: string): string[] {
+  return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
+    .filter((token) => token.length > 1)
+    .map((token) => (token.length > 4 && token.endsWith("s") ? token.slice(0, -1) : token));
+}
+
+/* ── Embeddings ─────────────────────────────────────────────────────────── */
+
+async function embedQuery(text: string): Promise<number[]> {
+  try {
+    const [vector] = await ai.embeddings.embed([text]);
+    return vector ?? [];
+  } catch {
+    return [];
+  }
+}
+
+function docText(doc: IndexedDoc): string {
+  return `${doc.title} ${doc.chunk.text} ${doc.chunk.keywords.join(" ")}`;
+}
+
+/* ── Postgres hybrid retrieval (optional) ───────────────────────────────── */
+
+interface DbChunkRow {
+  id: string;
+  page_id: string;
+  title: string;
+  canonical_url: string;
+  content_type: "html" | "pdf";
+  text: string;
+  heading_path: string | null;
+  anchor: string | null;
+  last_seen_at: Date | null;
+  rank?: number;
+  score?: number;
+}
+
+async function retrieveFromDb(
+  expandedText: string,
+  queryVector: number[],
+  limit: number,
+): Promise<Omit<RetrievalResult, "facts" | "bestScore" | "source" | "tookMs"> | null> {
+  try {
+    const state = await dbQuery<{ active_index_version: number }>(
+      "SELECT active_index_version FROM index_state WHERE id = 1",
+    );
+    const indexVersion = state.rows[0]?.active_index_version;
+    if (!indexVersion) return null;
+
+    const vectorLiteral = queryVector.length > 0 ? `[${queryVector.join(",")}]` : null;
+
+    const ftsPromise = dbQuery<DbChunkRow>(
+      `SELECT c.id, c.page_id, p.title, p.canonical_url, p.content_type, c.text,
+              c.heading_path, c.anchor, p.last_seen_at,
+              ts_rank_cd(c.tsv, plainto_tsquery('simple', $2)) AS rank
+         FROM chunks c
+         JOIN pages p ON p.id = c.page_id
+        WHERE c.index_version = $1 AND c.tsv @@ plainto_tsquery('simple', $2)
+        ORDER BY rank DESC
+        LIMIT 30`,
+      [indexVersion, expandedText],
+    );
+
+    const vectorPromise = vectorLiteral
+      ? dbQuery<DbChunkRow>(
+          `SELECT c.id, c.page_id, p.title, p.canonical_url, p.content_type, c.text,
+                  c.heading_path, c.anchor, p.last_seen_at,
+                  1 - (c.embedding <=> $2::vector) AS score
+             FROM chunks c
+             JOIN pages p ON p.id = c.page_id
+            WHERE c.index_version = $1 AND c.embedding IS NOT NULL
+            ORDER BY c.embedding <=> $2::vector
+            LIMIT 30`,
+          [indexVersion, vectorLiteral],
+        )
+      : Promise.resolve({ rows: [] as DbChunkRow[] });
+
+    const [fts, vector] = await Promise.all([ftsPromise, vectorPromise]);
+    if (fts.rows.length === 0 && vector.rows.length === 0) return null;
+
+    const fused = new Map<string, { row: DbChunkRow; score: number; bm25: number; vector: number }>();
+
+    fts.rows.forEach((row, rank) => {
+      fused.set(row.id, {
+        row,
+        score: 1 / (60 + rank + 1),
+        bm25: row.rank ?? 0,
+        vector: 0,
+      });
+    });
+    vector.rows.forEach((row, rank) => {
+      const existing = fused.get(row.id);
+      const vectorScore = Math.max(0, row.score ?? 0);
+      if (existing) {
+        existing.score += 1 / (60 + rank + 1);
+        existing.vector = vectorScore;
+      } else {
+        fused.set(row.id, { row, score: 1 / (60 + rank + 1), bm25: 0, vector: vectorScore });
+      }
+    });
+
+    const top = [...fused.values()].sort((a, b) => b.score - a.score).slice(0, limit);
+    const maxFused = top[0]?.score ?? 1;
+
+    const chunks: RetrievedChunk[] = [];
+    const citations = new Map<string, Citation>();
+
+    for (const entry of top) {
+      const row = entry.row;
+      const citation: Citation = {
+        id: row.id,
+        title: `${row.title}${row.heading_path ? ` — ${row.heading_path}` : ""}`,
+        url: `${row.canonical_url}${row.anchor ? `#${row.anchor}` : ""}`,
+        snippet: row.text.slice(0, 240),
+        lastVerified: (row.last_seen_at ?? new Date()).toISOString(),
+        pageType: row.content_type,
+      };
+      citations.set(citation.id, citation);
+      chunks.push({
+        id: row.id,
+        title: citation.title,
+        url: citation.url,
+        text: row.text,
+        score: round(Math.min(1, 0.4 + (entry.score / (maxFused || 1)) * 0.6)),
+        pageType: row.content_type,
+      });
+    }
+
+    return { chunks, citations };
+  } catch (error) {
+    if (!warnedDb) {
+      warnedDb = true;
+      const message = error instanceof Error ? error.message : "unknown error";
+      console.warn(`[retrieval] Postgres retrieval unavailable, using corpus: ${message}`);
+    }
+    return null;
+  }
+}
+
+function clamp(value: number): number {
+  return Math.max(0, Math.min(1, value));
+}
+
+function round(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+/** Exported for the admin retrieval playground. */
+export function retrievalDebug(rawQuery: string): Array<{ id: string; title: string; score: number; bm25: number }> {
+  const normalized = normalizeQuery(rawQuery);
+  const bm25Scores = scoreBm25(index, normalized.expandedTokens);
+  const max = Math.max(...bm25Scores, 1);
+  return index.docs
+    .map((doc, i) => ({
+      id: doc.chunk.id,
+      title: doc.title,
+      score: round((bm25Scores[i] ?? 0) / max),
+      bm25: round(bm25Scores[i] ?? 0),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10);
+}
+
+export const CORPUS_PAGE_COUNT = CORPUS_PAGES.length;

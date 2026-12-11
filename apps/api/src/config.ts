@@ -24,9 +24,12 @@ const EnvSchema = z.object({
 
   SAHAJ_DEV_ALLOW_ANY_KEY: booleanish(true),
   SESSION_SECRET: z.string().default("dev-only-change-me"),
-  ALLOWED_ORIGINS: z.string().default("http://localhost:5173,http://localhost:5174"),
+  ADMIN_TOKEN: z.string().default("dev-admin-token"),
+  ALLOWED_ORIGINS: z
+    .string()
+    .default("http://localhost:5173,http://localhost:5174,http://localhost:5175"),
 
-  CHAT_PROVIDER: z.enum(["mock", "gemini", "grok", "openai", "bedrock"]).default("mock"),
+  CHAT_PROVIDER: z.enum(["mock", "gemini", "grok", "openai", "bedrock", "unsloth"]).default("mock"),
   EMBEDDING_PROVIDER: z.enum(["mock", "gemini", "openai", "bedrock"]).default("mock"),
   RERANK_PROVIDER: z.enum(["none", "bedrock", "mock"]).default("none"),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1024),
@@ -43,6 +46,26 @@ const EnvSchema = z.object({
   OPENAI_BASE_URL: z.string().default("https://api.openai.com/v1"),
   OPENAI_CHAT_MODEL: z.string().default("gpt-4o-mini"),
   OPENAI_EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
+
+  // Unsloth Desktop / Studio serve an OpenAI-compatible endpoint (default :8888).
+  UNSLOTH_BASE_URL: z.string().default("http://127.0.0.1:8888/v1"),
+  UNSLOTH_API_KEY: z.string().default("local"),
+  UNSLOTH_CHAT_MODEL: z.string().default("local-model"),
+
+  // Optional fine-tuned intent router served through the same local endpoint.
+  INTENT_PROVIDER: z.enum(["rules", "local"]).default("rules"),
+  INTENT_BASE_URL: z.string().optional(),
+  INTENT_MODEL: z.string().optional(),
+  INTENT_TIMEOUT_MS: z.coerce.number().int().positive().default(900),
+
+  RATE_LIMIT_ENABLED: booleanish(true),
+  RATE_LIMIT_PER_SESSION_PER_MIN: z.coerce.number().int().positive().default(15),
+  RATE_LIMIT_PER_IP_PER_MIN: z.coerce.number().int().positive().default(60),
+  ANSWER_CACHE_ENABLED: booleanish(true),
+  ANSWER_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+  RETRIEVAL_TOP_K: z.coerce.number().int().positive().default(6),
+  RETRIEVAL_MIN_SCORE: z.coerce.number().min(0).max(1).default(0.12),
+  VERIFIER_STRICT: booleanish(true),
 });
 
 export const env = EnvSchema.parse(process.env);
@@ -65,5 +88,8 @@ export const aiConfig: AiConfig = {
   openaiBaseUrl: env.OPENAI_BASE_URL,
   openaiChatModel: env.OPENAI_CHAT_MODEL,
   openaiEmbeddingModel: env.OPENAI_EMBEDDING_MODEL,
+  unslothBaseUrl: env.UNSLOTH_BASE_URL,
+  unslothApiKey: env.UNSLOTH_API_KEY,
+  unslothChatModel: env.UNSLOTH_CHAT_MODEL,
   embeddingDimensions: env.EMBEDDING_DIMENSIONS,
 };

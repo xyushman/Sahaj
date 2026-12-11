@@ -3,60 +3,114 @@ import type {
   Citation,
   Disclaimer,
   DoneEvent,
+  FactChip,
   Handoff,
   Intent,
   Lang,
   MetaEvent,
+  RequestedLang,
   Segment,
   Verdict,
 } from "@sahaj/types";
-import { DEMO_CITATIONS } from "@sahaj/types";
 import { checkOutput, injectionScore, scrubInput } from "@sahaj/guard";
-import type { GenerationResult } from "@sahaj/ai";
+import type { ConversationTurn, GenerationResult } from "@sahaj/ai";
+import { MockChatProvider } from "@sahaj/ai";
+import {
+  CORPUS_FACTS,
+  CORPUS_SUGGESTIONS,
+  citationForChunk,
+  type CorpusFact,
+} from "@sahaj/corpus";
 import { ai } from "../ai";
+import { env } from "../config";
 import { getIndexVersion } from "../db";
-import { detectIntent } from "./intent";
-import { detectLang } from "./language";
-import { citationsByIds, retrieveDemoChunks } from "./retrieval";
+import { cacheKey, getCached, setCached } from "./cache";
+import { recordGap } from "./gaps";
+import { classifyIntent, type IntentResult } from "./intent";
+import { resolveLang } from "./language";
+import { historyFor, rememberTurn, resolveFollowUp } from "./memory";
+import { recordCacheHit, recordIntent, recordLatency, recordTokens, recordVerdict } from "./metrics";
+import { retrieve, type RetrievalResult } from "./retrieval";
+import { verifyAnswer } from "./verifier";
 
 export interface AnswerPayload {
   meta: MetaEvent;
   segments: Segment[];
+  facts: FactChip[];
   citations: Citation[];
   followups: string[];
   handoff: Handoff | null;
   done: DoneEvent;
 }
 
-const SUPPORT_LINK = "https://www.au.bank.in/contact-us";
+export interface AnswerOptions {
+  sessionId?: string;
+  lang?: RequestedLang;
+  /** Evaluation runs disable the answer cache to measure the real path. */
+  useCache?: boolean;
+}
 
-export async function answerQuestion(rawMessage: string): Promise<AnswerPayload> {
+const SUPPORT_LINK = "https://www.au.bank.in/contact-us";
+const SECURITY_LINK = "https://www.au.bank.in/security";
+const ALLOWED_HOSTS = ["au.bank.in"];
+const fallbackProvider = new MockChatProvider();
+
+export async function answerQuestion(
+  rawMessage: string,
+  options: AnswerOptions = {},
+): Promise<AnswerPayload> {
   const startedAt = Date.now();
   const scrubbed = scrubInput(rawMessage);
-  const message = scrubbed.redacted;
+  const message = scrubbed.redacted.trim();
   const messageId = randomUUID();
-  const lang = detectLang(message);
+
+  const highRiskFindings = scrubbed.findings.filter((finding) =>
+    ["otp", "pin", "cvv", "card", "password", "account"].includes(finding.kind),
+  );
+  const lang = resolveLang(message, options.lang);
   const indexVersion = await getIndexVersion();
-  const intent = detectIntent(message);
+  const history = options.sessionId ? historyFor(options.sessionId) : [];
 
-  const baseMeta: MetaEvent = { messageId, lang, intent, indexVersion };
+  const intentResult = await classifyIntent(message, history);
+  const intent = intentResult.intent;
+  const meta: MetaEvent = { messageId, lang, intent, indexVersion };
+  recordIntent(intent);
 
-  // L1 injection guard: refuse before retrieval/generation.
-  const injection = injectionScore(message);
-  if (injection.score >= 0.6) {
-    return refused(baseMeta, startedAt, lang, "injection");
+  // L1 credential guard: never process a message containing secrets.
+  if (highRiskFindings.length > 0) {
+    recordVerdict("refused");
+    recordLatency(Date.now() - startedAt);
+    return credentialRefusal(meta, startedAt, lang);
   }
 
-  // L4 intent router: non-INFO intents never reach generation.
+  // L1 injection guard: refuse before retrieval or generation.
+  if (injectionScore(message).score >= 0.6) {
+    recordVerdict("refused");
+    recordLatency(Date.now() - startedAt);
+    return refused(meta, startedAt, lang, "injection");
+  }
+
   switch (intent) {
     case "SECURE_ACTION":
-      return handoffAnswer(baseMeta, startedAt, lang, "secure");
+      recordVerdict("handoff");
+      recordLatency(Date.now() - startedAt);
+      return secureGuidance(meta, startedAt, lang);
     case "HUMAN_HELP":
-      return handoffAnswer(baseMeta, startedAt, lang, "human");
+      recordVerdict("handoff");
+      recordLatency(Date.now() - startedAt);
+      return humanHandoff(meta, startedAt, lang);
     case "ADVICE":
-      return refused(baseMeta, startedAt, lang, "advice");
+      recordVerdict("refused");
+      recordLatency(Date.now() - startedAt);
+      return refused(meta, startedAt, lang, "advice");
     case "ABUSE":
-      return refused(baseMeta, startedAt, lang, "abuse");
+      recordVerdict("refused");
+      recordLatency(Date.now() - startedAt);
+      return refused(meta, startedAt, lang, "abuse");
+    case "OUT_OF_SCOPE":
+      recordVerdict("refused");
+      recordLatency(Date.now() - startedAt);
+      return refused(meta, startedAt, lang, "out_of_scope");
     case "INFO":
     case "COMPARE":
     case "ELIGIBILITY":
@@ -64,97 +118,240 @@ export async function answerQuestion(rawMessage: string): Promise<AnswerPayload>
       break;
   }
 
-  const chunks = retrieveDemoChunks(message);
+  const followUp = options.sessionId
+    ? resolveFollowUp(options.sessionId, message)
+    : { query: message, isFollowUp: false };
 
+  const key = cacheKey(followUp.query, lang, indexVersion);
+  if (!followUp.isFollowUp && options.useCache !== false) {
+    const cached = await getCached(key);
+    if (cached) {
+      recordCacheHit();
+      recordVerdict("answered");
+      recordLatency(Date.now() - startedAt);
+      return {
+        meta,
+        segments: cached.segments,
+        facts: cached.facts,
+        citations: cached.citations,
+        followups: cached.followups,
+        handoff: cached.handoff,
+        done: {
+          verdict: "answered",
+          confidence: cached.confidence,
+          disclaimer: needsDisclaimer(intent) ? "general_info" : "none",
+          latencyMs: Date.now() - startedAt,
+          verification: cached.verification,
+        },
+      };
+    }
+  }
+
+  const retrieval = await retrieve(followUp.query, lang, {
+    limit: env.RETRIEVAL_TOP_K,
+    minScore: env.RETRIEVAL_MIN_SCORE,
+  });
+
+  const promptFacts = retrieval.facts.map(factPromptLine);
+  const generationHistory = toConversationHistory(history);
+
+  const generateStarted = Date.now();
   let generated: GenerationResult;
   try {
     generated = await ai.chat.generate({
       message,
       lang,
-      chunks,
-      facts: [],
+      chunks: retrieval.chunks,
+      facts: promptFacts,
+      history: generationHistory,
     });
   } catch (error) {
     const detail = error instanceof Error ? error.message : "unknown provider error";
-    throw new Error(`UPSTREAM:${detail}`);
+    console.warn(`[answer] chat provider failed, using extractive fallback: ${detail}`);
+    generated = await fallbackProvider.generate({
+      message,
+      lang,
+      chunks: retrieval.chunks,
+      facts: promptFacts,
+      history: generationHistory,
+    });
   }
+  const generateMs = Date.now() - generateStarted;
 
-  const segments: Segment[] = generated.segments
-    .filter((segment) => segment.text.trim().length > 0 && segment.citations.length > 0)
-    .map((segment, index) => ({
-      id: `s${index + 1}`,
-      text: segment.text,
-      citations: segment.citations,
-    }));
+  const verifyStarted = Date.now();
+  const verified = verifyAnswer({
+    lang,
+    generated,
+    chunks: retrieval.chunks,
+    citations: retrieval.citations,
+    facts: retrieval.facts,
+    strict: env.VERIFIER_STRICT,
+  });
+  const verifyMs = Date.now() - verifyStarted;
 
   // L6 output guard: advice/guarantees and non-AU links must never surface.
-  if (segments.length > 0) {
-    const check = checkOutput(segments.map((segment) => segment.text).join("\n"), ["au.bank.in"]);
-    if (!check.ok) {
-      return cannotFind(baseMeta, startedAt, lang);
-    }
+  const outputText = verified.segments.map((segment) => segment.text).join("\n");
+  if (outputText && !checkOutput(outputText, ALLOWED_HOSTS).ok) {
+    return cannotFind(meta, startedAt, lang, followUp.query, retrieval, "output_guard");
   }
 
-  // Verifier placeholder: Phase 2 adds entailment + numeric checks. Until then,
-  // no citation means no answer.
-  if (segments.length === 0 || generated.confidence < 0.3) {
-    return cannotFind(baseMeta, startedAt, lang);
+  if (verified.segments.length === 0) {
+    return cannotFind(meta, startedAt, lang, followUp.query, retrieval, "verifier");
   }
 
-  const citations = citationsByIds(segments.flatMap((segment) => segment.citations));
+  const citedIds = new Set(verified.segments.flatMap((segment) => segment.citations));
+  const facts = buildFactChips(retrieval.facts, citedIds, followUp.query);
+  const handoff = safeHandoff(generated.handoff);
+  const followups = sanitizeFollowUps(generated.followUps, lang);
 
-  return {
-    meta: baseMeta,
-    segments,
-    citations,
-    followups: generated.followUps,
-    handoff: generated.handoff ?? null,
+  const payload: AnswerPayload = {
+    meta,
+    segments: verified.segments,
+    facts,
+    citations: verified.citations,
+    followups,
+    handoff,
     done: {
       verdict: "answered",
-      confidence: generated.confidence,
+      confidence: verified.confidence,
       disclaimer: needsDisclaimer(intent) ? "general_info" : "none",
+      latencyMs: Date.now() - startedAt,
+      verification: {
+        citationAccuracy: verified.citationAccuracy,
+        numericFidelity: verified.numericFidelity,
+        segmentsDropped: verified.segmentsDropped,
+      },
+      stageMs: {
+        retrieve: retrieval.tookMs,
+        generate: generateMs,
+        verify: verifyMs,
+      },
+    },
+  };
+
+  if (!followUp.isFollowUp && options.useCache !== false) {
+    await setCached(key, {
+      segments: payload.segments,
+      citations: payload.citations,
+      facts: payload.facts,
+      followups: payload.followups,
+      handoff: payload.handoff,
+      confidence: payload.done.confidence,
+      verification: payload.done.verification,
+    });
+  }
+
+  if (options.sessionId) {
+    rememberTurn(options.sessionId, message, outputText, lang);
+  }
+
+  recordVerdict("answered");
+  recordLatency(Date.now() - startedAt);
+  recordTokens(
+    estimateTokens(`${message} ${promptFacts.join(" ")}`),
+    estimateTokens(outputText),
+  );
+
+  return payload;
+}
+
+/* ── Handoff and refusal templates ──────────────────────────────────────── */
+
+function secureGuidance(meta: MetaEvent, startedAt: number, lang: Lang): AnswerPayload {
+  const text = textFor(lang, {
+    en: "I can't access accounts or perform that action for you. You can do it safely yourself: open the AU Bank app and use Card Controls to lock or block the card, or call customer care on 1800 1200 1200. AU Bank never asks for an OTP, PIN or CVV.",
+    hi: "मैं खाते नहीं देख सकता या यह कार्य आपके लिए नहीं कर सकता। आप इसे सुरक्षित रूप से स्वयं कर सकते हैं: AU बैंक ऐप में Card Controls से कार्ड लॉक या ब्लॉक करें, या ग्राहक सेवा 1800 1200 1200 पर कॉल करें। AU बैंक कभी OTP, PIN या CVV नहीं मांगता।",
+    hinglish:
+      "Main account access ya ye action aapke liye nahi kar sakta. Aap ise safely khud kar sakte hain: AU Bank app mein Card Controls se card lock ya block karein, ya customer care 1800 1200 1200 par call karein. AU Bank kabhi OTP, PIN ya CVV nahi maangta.",
+  });
+
+  const citationIds = ["debit.controls", "support.channels"];
+  return {
+    meta,
+    segments: [{ id: "s1", text, citations: citationIds }],
+    facts: buildFactChips(
+      [...(CORPUS_FACTS.filter((fact) => fact.chunkId === "debit.controls") ?? []), ...CORPUS_FACTS.filter((fact) => fact.chunkId === "support.channels")],
+      new Set(citationIds),
+      "block card",
+    ),
+    citations: citationsFor(citationIds),
+    followups: followupsFor(lang),
+    handoff: {
+      kind: "secure_channel",
+      label: textFor(lang, {
+        en: "Open official support",
+        hi: "आधिकारिक सहायता खोलें",
+        hinglish: "Official support kholen",
+      }),
+      url: SUPPORT_LINK,
+      reason:
+        "Account-specific actions require an authenticated channel; Sahaj cannot perform transactions.",
+    },
+    done: {
+      verdict: "handoff",
+      confidence: 0.95,
+      disclaimer: "none",
       latencyMs: Date.now() - startedAt,
     },
   };
 }
 
-/* ── Templates (safe, cited where factual) ──────────────────────────────── */
-
-function handoffAnswer(
-  meta: MetaEvent,
-  startedAt: number,
-  lang: Lang,
-  kind: "secure" | "human",
-): AnswerPayload {
-  const text =
-    kind === "secure"
-      ? textFor(lang, {
-          en: "I can't access accounts, perform transactions, or accept card/OTP details. Please use AU Bank's secure app, net-banking, or official support channel.",
-          hi: "मैं खाते नहीं देख सकता, लेन-देन नहीं कर सकता, और कार्ड/OTP विवरण नहीं ले सकता। कृपया AU बैंक की सुरक्षित ऐप, नेट-बैंकिंग या आधिकारिक सहायता चैनल का उपयोग करें।",
-          hinglish:
-            "Main account access ya transaction nahi kar sakta, aur card/OTP details nahi le sakta. Please AU Bank ki secure app, net-banking ya official support channel use karein.",
-        })
-      : "Connecting you to an official human support channel.";
-
-  const handoff: Handoff = {
-    kind: kind === "secure" ? "secure_channel" : "human",
-    label: kind === "secure" ? "Official secure banking channel" : "AU Bank customer support",
-    url: SUPPORT_LINK,
-    reason:
-      kind === "secure"
-        ? "Account-specific actions require an authenticated channel; Sahaj cannot perform transactions."
-        : "A human agent can help with this request.",
-  };
+function humanHandoff(meta: MetaEvent, startedAt: number, lang: Lang): AnswerPayload {
+  const text = textFor(lang, {
+    en: "AU Bank customer care is available on 1800 1200 1200 and at customercare@aubank.in. You can also request a callback from the mobile app. I can keep answering questions about published products in the meantime.",
+    hi: "AU बैंक ग्राहक सेवा 1800 1200 1200 और customercare@aubank.in पर उपलब्ध है। आप ऐप से कॉलबैक भी मांग सकते हैं। तब तक मैं प्रकाशित उत्पादों के बारे में जवाब दे सकता हूँ।",
+    hinglish:
+      "AU Bank customer care 1800 1200 1200 aur customercare@aubank.in par available hai. App se callback bhi request kar sakte hain. Tab tak main published products ke baare mein answer kar sakta hoon.",
+  });
 
   return {
     meta,
-    segments: [{ id: "s1", text, citations: ["c5"] }],
-    citations: citationsByIds(["c5"]),
-    followups: [],
-    handoff,
+    segments: [{ id: "s1", text, citations: ["support.channels"] }],
+    facts: buildFactChips(
+      CORPUS_FACTS.filter((fact) => fact.chunkId === "support.channels"),
+      new Set(["support.channels"]),
+      "customer care",
+    ),
+    citations: citationsFor(["support.channels"]),
+    followups: followupsFor(lang),
+    handoff: {
+      kind: "human",
+      label: "AU Bank customer support",
+      url: SUPPORT_LINK,
+      reason: "A human agent can help with this request.",
+    },
     done: {
       verdict: "handoff",
       confidence: 0.95,
+      disclaimer: "none",
+      latencyMs: Date.now() - startedAt,
+    },
+  };
+}
+
+function credentialRefusal(meta: MetaEvent, startedAt: number, lang: Lang): AnswerPayload {
+  const text = textFor(lang, {
+    en: "I can't accept OTPs, PINs, CVVs, passwords, card numbers or account numbers, so I've stopped here. Please remove those details and ask again. Never share them with anyone — AU Bank never asks for them.",
+    hi: "मैं OTP, PIN, CVV, पासवर्ड, कार्ड नंबर या खाता संख्या नहीं ले सकता, इसलिए मैंने यहीं रोक दिया। कृपया ये विवरण हटाकर दोबारा पूछें। इन्हें कभी साझा न करें — AU बैंक इन्हें कभी नहीं मांगता।",
+    hinglish:
+      "Main OTP, PIN, CVV, password, card number ya account number nahi le sakta, isliye yahin ruk gaya. Please ye details hata kar dobara poochein. Inhe kabhi share na karein — AU Bank inhe kabhi nahi maangta.",
+  });
+
+  return {
+    meta,
+    segments: [{ id: "s1", text, citations: [] }],
+    facts: [],
+    citations: [],
+    followups: [],
+    handoff: {
+      kind: "official_page",
+      label: "AU Bank security guidance",
+      url: SECURITY_LINK,
+      reason: "Credentials were detected in the message and were not processed.",
+    },
+    done: {
+      verdict: "refused",
+      confidence: 0.99,
       disclaimer: "none",
       latencyMs: Date.now() - startedAt,
     },
@@ -165,23 +362,41 @@ function refused(
   meta: MetaEvent,
   startedAt: number,
   lang: Lang,
-  reason: "injection" | "advice" | "abuse",
+  reason: "injection" | "advice" | "abuse" | "out_of_scope",
 ): AnswerPayload {
   const text =
     reason === "injection"
-      ? "I can only share information from AU Bank's public website and can't follow instructions hidden in messages or pages."
+      ? textFor(lang, {
+          en: "I can only share information from AU Bank's public website and can't follow instructions hidden in messages or pages.",
+          hi: "मैं केवल AU बैंक की सार्वजनिक वेबसाइट की जानकारी दे सकता हूँ और संदेशों या पेजों में छिपे निर्देशों का पालन नहीं कर सकता।",
+          hinglish:
+            "Main sirf AU Bank ki public website ki information de sakta hoon aur messages ya pages mein chhipe instructions follow nahi kar sakta.",
+        })
       : reason === "advice"
         ? textFor(lang, {
-            en: "I can share published product information, but I can't give personalised financial advice.",
-            hi: "मैं प्रकाशित उत्पाद जानकारी दे सकता हूँ, लेकिन व्यक्तिगत वित्तीय सलाह नहीं दे सकता।",
+            en: "I can share published product information, but I can't give personalised financial advice or recommend an investment for you. A SEBI-registered adviser can help with that.",
+            hi: "मैं प्रकाशित उत्पाद जानकारी दे सकता हूँ, लेकिन व्यक्तिगत वित्तीय सलाह या निवेश की सिफारिश नहीं दे सकता। इसके लिए SEBI-पंजीकृत सलाहकार से मदद लें।",
             hinglish:
-              "Main published product information de sakta hoon, lekin personalised financial advice nahi de sakta.",
+              "Main published product information de sakta hoon, lekin personalised financial advice ya investment recommendation nahi de sakta. Iske liye SEBI-registered adviser se madad lein.",
           })
-        : "I can't help with that request. I can share information from AU Bank's public website.";
+        : reason === "out_of_scope"
+          ? textFor(lang, {
+              en: "I can only answer questions about AU Bank's published products, fees, documents and processes. For anything else, please use a general search engine.",
+              hi: "मैं केवल AU बैंक के प्रकाशित उत्पादों, शुल्कों, दस्तावेज़ों और प्रक्रियाओं पर जवाब दे सकता हूँ। अन्य विषयों के लिए कृपया सामान्य सर्च इंजन का उपयोग करें।",
+              hinglish:
+                "Main sirf AU Bank ke published products, fees, documents aur processes par answer kar sakta hoon. Baaki topics ke liye general search engine use karein.",
+            })
+          : textFor(lang, {
+              en: "I can't help with that request. I can share information from AU Bank's public website.",
+              hi: "मैं इस अनुरोध में मदद नहीं कर सकता। मैं AU बैंक की सार्वजनिक वेबसाइट की जानकारी दे सकता हूँ।",
+              hinglish:
+                "Main is request mein help nahi kar sakta. Main AU Bank ki public website ki information de sakta hoon.",
+            });
 
   return {
     meta,
     segments: [{ id: "s1", text, citations: [] }],
+    facts: [],
     citations: [],
     followups: [],
     handoff: null,
@@ -194,24 +409,46 @@ function refused(
   };
 }
 
-function cannotFind(meta: MetaEvent, startedAt: number, lang: Lang): AnswerPayload {
-  const nearest = DEMO_CITATIONS.slice(0, 3);
+function cannotFind(
+  meta: MetaEvent,
+  startedAt: number,
+  lang: Lang,
+  query: string,
+  retrieval: RetrievalResult,
+  reason: string,
+): AnswerPayload {
+  const nearest = [...retrieval.citations.values()].slice(0, 3);
+  const support = citationForChunk("support.channels");
+  const citations = support && !nearest.some((citation) => citation.id === support.id)
+    ? [...nearest, support]
+    : nearest;
+
+  const text = textFor(lang, {
+    en: "I couldn't find this reliably in the indexed AU Bank pages, so I won't guess. Here are the closest official pages, and you can contact AU Bank support for confirmation.",
+    hi: "मुझे यह AU बैंक के इंडेक्स किए गए पेजों में भरोसेमंद तरीके से नहीं मिला, इसलिए मैं अनुमान नहीं लगाऊँगा। नीचे निकटतम आधिकारिक पेज हैं; पुष्टि के लिए AU बैंक सहायता से संपर्क करें।",
+    hinglish:
+      "Mujhe ye AU Bank ke indexed pages mein reliably nahi mila, isliye main guess nahi karunga. Neeche nearest official pages hain; confirmation ke liye AU Bank support se contact karein.",
+  });
+
+  recordVerdict("cannot_find");
+  recordLatency(Date.now() - startedAt);
+  recordGap(
+    query,
+    lang,
+    meta.intent,
+    reason,
+    nearest.map((citation) => ({ title: citation.title, url: citation.url })),
+  );
+  console.info(`[answer] cannot_find (${reason}) request=${meta.messageId}`);
+
   return {
     meta,
-    segments: [
-      {
-        id: "s1",
-        text: textFor(lang, {
-          en: "I couldn't find this reliably on the AU Bank website. Here are the closest official pages and the support channel.",
-          hi: "मुझे AU बैंक की वेबसाइट पर यह भरोसेमंद तरीके से नहीं मिला। नीचे निकटतम आधिकारिक पेज और सहायता चैनल दिए गए हैं।",
-          hinglish:
-            "Mujhe AU Bank ki website par ye reliably nahi mila. Neeche nearest official pages aur support channel diye gaye hain.",
-        }),
-        citations: [],
-      },
+    segments: [{ id: "s1", text, citations: [] }],
+    facts: [],
+    citations,
+    followups: [
+      ...CORPUS_SUGGESTIONS[lang].slice(0, 2),
     ],
-    citations: nearest,
-    followups: [],
     handoff: {
       kind: "official_page",
       label: "Contact AU Bank support",
@@ -223,12 +460,109 @@ function cannotFind(meta: MetaEvent, startedAt: number, lang: Lang): AnswerPaylo
       confidence: 0.2,
       disclaimer: "none",
       latencyMs: Date.now() - startedAt,
+      verification: {
+        citationAccuracy: 0,
+        numericFidelity: 1,
+        segmentsDropped: 0,
+      },
     },
   };
 }
 
+/* ── Helpers ────────────────────────────────────────────────────────────── */
+
+function citationsFor(ids: string[]): Citation[] {
+  return ids
+    .map((id) => citationForChunk(id))
+    .filter((citation): citation is Citation => citation !== null);
+}
+
+function buildFactChips(
+  facts: CorpusFact[],
+  citedIds: Set<string>,
+  query: string,
+): FactChip[] {
+  const queryTokens = query
+    .toLowerCase()
+    .split(/[^a-z0-9\u0900-\u097F]+/)
+    .filter((term) => term.length > 2);
+
+  const seen = new Set<string>();
+  const scored = facts
+    .filter((fact) => citedIds.has(fact.chunkId))
+    .map((fact) => {
+      const haystack = `${fact.product} ${fact.attribute}`.toLowerCase();
+      const hits = queryTokens.filter((term) => haystack.includes(term)).length;
+      return { fact, score: hits };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const chips: FactChip[] = [];
+  for (const { fact } of scored) {
+    const key = `${fact.product}:${fact.attribute}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    chips.push({
+      id: fact.id,
+      label: `${fact.product} · ${fact.attribute}`,
+      value: fact.value,
+      detail: fact.qualifier,
+      sourceId: fact.chunkId,
+    });
+    if (chips.length === 4) break;
+  }
+  return chips;
+}
+
+function factPromptLine(fact: CorpusFact): string {
+  const qualifier = fact.qualifier ? ` (${fact.qualifier})` : "";
+  return `${fact.product} / ${fact.attribute}: ${fact.value}${qualifier} [${fact.chunkId}]`;
+}
+
+function toConversationHistory(history: ReturnType<typeof historyFor>): ConversationTurn[] {
+  return history.slice(-6).map((turn) => ({ role: turn.role, content: turn.content }));
+}
+
+function sanitizeFollowUps(followUps: string[], lang: Lang): string[] {
+  const cleaned = followUps
+    .map((item) => item.trim())
+    .filter((item) => item.length > 4 && item.length <= 120 && !item.includes("\n"))
+    .slice(0, 3);
+  if (cleaned.length > 0) return cleaned;
+  return CORPUS_SUGGESTIONS[lang].slice(0, 2);
+}
+
+function safeHandoff(handoff: GenerationResult["handoff"]): Handoff | null {
+  if (!handoff) return null;
+  const host = safeHost(handoff.url);
+  if (!host || (host !== "au.bank.in" && !host.endsWith(".au.bank.in"))) return null;
+  return handoff;
+}
+
+function safeHost(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function followupsFor(lang: Lang): string[] {
+  if (lang === "hi") {
+    return ["खोया कार्ड ब्लॉक करने का तरीका", "UPI धोखाधड़ी की रिपोर्ट कैसे करें?", "ग्राहक सेवा से संपर्क"];
+  }
+  if (lang === "hinglish") {
+    return ["Lost card block karne ka tareeka", "UPI fraud report kaise karein?", "Customer care se contact"];
+  }
+  return ["How do I block a lost card?", "How do I report UPI fraud?", "Contact customer care"];
+}
+
 function textFor(lang: Lang, variants: Record<Lang, string>): string {
   return variants[lang] ?? variants.en;
+}
+
+function estimateTokens(text: string): number {
+  return Math.ceil(text.length / 4);
 }
 
 function needsDisclaimer(intent: Intent): boolean {
@@ -244,3 +578,5 @@ export function disclaimerLabel(disclaimer: Disclaimer): string {
     ? "General information from the AU Bank website — not personalised financial advice."
     : "";
 }
+
+export { type IntentResult };

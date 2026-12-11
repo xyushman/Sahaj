@@ -1,17 +1,70 @@
 import type { FastifyInstance } from "fastify";
 import { HealthResponseSchema } from "@sahaj/types";
+import { CORPUS_VERSION, CORPUS_PAGES, CORPUS_FACTS, allChunks } from "@sahaj/corpus";
+import { env } from "../config";
 import { getIndexVersion, pingDb } from "../db";
 import { pingRedis } from "../redis";
+import { ai } from "../ai";
 
 export async function healthRoutes(app: FastifyInstance): Promise<void> {
   app.get("/v1/health", async () => {
-    const [db, redis] = await Promise.all([pingDb(), pingRedis()]);
+    const [db, redis, llm] = await Promise.all([pingDb(), pingRedis(), pingLlm()]);
     const indexVersion = db === "ok" ? await getIndexVersion() : 1;
 
     return HealthResponseSchema.parse({
-      status: db === "ok" && redis === "ok" ? "ok" : "degraded",
+      status: db === "ok" && redis === "ok" && llm === "ok" ? "ok" : "degraded",
       indexVersion,
-      deps: { db, redis, llm: "ok" },
+      deps: { db, redis, llm },
+      provider: ai.chat.name,
+      modeling: env.CHAT_PROVIDER === "unsloth" ? env.UNSLOTH_CHAT_MODEL : undefined,
+      corpus: {
+        version: CORPUS_VERSION,
+        pages: CORPUS_PAGES.length,
+        chunks: allChunks().length,
+        facts: CORPUS_FACTS.length,
+      },
     });
   });
+
+  // Kubernetes-style probes: liveness must not depend on Postgres.
+  app.get("/v1/health/live", async (_req, reply) => {
+    reply.header("cache-control", "no-store");
+    return { status: "ok" };
+  });
+
+  app.get("/v1/health/ready", async (_req, reply) => {
+    const [db, llm] = await Promise.all([pingDb(), pingLlm()]);
+    const ready = db === "ok" && llm === "ok";
+    reply.status(ready ? 200 : 503).header("cache-control", "no-store");
+    return { ready, deps: { db, llm } };
+  });
+}
+
+async function pingLlm(): Promise<"ok" | "down"> {
+  if (env.CHAT_PROVIDER === "mock") return "ok";
+
+  if (env.CHAT_PROVIDER === "unsloth") {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 500);
+    try {
+      const res = await fetch(`${trimSlash(env.UNSLOTH_BASE_URL)}/models`, {
+        signal: controller.signal,
+        headers: { authorization: `Bearer ${env.UNSLOTH_API_KEY || "local"}` },
+      });
+      return res.ok ? "ok" : "down";
+    } catch {
+      return "down";
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  if (env.CHAT_PROVIDER === "gemini") return env.GEMINI_API_KEY ? "ok" : "down";
+  if (env.CHAT_PROVIDER === "grok") return env.XAI_API_KEY ? "ok" : "down";
+  if (env.CHAT_PROVIDER === "openai") return env.OPENAI_API_KEY ? "ok" : "down";
+  return "ok";
+}
+
+function trimSlash(value: string): string {
+  return value.replace(/\/+$/, "");
 }

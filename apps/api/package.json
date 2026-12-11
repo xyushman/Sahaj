@@ -11,6 +11,8 @@
   "dependencies": {
     "@fastify/cors": "^10.0.1",
     "@sahaj/ai": "workspace:*",
+    "@sahaj/corpus": "workspace:*",
+    "@sahaj/eval": "workspace:*",
     "@sahaj/guard": "workspace:*",
     "@sahaj/types": "workspace:*",
     "dotenv": "^16.4.7",

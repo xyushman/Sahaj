@@ -18,6 +18,9 @@ const config: AiConfig = {
   openaiBaseUrl: "https://api.openai.com/v1",
   openaiChatModel: "gpt-4o-mini",
   openaiEmbeddingModel: "text-embedding-3-small",
+  unslothBaseUrl: "http://127.0.0.1:8888/v1",
+  unslothApiKey: "local",
+  unslothChatModel: "local-model",
   embeddingDimensions: 1024,
 };
 

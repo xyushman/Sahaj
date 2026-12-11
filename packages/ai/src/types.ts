@@ -7,6 +7,8 @@ export interface RetrievedChunk {
   text: string;
   score: number;
   pageType?: "html" | "pdf";
+  /** Optional language-specific summary supplied by the corpus layer. */
+  localized?: Partial<Record<Lang, string>>;
 }
 
 export interface ConversationTurn {
@@ -64,7 +66,13 @@ export interface AiProviders {
   rerank: RerankProvider;
 }
 
-export type ChatProviderName = "mock" | "gemini" | "grok" | "openai" | "bedrock";
+export type ChatProviderName =
+  | "mock"
+  | "gemini"
+  | "grok"
+  | "openai"
+  | "bedrock"
+  | "unsloth";
 export type EmbeddingProviderName = "mock" | "gemini" | "openai" | "bedrock";
 export type RerankProviderName = "none" | "bedrock" | "mock";
 
@@ -82,6 +90,10 @@ export interface AiConfig {
   openaiBaseUrl: string;
   openaiChatModel: string;
   openaiEmbeddingModel: string;
+  /** Unsloth Desktop / Studio exposes an OpenAI-compatible endpoint on localhost. */
+  unslothBaseUrl: string;
+  unslothApiKey: string;
+  unslothChatModel: string;
   embeddingDimensions: number;
 }
 

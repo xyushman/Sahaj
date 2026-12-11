@@ -106,6 +106,16 @@ export const SegmentSchema = z.object({
 });
 export type Segment = z.infer<typeof SegmentSchema>;
 
+/** Typed figures from the Fact Registry, safe to render as chips. */
+export const FactChipSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  value: z.string(),
+  detail: z.string().optional(),
+  sourceId: z.string(),
+});
+export type FactChip = z.infer<typeof FactChipSchema>;
+
 export const HandoffSchema = z.object({
   kind: HandoffKindSchema,
   label: z.string(),
@@ -120,6 +130,8 @@ export const ChatRequestSchema = z.object({
   sessionId: z.string().uuid(),
   message: z.string().min(1).max(1000),
   inputMode: InputModeSchema.default("text"),
+  /** Answer language preference. "auto" detects from the message. */
+  lang: RequestedLangSchema.default("auto"),
   journey: z.string().nullable().optional(),
   clientContext: z
     .object({
@@ -160,6 +172,21 @@ export const DoneEventSchema = z.object({
   confidence: z.number().min(0).max(1),
   disclaimer: DisclaimerSchema,
   latencyMs: z.number().int().nonnegative(),
+  /** Verification telemetry. Optional so older clients keep parsing responses. */
+  verification: z
+    .object({
+      citationAccuracy: z.number().min(0).max(1),
+      numericFidelity: z.number().min(0).max(1),
+      segmentsDropped: z.number().int().nonnegative(),
+    })
+    .optional(),
+  stageMs: z
+    .object({
+      retrieve: z.number().int().nonnegative(),
+      generate: z.number().int().nonnegative(),
+      verify: z.number().int().nonnegative(),
+    })
+    .optional(),
 });
 export type DoneEvent = z.infer<typeof DoneEventSchema>;
 
@@ -167,6 +194,7 @@ export type DoneEvent = z.infer<typeof DoneEventSchema>;
 export const ChatResultSchema = z.object({
   meta: MetaEventSchema,
   segments: z.array(SegmentSchema),
+  facts: z.array(FactChipSchema).default([]),
   citations: z.array(CitationSchema),
   followups: z.array(z.string()),
   handoff: HandoffSchema.nullable(),
@@ -241,5 +269,15 @@ export const HealthResponseSchema = z.object({
     redis: z.enum(["ok", "down"]),
     llm: z.enum(["ok", "down"]),
   }),
+  provider: z.string().optional(),
+  modeling: z.string().optional(),
+  corpus: z
+    .object({
+      version: z.string(),
+      pages: z.number().int().nonnegative(),
+      chunks: z.number().int().nonnegative(),
+      facts: z.number().int().nonnegative(),
+    })
+    .optional(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;

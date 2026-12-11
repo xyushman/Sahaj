@@ -678,6 +678,7 @@ export class SahajWidget extends LitElement {
         {
           sessionId: session.sessionId,
           message: text,
+          lang: this.lang,
           inputMode: "text",
           clientContext: {
             pageUrl: typeof location !== "undefined" ? location.href : "https://www.au.bank.in/",

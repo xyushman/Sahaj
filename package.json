@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:api": "turbo run dev --filter=@sahaj/api",
+    "dev:web": "turbo run dev --filter=@sahaj/web",
     "dev:widget": "turbo run dev --filter=@sahaj/widget",
     "dev:admin": "turbo run dev --filter=@sahaj/admin",
     "dev:worker": "turbo run dev --filter=@sahaj/worker",
@@ -18,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "bench": "pnpm --filter @sahaj/eval bench",
+    "bench:offline": "pnpm --filter @sahaj/eval bench -- --offline",
     "deck": "node deck/build.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

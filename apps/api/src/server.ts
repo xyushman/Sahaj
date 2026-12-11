@@ -3,12 +3,15 @@ import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { allowedOrigins, env } from "./config";
 import { AppError } from "./lib/errors";
+import { adminRoutes } from "./routes/admin";
 import { chatRoutes } from "./routes/chat";
 import { feedbackRoutes } from "./routes/feedback";
 import { healthRoutes } from "./routes/health";
 import { journeyRoutes } from "./routes/journeys";
+import { metricsRoutes } from "./routes/metrics";
 import { searchRoutes } from "./routes/search";
 import { sessionRoutes } from "./routes/sessions";
+import { sourceRoutes } from "./routes/sources";
 import { suggestionRoutes } from "./routes/suggestions";
 import { widgetConfigRoutes } from "./routes/widget-config";
 
@@ -75,10 +78,13 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
   await app.register(sessionRoutes);
   await app.register(chatRoutes);
   await app.register(searchRoutes);
+  await app.register(sourceRoutes);
   await app.register(suggestionRoutes);
   await app.register(journeyRoutes);
   await app.register(widgetConfigRoutes);
   await app.register(feedbackRoutes);
+  await app.register(adminRoutes);
+  await app.register(metricsRoutes);
 
   return app;
 }

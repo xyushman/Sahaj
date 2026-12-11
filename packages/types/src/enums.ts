@@ -8,7 +8,7 @@ export const LANGS = ["en", "hi", "hinglish"] as const;
 export type Lang = (typeof LANGS)[number];
 
 /** Language requested by a client; "auto" means detect from the message. */
-export const REQUESTED_LANGS = ["auto", "en", "hi"] as const;
+export const REQUESTED_LANGS = ["auto", "en", "hi", "hinglish"] as const;
 export type RequestedLang = (typeof REQUESTED_LANGS)[number];
 
 export const INTENTS = [
@@ -71,6 +71,7 @@ export const SSE_EVENTS = [
   "status",
   "token",
   "segment",
+  "facts",
   "citations",
   "followups",
   "handoff",

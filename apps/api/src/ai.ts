@@ -15,6 +15,8 @@ function hasKeyForChat(config: AiConfig): boolean {
       return Boolean(config.xaiApiKey);
     case "openai":
       return Boolean(config.openaiApiKey);
+    case "unsloth":
+      return true;
     case "bedrock":
       return true;
     case "mock":

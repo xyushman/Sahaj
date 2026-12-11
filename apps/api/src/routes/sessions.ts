@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { DEMO_WIDGET_CONFIG, SessionRequestSchema, SessionResponseSchema } from "@sahaj/types";
+import { SessionRequestSchema, SessionResponseSchema } from "@sahaj/types";
 import { env } from "../config";
 import { query } from "../db";
 import { parseOrThrow } from "../lib/validate";
 import { signSessionToken } from "../lib/token";
 import { assertSiteKey, resolveSiteKeyId } from "../services/site-keys";
+import { getPublishedConfig } from "../services/widget-config-store";
 
 const SESSION_TTL_SECONDS = 1800;
 
@@ -16,6 +17,7 @@ export async function sessionRoutes(app: FastifyInstance): Promise<void> {
 
     const sessionId = randomUUID();
     const siteKeyId = await resolveSiteKeyId(req.headers["x-sahaj-key"]);
+    const config = await getPublishedConfig();
 
     try {
       await query(
@@ -34,7 +36,7 @@ export async function sessionRoutes(app: FastifyInstance): Promise<void> {
       sessionId,
       token: signSessionToken(sessionId, env.SESSION_SECRET, SESSION_TTL_SECONDS),
       expiresIn: SESSION_TTL_SECONDS,
-      config: DEMO_WIDGET_CONFIG,
+      config,
     });
 
     reply.status(201);

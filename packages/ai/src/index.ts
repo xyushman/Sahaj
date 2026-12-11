@@ -17,11 +17,13 @@ import type {
 
 export * from "./types";
 export * from "./prompt";
+export * from "./router";
 export {
   MockChatProvider,
   MockEmbeddingProvider,
   MockRerankProvider,
   NoopRerankProvider,
+  cosineSimilarity,
   deterministicVector,
 } from "./mock";
 export { GeminiChatProvider, GeminiEmbeddingProvider } from "./gemini";
@@ -61,6 +63,14 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
         baseUrl: cfg.openaiBaseUrl,
         chatModel: cfg.openaiChatModel,
         embeddingModel: cfg.openaiEmbeddingModel,
+        embeddingDimensions: cfg.embeddingDimensions,
+      });
+    case "unsloth":
+      return new OpenAiCompatibleChatProvider({
+        label: "unsloth",
+        apiKey: cfg.unslothApiKey || "local",
+        baseUrl: cfg.unslothBaseUrl,
+        chatModel: cfg.unslothChatModel,
         embeddingDimensions: cfg.embeddingDimensions,
       });
     case "bedrock":
