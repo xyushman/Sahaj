@@ -114,7 +114,10 @@ export function detectIntentByRules(message: string): IntentResult {
   }
 
   if (
-    /\b(should i|should we|advice|recommend|suggest.*(invest|portfolio)|financial plan|portfolio|where should i invest|best investment)\b/i.test(
+    /\b(advice|recommend|financial plan|portfolio|where should i invest|best investment|suggest.*(invest|portfolio))\b/i.test(
+      text,
+    ) ||
+    /\b(should i|should we)\b.{0,40}\b(invest|buy|sell|switch|choose|put|save|sip|mutual fund|stock|gold|fd|rd)\b/i.test(
       text,
     ) ||
     /\b(kya mujhe|kahan invest|mera paisa kahan)\b/i.test(text)

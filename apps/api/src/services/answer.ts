@@ -29,6 +29,7 @@ import { recordGap } from "./gaps";
 import { classifyIntent, type IntentResult } from "./intent";
 import { resolveLang } from "./language";
 import { historyFor, rememberTurn, resolveFollowUp } from "./memory";
+import { normalizeQuery } from "./normalize";
 import { recordCacheHit, recordIntent, recordLatency, recordTokens, recordVerdict } from "./metrics";
 import { retrieve, type RetrievalResult } from "./retrieval";
 import { verifyAnswer } from "./verifier";
@@ -53,6 +54,9 @@ export interface AnswerOptions {
 const SUPPORT_LINK = "https://www.au.bank.in/contact-us";
 const SECURITY_LINK = "https://www.au.bank.in/security";
 const ALLOWED_HOSTS = ["au.bank.in"];
+/** Safety questions may contain colloquial words that are absent from the corpus. */
+const SAFETY_QUERY =
+  /\b(fraud|scam|tricked|phishing|unauthori[sz]ed|fraudulent|collect request|money debited|otp)\b/; 
 const fallbackProvider = new MockChatProvider();
 
 export async function answerQuestion(
@@ -151,6 +155,17 @@ export async function answerQuestion(
     limit: env.RETRIEVAL_TOP_K,
     minScore: env.RETRIEVAL_MIN_SCORE,
   });
+
+  // L5 support gate: if the question names something the corpus has never
+  // heard of (a city, a product, an entity), a partial keyword match is not a
+  // citation. Fail closed instead of answering about a different product.
+  if (
+    lang === "en" &&
+    retrieval.unknownTerms.length > 0 &&
+    !SAFETY_QUERY.test(message.toLowerCase())
+  ) {
+    return cannotFind(meta, startedAt, lang, followUp.query, retrieval, "unknown_entity");
+  }
 
   const promptFacts = retrieval.facts.map(factPromptLine);
   const generationHistory = toConversationHistory(history);
@@ -482,23 +497,27 @@ function buildFactChips(
   citedIds: Set<string>,
   query: string,
 ): FactChip[] {
-  const queryTokens = query
-    .toLowerCase()
-    .split(/[^a-z0-9\u0900-\u097F]+/)
-    .filter((term) => term.length > 2);
-
+  const queryTokens = normalizeQuery(query).expandedTokens;
   const seen = new Set<string>();
+
   const scored = facts
     .filter((fact) => citedIds.has(fact.chunkId))
     .map((fact) => {
-      const haystack = `${fact.product} ${fact.attribute}`.toLowerCase();
-      const hits = queryTokens.filter((term) => haystack.includes(term)).length;
-      return { fact, score: hits };
+      const attribute = fact.attribute.toLowerCase();
+      const product = fact.product.toLowerCase();
+      const attributeHits = queryTokens.filter((term) => attribute.includes(term)).length;
+      const productHits = queryTokens.filter((term) => product.includes(term)).length;
+      return { fact, attributeHits, score: attributeHits * 3 + productHits };
     })
     .sort((a, b) => b.score - a.score);
 
+  // Prefer facts whose attribute actually answers the question. If none do,
+  // fall back to product-level matches so the chips still give context.
+  const attributeMatched = scored.filter((entry) => entry.attributeHits > 0);
+  const picked = attributeMatched.length > 0 ? attributeMatched : scored;
+
   const chips: FactChip[] = [];
-  for (const { fact } of scored) {
+  for (const { fact } of picked) {
     const key = `${fact.product}:${fact.attribute}`;
     if (seen.has(key)) continue;
     seen.add(key);

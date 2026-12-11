@@ -3,6 +3,8 @@ import type { RetrievedChunk } from "@sahaj/ai";
 import { cosineSimilarity } from "@sahaj/ai";
 import {
   CORPUS_PAGES,
+  EN_STOPWORDS,
+  QUERY_SYNONYMS,
   allChunks,
   citationForChunk,
   factsForChunks,
@@ -13,13 +15,15 @@ import {
 } from "@sahaj/corpus";
 import { ai } from "../ai";
 import { query as dbQuery } from "../db";
-import { normalizeQuery } from "./normalize";
+import { normalizeQuery, tokenize } from "./normalize";
 
 export interface RetrievalResult {
   chunks: RetrievedChunk[];
   citations: Map<string, Citation>;
   facts: CorpusFact[];
   bestScore: number;
+  /** Content words that appear nowhere in the corpus. */
+  unknownTerms: string[];
   source: "corpus" | "db";
   tookMs: number;
 }
@@ -39,7 +43,30 @@ interface Bm25Index {
   avgLength: number;
 }
 
+/** Question/routing words that never need to appear in a source page. */
+const QUERY_WORDS = new Set([
+  "compare",
+  "comparison",
+  "difference",
+  "differ",
+  "versus",
+  "vs",
+  "explain",
+  "meaning",
+  "mean",
+  "overview",
+  "details",
+  "tell",
+  "give",
+  "list",
+  "show",
+  "want",
+  "need",
+  "know",
+]);
+
 const index = buildIndex();
+const corpusVocabulary = buildVocabulary();
 const corpusVectors = new Map<string, number[]>();
 let corpusVectorsPromise: Promise<void> | undefined;
 let warnedDb = false;
@@ -69,6 +96,13 @@ export async function retrieve(
   const limit = options.limit ?? 6;
   const minScore = options.minScore ?? 0.12;
   const normalized = normalizeQuery(rawQuery);
+  const unknownTerms = normalized.tokens.filter(
+    (token) =>
+      token.length > 2 &&
+      !EN_STOPWORDS.has(token) &&
+      !QUERY_WORDS.has(token) &&
+      !corpusVocabulary.has(token),
+  );
   await ensureCorpusVectors();
   const queryVector = await embedQuery(normalized.expandedText);
 
@@ -78,13 +112,13 @@ export async function retrieve(
       ...fromDb,
       facts: factsForChunks(fromDb.chunks.map((chunk) => chunk.id)),
       bestScore: fromDb.chunks[0]?.score ?? 0,
+      unknownTerms,
       source: "db",
       tookMs: Date.now() - startedAt,
     };
   }
 
   const bm25Scores = scoreBm25(index, normalized.expandedTokens);
-  const maxBm25 = bm25Scores.reduce((max, score) => Math.max(max, score), 0) || 1;
 
   const scored = index.docs.map((doc, i) => {
     const bm25 = bm25Scores[i] ?? 0;
@@ -99,7 +133,26 @@ export async function retrieve(
     )
       ? 0.04
       : 0;
-    const score = clamp(0.56 * (bm25 / maxBm25) + 0.4 * Math.max(0, vector) + titleBonus + keywordBonus);
+    // Absolute BM25 saturation instead of per-query max-normalisation: a weak
+    // query must not manufacture a 1.0 score just because everything is weak.
+    const bm25Signal = bm25 / (bm25 + 7);
+    let score = clamp(0.58 * bm25Signal + 0.36 * Math.max(0, vector) + titleBonus + keywordBonus);
+
+    // A savings-account fee question is about shortfall and card charges, not
+    // account closure. Without this, the shorter closure chunk wins on BM25
+    // density even though the user never asked to close anything.
+    const wantsClosure = /\b(close|closed|closure|band)\b/.test(normalized.normalized);
+    if (
+      doc.pageId === "fees" &&
+      !wantsClosure &&
+      /\bsavings?\b/.test(normalized.normalized) &&
+      /\b(charges?|fees?)\b/.test(normalized.normalized)
+    ) {
+      score = clamp(
+        score + (doc.chunk.heading.toLowerCase().includes("closure") ? -0.08 : 0.06),
+      );
+    }
+
     return { doc, bm25, vector, score };
   });
 
@@ -137,6 +190,7 @@ export async function retrieve(
     citations,
     facts: factsForChunks(chunks.map((chunk) => chunk.id)),
     bestScore: chunks[0]?.score ?? 0,
+    unknownTerms,
     source: "corpus",
     tookMs: Date.now() - startedAt,
   };
@@ -179,6 +233,20 @@ export function searchOfficial(rawQuery: string, limit: number, lang: Lang = "en
 }
 
 /* ── BM25 ───────────────────────────────────────────────────────────────── */
+
+function buildVocabulary(): Set<string> {
+  const vocabulary = new Set<string>();
+  for (const doc of index.docs) {
+    const text = `${doc.title} ${doc.chunk.text} ${doc.chunk.keywords.join(" ")}`;
+    for (const token of tokenize(text)) vocabulary.add(token);
+  }
+  for (const targets of Object.values(QUERY_SYNONYMS)) {
+    for (const target of targets) {
+      for (const token of tokenize(target)) vocabulary.add(token);
+    }
+  }
+  return vocabulary;
+}
 
 function buildIndex(): Bm25Index {
   const docs: IndexedDoc[] = allChunks().map((chunk) => {
@@ -268,7 +336,7 @@ async function retrieveFromDb(
   expandedText: string,
   queryVector: number[],
   limit: number,
-): Promise<Omit<RetrievalResult, "facts" | "bestScore" | "source" | "tookMs"> | null> {
+): Promise<Omit<RetrievalResult, "facts" | "bestScore" | "source" | "tookMs" | "unknownTerms"> | null> {
   try {
     const state = await dbQuery<{ active_index_version: number }>(
       "SELECT active_index_version FROM index_state WHERE id = 1",

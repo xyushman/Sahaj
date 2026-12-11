@@ -165,6 +165,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "The AU salary account is a zero-balance account for employees of participating organisations, with salary credits required each month and optional overdraft eligibility after a review.",
+    summaryHi:
+      "AU का सैलरी खाता भाग लेने वाली कंपनियों के कर्मचारियों के लिए जीरो-बैलेंस खाता है। हर महीने सैलरी क्रेडिट होनी चाहिए; समीक्षा के बाद ओवरड्राफ्ट की सुविधा मिल सकती है।",
+    summaryHinglish:
+      "AU salary account participating companies ke employees ke liye zero-balance account hai. Har mahine salary credit honi chahiye; review ke baad overdraft mil sakta hai.",
     keywords: ["salary", "corporate", "zero balance", "employer", "payroll"],
     chunks: [
       chunk(
@@ -325,6 +329,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "Recurring deposits need a monthly instalment from ₹500 for 6 to 120 months. The demo rate is 7.00% per annum, with the same premature-withdrawal discipline as a fixed deposit.",
+    summaryHi:
+      "रेकरिंग डिपॉज़िट में ₹500 से शुरू होकर 6 से 120 महीनों तक हर महीने किस्त जमा करनी होती है। डेमो दर 7.00% प्रति वर्ष है और समय से पहले बंद करने पर फिक्स्ड डिपॉज़िट जैसे नियम लागू होते हैं।",
+    summaryHinglish:
+      "Recurring deposit mein ₹500 se shuru karke 6 se 120 mahine tak har mahine instalment deni hoti hai. Demo rate 7.00% per annum hai; premature closure par FD jaisa penalty lagta hai.",
     keywords: ["rd", "recurring deposit", "monthly", "instalment", "500"],
     chunks: [
       chunk(
@@ -354,6 +362,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "Current accounts are for proprietors, partnerships, companies and trusts. The demo monthly average balance is ₹10,000 for a small business and ₹25,000 for a corporate account, with cash-handling and cheque facilities.",
+    summaryHi:
+      "करेंट खाते प्रोप्राइटर, पार्टनरशिप, कंपनी और ट्रस्ट के लिए हैं। डेमो में छोटे व्यवसाय के लिए ₹10,000 और कॉर्पोरेट खाते के लिए ₹25,000 औसत मासिक बैलेंस है; कैश और चेक सुविधाएँ उपलब्ध हैं।",
+    summaryHinglish:
+      "Current account proprietors, partnerships, companies aur trusts ke liye hai. Demo mein small business ke liye ₹10,000 aur corporate account ke liye ₹25,000 average monthly balance hai.",
     keywords: ["current account", "business", "proprietor", "company", "gst", "msme"],
     chunks: [
       chunk(
@@ -383,6 +395,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "AU debit cards are contactless and support domestic and international use. The demo daily limits are ₹25,000 at ATMs and ₹1,00,000 for purchases; customers can lock or change limits in the app.",
+    summaryHi:
+      "AU डेबिट कार्ड कॉन्टैक्टलेस हैं और देश-विदेश में काम करते हैं। डेमो में ATM से ₹25,000 और खरीदारी के लिए ₹1,00,000 की दैनिक सीमा है। ऐप में कार्ड लॉक या ब्लॉक किया जा सकता है और सीमा बदली जा सकती है।",
+    summaryHinglish:
+      "AU debit card contactless hain aur domestic/international use ke liye chalte hain. Demo daily limit ATM par ₹25,000 aur purchases par ₹1,00,000 hai. App mein card lock ya block kar sakte hain aur limit change kar sakte hain.",
     keywords: ["debit card", "atm", "pos", "contactless", "limits", "block card"],
     chunks: [
       chunk(
@@ -420,6 +436,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "The Altura and Zenith credit cards are offered to salaried and self-employed applicants. The demo eligibility is a monthly income of ₹25,000 for Altura and ₹75,000 for Zenith. Fees, rewards and billing are explained on the official page.",
+    summaryHi:
+      "Altura और Zenith क्रेडिट कार्ड वेतनभोगी और स्व-नियोजित आवेदकों के लिए हैं। डेमो पात्रता Altura के लिए ₹25,000 और Zenith के लिए ₹75,000 मासिक आय है। शुल्क, रिवॉर्ड और बिलिंग आधिकारिक पेज पर दिए गए हैं।",
+    summaryHinglish:
+      "Altura aur Zenith credit cards salaried aur self-employed applicants ke liye hain. Demo eligibility Altura ke liye ₹25,000 aur Zenith ke liye ₹75,000 monthly income hai.",
     keywords: ["credit card", "altura", "zenith", "rewards", "eligibility", "annual fee"],
     chunks: [
       chunk(
@@ -457,6 +477,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "Home loans start at 8.50% per annum in the demo snapshot, up to 90% funding and 30-year tenure. Salaried applicants need a monthly income of ₹25,000; self-employed applicants need two years of ITR.",
+    summaryHi:
+      "होम लोन डेमो स्नैपशॉट में 8.50% प्रति वर्ष से शुरू होते हैं, संपत्ति मूल्य का 90% तक और 30 साल तक की अवधि के लिए। वेतनभोगी के लिए ₹25,000 मासिक आय और स्व-नियोजित के लिए दो साल का ITR चाहिए।",
+    summaryHinglish:
+      "Home loan demo snapshot mein 8.50% per annum se shuru hota hai, property value ke 90% tak aur 30 saal tak. Salaried ke liye ₹25,000 monthly income aur self-employed ke liye 2 saal ka ITR chahiye.",
     keywords: ["home loan", "housing loan", "interest", "eligibility", "documents", "processing fee"],
     chunks: [
       chunk(
@@ -494,6 +518,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "Personal loans go up to ₹50 lakh for 12 to 84 months. The demo rate starts at 10.25% per annum. Eligibility is a monthly income of ₹20,000 for salaried applicants and ₹25,000 for self-employed applicants.",
+    summaryHi:
+      "पर्सनल लोन ₹50,000 से ₹50 लाख तक, 12 से 84 महीनों के लिए। डेमो दर 10.25% प्रति वर्ष से है। वेतनभोगी के लिए ₹20,000 और स्व-नियोजित के लिए ₹25,000 मासिक आय चाहिए।",
+    summaryHinglish:
+      "Personal loan ₹50,000 se ₹50 lakh tak, 12 se 84 months ke liye milta hai. Demo rate 10.25% per annum se hai. Salaried ke liye ₹20,000 aur self-employed ke liye ₹25,000 monthly income chahiye.",
     keywords: ["personal loan", "emi", "tenure", "eligibility", "interest rate"],
     chunks: [
       chunk(
@@ -523,6 +551,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "Gold loans are secured against 18- to 22-carat jewellery, with a demo interest rate from 9.00% per annum, up to 75% loan-to-value and 12-month tenure. The gold is stored in a bank vault.",
+    summaryHi:
+      "गोल्ड लोन 18 से 22 कैरेट के गहनों के बदले मिलता है। डेमो ब्याज दर 9.00% प्रति वर्ष से, 75% तक लोन-टू-वैल्यू और 12 महीने की अवधि। सोना बैंक की तिजोरी में रखा जाता है।",
+    summaryHinglish:
+      "Gold loan 18 se 22 carat jewellery ke against milta hai. Demo interest rate 9.00% per annum se, 75% tak LTV aur 12 month tenure. Sona bank vault mein rakha jata hai.",
     keywords: ["gold loan", "jewellery", "ltv", "rate", "repayment", "gold"],
     chunks: [
       chunk(
@@ -659,6 +691,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "NRIs can open NRE accounts for foreign-currency balances and NRO accounts for Indian income. Both require passport, visa or residence proof, overseas and Indian address proof, and PAN or Form 60.",
+    summaryHi:
+      "NRI विदेशी मुद्रा के लिए NRE और भारत में कमाई के लिए NRO खाता खोल सकते हैं। दोनों के लिए पासपोर्ट, वीज़ा या निवास प्रमाण, विदेशी और भारतीय पता प्रमाण, और PAN या Form 60 चाहिए।",
+    summaryHinglish:
+      "NRI foreign currency ke liye NRE aur India mein kamai ke liye NRO account khol sakte hain. Dono ke liye passport, visa/residence proof, overseas aur Indian address proof, aur PAN ya Form 60 chahiye.",
     keywords: ["nri", "nre", "nro", "remittance", "foreign currency"],
     chunks: [
       chunk(
@@ -688,6 +724,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "AU FASTag is a rechargeable tag for toll payments. The demo issuance fee is ₹100, with a ₹200 refundable security deposit and a ₹150 minimum first recharge. Tags can be recharged in the app or at a branch.",
+    summaryHi:
+      "AU FASTag टोल भुगतान के लिए रिचार्ज करने योग्य टैग है। डेमो में जारी करने का शुल्क ₹100, ₹200 वापसी योग्य सुरक्षा जमा और पहली रिचार्ज की न्यूनतम राशि ₹150 है। टैग ऐप या शाखा से रिचार्ज किया जा सकता है।",
+    summaryHinglish:
+      "AU FASTag toll payments ke liye rechargeable tag hai. Demo issuance fee ₹100, ₹200 refundable security deposit aur minimum first recharge ₹150 hai. Tag app ya branch se recharge kar sakte hain.",
     keywords: ["fastag", "toll", "recharge", "tag", "vehicle"],
     chunks: [
       chunk(
@@ -717,6 +757,10 @@ export const CORPUS_PAGES: CorpusPage[] = [
     lastVerified: VERIFIED,
     summary:
       "AU Bank distributes life, health and motor insurance from partner insurers. The bank is a distributor, not the insurer; claims and underwriting are handled by the insurer named in the policy.",
+    summaryHi:
+      "AU बैंक पार्टनर बीमा कंपनियों की जीवन, स्वास्थ्य और मोटर बीमा बेचता है। बैंक वितरक है, बीमाकर्ता नहीं; क्लेम और अंडरराइटिंग पॉलिसी में नामित बीमा कंपनी संभालती है।",
+    summaryHinglish:
+      "AU Bank partner insurers ki life, health aur motor insurance distribute karta hai. Bank distributor hai, insurer nahi; claims aur underwriting policy mein named insurer karta hai.",
     keywords: ["insurance", "life", "health", "motor", "policy", "claims"],
     chunks: [
       chunk(
@@ -1343,6 +1387,16 @@ export const EN_STOPWORDS = new Set([
   "those",
   "there",
   "here",
+  "its",
+  "their",
+  "them",
+  "they",
+  "his",
+  "her",
+  "our",
+  "us",
+  "please",
+  "kindly",
   "what",
   "which",
   "who",

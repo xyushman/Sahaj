@@ -41,7 +41,8 @@ function englishSegments(req: GenerationRequest): GenerationResult["segments"] {
   const segments: GenerationResult["segments"] = [];
   const seen = new Set<string>();
 
-  for (const chunk of req.chunks.slice(0, 2)) {
+  const comparison = /\b(compare|comparison|versus|vs|difference|differ)\b/i.test(req.message);
+  for (const chunk of req.chunks.slice(0, comparison ? 3 : 2)) {
     if (seen.has(chunk.id)) continue;
     const sentences = bestSentences(chunk, req.message, 2);
     if (sentences.length === 0) continue;

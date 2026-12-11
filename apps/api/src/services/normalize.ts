@@ -16,16 +16,52 @@ export interface NormalizedQuery {
  * banking terms that actually appear in user questions, which is safer and
  * more predictable than a generic transliterator.
  */
+/** Common chat misspellings. Corrected before synonyms so typos still retrieve. */
+const COMMON_TYPOS: Record<string, string> = {
+  wat: "what",
+  wats: "what",
+  wht: "what",
+  r: "are",
+  u: "you",
+  ur: "your",
+  chrges: "charges",
+  chrge: "charge",
+  chrg: "charge",
+  savngs: "savings",
+  savng: "savings",
+  savinngs: "savings",
+  acount: "account",
+  acoount: "account",
+  accnt: "account",
+  balnce: "balance",
+  intrest: "interest",
+  intrst: "interest",
+  minmum: "minimum",
+  docmnts: "documents",
+  bloc: "block",
+  blok: "block",
+  limt: "limit",
+  crd: "card",
+  lons: "loans",
+  lon: "loan",
+  insurnce: "insurance",
+  custmer: "customer",
+  aplly: "apply",
+  aply: "apply",
+};
+
 export function normalizeQuery(input: string): NormalizedQuery {
   const original = input.trim();
-  const lowered = original
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[’‘]/g, "'");
+  const lowered = correctTypos(
+    input
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’‘]/g, "'"),
+  );
 
   const extra: string[] = [];
-  let normalized = lowered;
+  const normalized = lowered;
 
   for (const [source, targets] of Object.entries(QUERY_SYNONYMS)) {
     if (!source.includes(" ") && normalized.includes(source)) {
@@ -44,6 +80,10 @@ export function normalizeQuery(input: string): NormalizedQuery {
     [/\bclose\b|\bclosure\b/, ["closure", "close account"]],
     [/\bsenior citizens?\b|\bsenior\b/, ["senior citizen"]],
     [/\bupi\b|\bphonepe\b|\bgpay\b|\bgoogle pay\b/, ["upi", "digital payments"]],
+    [
+      /\b(tricked|scam|scammed|cheated|fraud|fraudulent|phishing)\b/,
+      ["fraud", "report", "unauthorised transaction"],
+    ],
     [/\bfd\b|\bfixed deposits?\b/, ["fixed deposit", "fd"]],
     [/\brd\b|\brecurring deposits?\b/, ["recurring deposit", "rd"]],
     [/\bnri\b|\bnre\b|\bnro\b/, ["nri", "nre", "nro"]],
@@ -68,6 +108,10 @@ export function normalizeQuery(input: string): NormalizedQuery {
     hasDevanagari: /[\u0900-\u097F]/.test(original),
     isShort: tokens.length <= 4,
   };
+}
+
+function correctTypos(text: string): string {
+  return text.replace(/\b[\p{L}]+\b/gu, (word) => COMMON_TYPOS[word] ?? word);
 }
 
 export function tokenize(text: string): string[] {
