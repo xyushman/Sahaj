@@ -39,6 +39,7 @@ import {
   type Gap,
   type Overview,
   type RoutingResult,
+  WEB_URL,
 } from "./api";
 
 type Tab = "overview" | "routing" | "gaps" | "eval" | "sources";
@@ -116,7 +117,7 @@ export function App(): ReactElement {
   return (
     <div className="admin">
       <aside className="side">
-        <a className="side__brand" href="http://localhost:5173" target="_blank" rel="noreferrer">
+        <a className="side__brand" href={WEB_URL} target="_blank" rel="noreferrer">
           <span className="brandmark" aria-hidden="true">
             <Sparkles size={15} />
           </span>
@@ -175,7 +176,7 @@ export function App(): ReactElement {
             <p>{active.hint}.</p>
           </div>
           <div className="stage__actions">
-            <a className="ghost" href="http://localhost:5173" target="_blank" rel="noreferrer">
+            <a className="ghost" href={WEB_URL} target="_blank" rel="noreferrer">
               Open web <ArrowUpRight size={13} />
             </a>
             <button

@@ -46,7 +46,7 @@ pnpm install
 pnpm dev:api      # Fastify API on :8080
 pnpm dev:web      # Landing page + live console on :5173
 pnpm dev:admin    # Trust console on :5174
-pnpm dev:widget   # Widget demo on :5173 (run separately)
+pnpm dev:widget   # Widget demo on :5175
 ```
 
 No `.env` is required. The default providers are deterministic and offline. Choose a real provider
@@ -282,7 +282,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm dev:api`                | Fastify API with watch                       |
 | `pnpm dev:web`                | Landing page + live console on 5173          |
 | `pnpm dev:admin`              | Trust console on 5174                        |
-| `pnpm dev:widget`             | Widget demo (Vite; run on its own port)      |
+| `pnpm dev:widget`             | Widget demo on 5175                          |
 | `pnpm dev:worker`             | Worker skeleton with DB/Redis heartbeat      |
 | `pnpm build`                  | Build API, web, admin and widget             |
 | `pnpm typecheck`              | TypeScript across every workspace package    |

@@ -1,6 +1,8 @@
 import type { Intent, Lang } from "@sahaj/types";
 
 const TOKEN = (import.meta.env.VITE_ADMIN_TOKEN as string | undefined) ?? "dev-admin-token";
+export const WEB_URL =
+  (import.meta.env.VITE_WEB_URL as string | undefined) ?? "http://localhost:5173";
 
 export interface CorpusSource {
   id: string;
