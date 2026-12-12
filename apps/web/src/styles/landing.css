@@ -39,9 +39,11 @@
 }
 
 .brand__text strong {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 720;
+  font-stretch: 94%;
+  letter-spacing: -0.045em;
   color: var(--ink);
 }
 
@@ -286,9 +288,11 @@
 .answer-demo__facts strong {
   display: block;
   margin-top: 1px;
-  font-size: 14.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-size: 15.5px;
+  font-weight: 650;
+  font-stretch: 96%;
+  letter-spacing: -0.012em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -369,9 +373,11 @@
 
 .hero__spec strong {
   display: block;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 650;
+  font-stretch: 95%;
+  letter-spacing: -0.025em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -852,7 +858,7 @@
 }
 
 .closing h2 {
-  font-size: 26px;
+  font-size: 30px;
   color: #fff;
 }
 
@@ -921,9 +927,11 @@
 
 .footer__brand strong {
   display: block;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 720;
+  font-stretch: 94%;
+  letter-spacing: -0.045em;
 }
 
 .footer__brand p {
