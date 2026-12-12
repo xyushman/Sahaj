@@ -107,7 +107,10 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
 
     void (async () => {
       try {
-        const [info, corpus] = await Promise.all([createSession("auto"), getSources().catch(() => null)]);
+        const [info, corpus] = await Promise.all([
+          createSession("auto"),
+          getSources().catch(() => null),
+        ]);
         if (cancelled) return;
         setSession(info);
         setMode("live");
@@ -146,7 +149,9 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
   }, [activeCitation]);
 
   const patch = useCallback((id: string, updater: (message: ChatMessage) => ChatMessage) => {
-    setMessages((current) => current.map((message) => (message.id === id ? updater(message) : message)));
+    setMessages((current) =>
+      current.map((message) => (message.id === id ? updater(message) : message)),
+    );
   }, []);
 
   const send = useCallback(
@@ -262,7 +267,9 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
         if (controller.signal.aborted) return;
         if (mode === "live") {
           await playRecorded(assistantId, text, requestedLang, patch).catch(() => undefined);
-          setNotice("The stream dropped, so this is the recorded fallback. The API may be restarting.");
+          setNotice(
+            "The stream dropped, so this is the recorded fallback. The API may be restarting.",
+          );
           completed = true;
         } else if (!completed) {
           patch(assistantId, (message) => ({
@@ -309,7 +316,10 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
   }, [lang, mode]);
 
   const lastAssistant = useMemo(
-    () => [...messages].reverse().find((message) => message.role === "assistant" && message.stage === "done"),
+    () =>
+      [...messages]
+        .reverse()
+        .find((message) => message.role === "assistant" && message.stage === "done"),
     [messages],
   );
 
@@ -320,7 +330,8 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
 
   const startVoice = () => {
     const SpeechRecognitionCtor =
-      (window as unknown as { SpeechRecognition?: SpeechRecognitionLikeConstructor }).SpeechRecognition ??
+      (window as unknown as { SpeechRecognition?: SpeechRecognitionLikeConstructor })
+        .SpeechRecognition ??
       (window as unknown as { webkitSpeechRecognition?: SpeechRecognitionLikeConstructor })
         .webkitSpeechRecognition;
 
@@ -415,7 +426,12 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
               ))}
             </div>
 
-            <button type="button" className="icon-button" onClick={() => void reset()} title="New chat">
+            <button
+              type="button"
+              className="icon-button"
+              onClick={() => void reset()}
+              title="New chat"
+            >
               <RotateCcw size={15} />
               <span>New chat</span>
             </button>
@@ -485,10 +501,7 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                       label="Segments dropped"
                       value={String(lastAssistant.verification.segmentsDropped)}
                     />
-                    <TraceRow
-                      label="Verdict"
-                      value={lastAssistant.verdict ?? "—"}
-                    />
+                    <TraceRow label="Verdict" value={lastAssistant.verdict ?? "—"} />
                   </div>
                 ) : (
                   <p className="rail-note">
@@ -524,8 +537,8 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                       <span>Get the official page back.</span>
                     </h3>
                     <p>
-                      Try a product, a fee, a document checklist or a process. If the answer is not in
-                      the indexed pages, Sahaj says so instead of guessing.
+                      Try a product, a fee, a document checklist or a process. If the answer is not
+                      in the indexed pages, Sahaj says so instead of guessing.
                     </p>
                     <div className="suggestions">
                       {suggestions.map((suggestion) => (
@@ -542,9 +555,12 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                     </div>
                     <div className="empty-state__foot">
                       <span>
-                        <ShieldCheck size={12} /> Never share OTP, PIN, CVV, card or account numbers.
+                        <ShieldCheck size={12} /> Never share OTP, PIN, CVV, card or account
+                        numbers.
                       </span>
-                      <span className="mono">{mode === "live" ? "SSE · v1/chat" : "recorded demo"}</span>
+                      <span className="mono">
+                        {mode === "live" ? "SSE · v1/chat" : "recorded demo"}
+                      </span>
                     </div>
                   </div>
                 ) : null}
@@ -606,7 +622,9 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                       }
                     }}
                     placeholder={
-                      listening ? "Listening… speak now" : "Ask about an AU product, fee, document or process…"
+                      listening
+                        ? "Listening… speak now"
+                        : "Ask about an AU product, fee, document or process…"
                     }
                     rows={1}
                     maxLength={1000}
@@ -770,7 +788,7 @@ function AssistantMessage({
 
         {message.verification || message.stageMs ? (
           <div className="answer-metrics">
-            {message.verification ? (
+            {message.verification && message.verdict === "answered" ? (
               <>
                 <span title="Citations that exist in the retrieval set">
                   <BadgeCheck size={11} />
@@ -783,6 +801,16 @@ function AssistantMessage({
                   <span className="is-warn">{message.verification.segmentsDropped} dropped</span>
                 ) : null}
               </>
+            ) : message.verdict && message.verdict !== "answered" ? (
+              <span
+                className={
+                  message.verdict === "cannot_find"
+                    ? "metric-note metric-note--warn"
+                    : "metric-note"
+                }
+              >
+                {verdictNote(message.verdict)}
+              </span>
             ) : null}
             {message.stageMs ? (
               <span className="mono">
@@ -822,7 +850,9 @@ function AssistantMessage({
               type="button"
               onClick={() => onFeedback(1)}
               disabled={Boolean(message.feedback)}
-              className={message.feedback === "up" || message.feedback === "sent" ? "is-on" : undefined}
+              className={
+                message.feedback === "up" || message.feedback === "sent" ? "is-on" : undefined
+              }
               aria-label="Helpful"
             >
               <ThumbsUp size={13} />
@@ -853,7 +883,13 @@ function TraceRow({ label, value }: { label: string; value: string }): ReactNode
   );
 }
 
-function CitationDrawer({ citation, onClose }: { citation: Citation; onClose: () => void }): ReactNode {
+function CitationDrawer({
+  citation,
+  onClose,
+}: {
+  citation: Citation;
+  onClose: () => void;
+}): ReactNode {
   return (
     <div className="drawer-backdrop" onClick={onClose} role="presentation">
       <aside
@@ -879,20 +915,31 @@ function CitationDrawer({ citation, onClose }: { citation: Citation; onClose: ()
           </div>
           <div>
             <dt>Last verified</dt>
-            <dd>{new Date(citation.lastVerified).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</dd>
+            <dd>
+              {new Date(citation.lastVerified).toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+            </dd>
           </div>
           <div>
             <dt>Chunk id</dt>
             <dd className="mono">{citation.id}</dd>
           </div>
         </dl>
-        <a className="button button--primary button--small" href={citation.url} target="_blank" rel="noreferrer">
+        <a
+          className="button button--primary button--small"
+          href={citation.url}
+          target="_blank"
+          rel="noreferrer"
+        >
           Open the official page
           <ArrowUp size={13} />
         </a>
         <p className="drawer-foot">
-          <ShieldCheck size={12} /> Only for verifying this answer. Always confirm current figures on
-          the official page.
+          <ShieldCheck size={12} /> Only for verifying this answer. Always confirm current figures
+          on the official page.
         </p>
       </aside>
     </div>
@@ -926,7 +973,11 @@ async function playRecorded(
     let index = 0;
     while (index < words.length) {
       const chunk = words.slice(index, index + 5).join("");
-      patch(assistantId, (message) => ({ ...message, text: message.text + chunk, stage: "streaming" }));
+      patch(assistantId, (message) => ({
+        ...message,
+        text: message.text + chunk,
+        stage: "streaming",
+      }));
       index += 5;
       await wait(22);
     }
@@ -985,6 +1036,21 @@ function hostOf(url: string): string {
     return new URL(url).hostname.replace("www.", "");
   } catch {
     return url;
+  }
+}
+
+function verdictNote(verdict: Verdict): string {
+  switch (verdict) {
+    case "cannot_find":
+      return "No grounded answer · showing closest official pages";
+    case "refused":
+      return "Refused before retrieval · no model call";
+    case "handoff":
+      return "Official handoff · no account access";
+    case "error":
+      return "Request failed before verification";
+    default:
+      return verdict.replace("_", " ");
   }
 }
 

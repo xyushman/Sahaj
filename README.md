@@ -33,8 +33,8 @@ This is no longer a shell. The current build runs a real pipeline end to end:
 - **Sahaj-Bench** — 24 English/Hindi/Hinglish cases covering answers, refusals, handoffs, typos,
   injections and multi-turn follow-ups.
 
-Verified in this build: **100% verdict accuracy**, **97.9% mean citation recall**, **p50 5 ms** and
-**p95 13 ms** on the 24-case bench. Citation recall is 50% on one comparison case
+Verified in the latest local run: **100% verdict accuracy**, **97.9% mean citation recall**, **p50
+4 ms** and **p95 9 ms** on the 24-case bench. Citation recall is 50% on one comparison case
 (`en-compare-fd-rd`) by design; verdict accuracy is the gate.
 
 ---

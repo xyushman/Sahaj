@@ -138,10 +138,7 @@ export async function reindexCorpus(): Promise<ReindexReport> {
       client.release();
     }
   } catch (error) {
-    const detail =
-      error instanceof Error
-        ? error.message || error.name || "connection refused"
-        : "unknown error";
+    const detail = describeDbError(error);
     return {
       mode: "corpus",
       indexVersion: 1,
@@ -152,6 +149,22 @@ export async function reindexCorpus(): Promise<ReindexReport> {
       message: `Postgres unavailable (${detail}); the in-process corpus index remains active.`,
     };
   }
+}
+
+function describeDbError(error: unknown): string {
+  if (error instanceof AggregateError) {
+    const first = error.errors[0] as { code?: unknown; message?: unknown } | undefined;
+    if (first) {
+      if (typeof first.code === "string" && first.code.length > 0) return first.code;
+      if (typeof first.message === "string" && first.message.length > 0) return first.message;
+    }
+    return "connection refused";
+  }
+  if (error instanceof Error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return error.message || code || error.name || "connection refused";
+  }
+  return "unknown error";
 }
 
 export function uuidFor(value: string): string {

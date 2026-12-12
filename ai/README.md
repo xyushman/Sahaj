@@ -170,7 +170,7 @@ the first failures. The report lands in `ai/out/router-eval.json`. The script ex
 Measured on the deterministic rule floor (not the fine-tune), the live bench is:
 
 ```text
-verdictAccuracy 1.00 · meanCitationRecall 0.98 · p50 5 ms · p95 13 ms   (24 cases)
+verdictAccuracy 1.00 · meanCitationRecall 0.98 · p50 4 ms · p95 9 ms   (24 cases)
 ```
 
 Use `pnpm bench` for the end-to-end API bench; it exercises retrieval, generation, verification and

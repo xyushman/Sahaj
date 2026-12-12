@@ -1036,7 +1036,7 @@ export class SahajWidget extends LitElement {
           : nothing
       }
       ${
-        message.verification && message.citations.length > 0
+        message.verification && message.verdict === "answered"
           ? html`
               <div class="verifybar">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
