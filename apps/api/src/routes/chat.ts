@@ -83,8 +83,11 @@ export async function chatRoutes(app: FastifyInstance): Promise<void> {
     writeSse(reply.raw, "status", { stage: "verifying" });
     if (payload.facts.length > 0) writeSse(reply.raw, "facts", payload.facts);
 
+    let firstSegment = true;
     for (const segment of payload.segments) {
-      for (const token of segment.text.match(/\S+\s*/g) ?? [segment.text]) {
+      if (!firstSegment) writeSse(reply.raw, "token", { text: "\n\n" });
+      firstSegment = false;
+      for (const token of segment.text.match(/\s+|\S+/g) ?? [segment.text]) {
         writeSse(reply.raw, "token", { text: token });
       }
       writeSse(reply.raw, "segment", segment);

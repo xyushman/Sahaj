@@ -17,8 +17,8 @@ The demo is built around one rule: **an answer without a source is not an answer
 
 This is no longer a shell. The current build runs a real pipeline end to end:
 
-- **Live console** at `apps/web` — animated ReactBits-derived UI, real SSE stream, fact chips,
-  citation cards, verifier receipts and stage timings.
+- **Live console** at `apps/web` — a ledger-style UI in warm paper and vermilion ink, real SSE
+  stream, fact chips, citation cards, verifier receipts and stage timings.
 - **Grounded retrieval** — BM25 + hashing-vector cosine fused with reciprocal-rank fusion. The
   curated corpus is the default; Postgres FTS + pgvector is an optional path with an in-process
   fallback.
@@ -104,7 +104,7 @@ after it. The model never decides whether its own answer is grounded.
 ```
 apps/
   api/        Fastify API: sessions, chat (SSE), search, widget config, feedback, admin
-  web/        Landing page + live SSE console (React + Vite + ReactBits)
+  web/        Landing page + live SSE console (React + Vite, ledger design system)
   admin/      Trust console: health, telemetry, routing, gaps, evaluation, sources
   worker/     Crawl/embed worker skeleton for the next phase
 packages/

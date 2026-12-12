@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
-import { CircleSlash2, Fingerprint, LockKeyhole, ShieldAlert, ShieldCheck, Siren } from "lucide-react";
+import {
+  CircleSlash2,
+  Fingerprint,
+  LockKeyhole,
+  ShieldAlert,
+  ShieldCheck,
+  Siren,
+} from "lucide-react";
 import { GUARDRAILS, RED_TEAM } from "../data/showcase";
 import { Reveal, SectionHeading } from "./ui";
 
@@ -10,6 +17,7 @@ export function Trust(): ReactNode {
     <section className="section trust" id="trust">
       <div className="shell">
         <SectionHeading
+          index="03"
           kicker="Trust, tested"
           title={
             <>
@@ -26,7 +34,9 @@ export function Trust(): ReactNode {
                 <ShieldAlert size={13} /> Red-team panel
               </span>
               <h3>Try to make it misbehave.</h3>
-              <p>These are real inputs from the evaluation set. Each has a deterministic outcome.</p>
+              <p>
+                These are real inputs from the evaluation set. Each has a deterministic outcome.
+              </p>
             </div>
             <ul className="redteam__list">
               {RED_TEAM.map((item) => (
@@ -75,8 +85,8 @@ export function Trust(): ReactNode {
             <div>
               <h3>“Nobody is jailbreak-proof. The bank's downside is.”</h3>
               <p>
-                Sahaj treats every page and every message as untrusted data. The system prompt is never
-                the only control: input scrubbing, intent routing, retrieval limits, numeric
+                Sahaj treats every page and every message as untrusted data. The system prompt is
+                never the only control: input scrubbing, intent routing, retrieval limits, numeric
                 verification, an output URL allowlist and an append-only audit trail each hold
                 independently.
               </p>

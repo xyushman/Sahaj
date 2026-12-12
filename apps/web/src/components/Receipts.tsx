@@ -1,7 +1,6 @@
-import type { ReactNode } from "react";
-import { ArrowUpRight, BadgeCheck, FileText, Globe2, ShieldCheck } from "lucide-react";
+﻿import type { ReactNode } from "react";
+import { ArrowUpRight, BadgeCheck, FileText, Globe2 } from "lucide-react";
 import { CountUp, Reveal, SectionHeading } from "./ui";
-import SpotlightCard from "./reactbits/SpotlightCard";
 
 const RECEIPTS = [
   {
@@ -13,7 +12,6 @@ const RECEIPTS = [
       "Carry a PAN card, an accepted address proof such as a passport, driving licence, electricity bill or rent agreement, one recent passport-size photograph, and your signature.",
     facts: ["PAN mandatory", "Aadhaar e-KYC", "3 resident proofs"],
     type: "WEB",
-    color: "rgba(122, 60, 255, 0.28)",
   },
   {
     id: "balance",
@@ -24,7 +22,6 @@ const RECEIPTS = [
       "The standard AU Savings Account requires an average monthly balance of ₹2,500 in metro branches and ₹1,000 in semi-urban and rural branches.",
     facts: ["₹2,500 metro", "₹1,000 semi-urban", "zero-balance digital"],
     type: "WEB",
-    color: "rgba(56, 211, 159, 0.22)",
   },
   {
     id: "fd",
@@ -35,7 +32,6 @@ const RECEIPTS = [
       "Illustrative fixed-deposit rates are 7.25% for 1 to 2 years and 7.50% for 2 to 3 years. Senior citizens receive an additional 0.50% per annum.",
     facts: ["7.50% · 2–3 years", "+0.50% senior", "floating rates"],
     type: "PDF",
-    color: "rgba(245, 166, 35, 0.22)",
   },
 ];
 
@@ -44,6 +40,7 @@ export function Receipts(): ReactNode {
     <section className="section receipts" id="receipts">
       <div className="shell">
         <SectionHeading
+          index="02"
           kicker="Receipts"
           title={
             <>
@@ -56,22 +53,18 @@ export function Receipts(): ReactNode {
         <div className="receipts__grid">
           {RECEIPTS.map((receipt, index) => (
             <Reveal delay={index * 0.07} key={receipt.id}>
-              <SpotlightCard
-                className="receipt-card"
-                spotlightColor={receipt.color}
-                intensity={0.85}
-                borderGlow={0.55}
-                theme="light"
-              >
+              <article className="receipt-card">
                 <div className="receipt-card__top">
-                  <span className="filetype filetype--html">{receipt.type}</span>
+                  <span className={`filetype filetype--${receipt.type.toLowerCase()}`}>
+                    {receipt.type}
+                  </span>
                   <span className="receipt-card__section">{receipt.section}</span>
+                  <span className="receipt-card__no">
+                    {String(index + 1).padStart(2, "0")} / 03
+                  </span>
                 </div>
                 <h3>{receipt.title}</h3>
-                <blockquote>
-                  <span className="quote-mark">“</span>
-                  {receipt.quote}
-                </blockquote>
+                <blockquote>{receipt.quote}</blockquote>
                 <div className="receipt-card__facts">
                   {receipt.facts.map((fact) => (
                     <span key={fact}>
@@ -89,7 +82,7 @@ export function Receipts(): ReactNode {
                   <span className="mono">{compactUrl(receipt.url)}</span>
                   <ArrowUpRight size={13} />
                 </a>
-              </SpotlightCard>
+              </article>
             </Reveal>
           ))}
         </div>
@@ -97,24 +90,28 @@ export function Receipts(): ReactNode {
         <Reveal delay={0.1}>
           <div className="receipts__strip">
             <div>
-              <CountUp to={100} suffix="%" />
+              <strong>
+                <CountUp to={100} suffix="%" />
+              </strong>
               <span>answers with a citation</span>
             </div>
             <div>
-              <CountUp to={3} />
+              <strong>
+                <CountUp to={3} />
+              </strong>
               <span>languages, one index</span>
             </div>
             <div>
-              <CountUp to={0} />
+              <strong>
+                <CountUp to={0} />
+              </strong>
               <span>credentials accepted</span>
             </div>
             <div>
-              <Globe2 size={18} />
+              <strong>
+                <Globe2 size={20} />
+              </strong>
               <span>public au.bank.in pages only</span>
-            </div>
-            <div>
-              <ShieldCheck size={18} />
-              <span>every link allowlisted</span>
             </div>
           </div>
         </Reveal>

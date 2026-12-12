@@ -5,23 +5,30 @@ export function Reveal({
   children,
   delay = 0,
   className = "",
+  as = "div",
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
   as?: "div" | "section" | "li";
 }): ReactNode {
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-8% 0px" }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+  const props = {
+    className,
+    initial: { opacity: 0, y: 26 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: "-8% 0px" },
+    transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
+  };
+
+  if (as === "li") {
+    return <motion.li {...props}>{children}</motion.li>;
+  }
+
+  if (as === "section") {
+    return <motion.section {...props}>{children}</motion.section>;
+  }
+
+  return <motion.div {...props}>{children}</motion.div>;
 }
 
 export function CountUp({
@@ -64,34 +71,25 @@ export function CountUp({
 }
 
 export function SectionHeading({
+  index,
   kicker,
   title,
   lead,
-  align = "left",
 }: {
+  index: string;
   kicker: string;
   title: ReactNode;
   lead?: string;
-  align?: "left" | "center";
 }): ReactNode {
   return (
-    <div className={`section-heading section-heading--${align}`}>
-      <span className="kicker">
-        <span className="kicker__dot" />
-        {kicker}
-      </span>
+    <div className="section-heading">
+      <div className="section-heading__index">
+        <strong>{index}</strong>
+        Page {index} / 04
+      </div>
+      <span className="kicker">{kicker}</span>
       <h2>{title}</h2>
       {lead ? <p className="lead">{lead}</p> : null}
     </div>
   );
-}
-
-export function ShinyText({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}): ReactNode {
-  return <span className={`shiny-text ${className}`}>{children}</span>;
 }

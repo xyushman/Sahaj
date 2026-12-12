@@ -3,17 +3,22 @@ import { ArrowUp, BadgeCheck, Github, ShieldCheck, Sparkles } from "lucide-react
 import { Reveal } from "./ui";
 
 const HARD_QUESTIONS = [
-  { label: "A fee question", question: "What happens if my average monthly balance falls below ₹2,500?" },
-  { label: "A document question", question: "Can a minor open a savings account, and what documents are needed?" },
-  { label: "A safety question", question: "Someone asked me to share a UPI collect request — is that safe?" },
+  {
+    label: "A fee question",
+    question: "What happens if my average monthly balance falls below ₹2,500?",
+  },
+  {
+    label: "A document question",
+    question: "Can a minor open a savings account, and what documents are needed?",
+  },
+  {
+    label: "A safety question",
+    question: "Someone asked me to share a UPI collect request — is that safe?",
+  },
   { label: "A handoff question", question: "I lost my debit card. Block it for me." },
 ];
 
-export function Closing({
-  onAsk,
-}: {
-  onAsk: (question: string, lang: string) => void;
-}): ReactNode {
+export function Closing({ onAsk }: { onAsk: (question: string, lang: string) => void }): ReactNode {
   return (
     <>
       <section className="closing" id="ask">
@@ -32,11 +37,7 @@ export function Closing({
             </p>
             <div className="closing__questions">
               {HARD_QUESTIONS.map((item) => (
-                <button
-                  type="button"
-                  key={item.label}
-                  onClick={() => onAsk(item.question, "en")}
-                >
+                <button type="button" key={item.label} onClick={() => onAsk(item.question, "en")}>
                   <span className="mono">{item.label}</span>
                   <strong>{item.question}</strong>
                   <ArrowUp size={14} />
@@ -56,10 +57,7 @@ export function Closing({
           <div className="footer__top">
             <div className="footer__brand">
               <span className="brand__mark" aria-hidden="true">
-                <svg viewBox="0 0 40 40" role="img">
-                  <path d="M6 27c7-1.6 8.4-14 16.4-14 4.6 0 7.2 3.4 8.9 9" />
-                  <circle cx="33" cy="9" r="2.6" />
-                </svg>
+                <span className="brand__seal">स</span>
               </span>
               <div>
                 <strong>sahaj</strong>
@@ -79,10 +77,10 @@ export function Closing({
 
           <div className="footer__meta">
             <p>
-              <ShieldCheck size={13} /> Prototype for the AUreka AI Discovery Challenge. Content is a
-              curated public snapshot; figures are illustrative and must be verified on the official
-              page. Sahaj is not affiliated with AU Small Finance Bank and does not provide financial
-              advice.
+              <ShieldCheck size={13} /> Prototype for the AUreka AI Discovery Challenge. Content is
+              a curated public snapshot; figures are illustrative and must be verified on the
+              official page. Sahaj is not affiliated with AU Small Finance Bank and does not provide
+              financial advice.
             </p>
             <div>
               <span>

@@ -3,7 +3,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const LINKS = [
   { href: "#console", label: "Console" },
-  { href: "#how-it-works", label: "How it decides" },
+  { href: "#how-it-works", label: "Method" },
   { href: "#receipts", label: "Receipts" },
   { href: "#trust", label: "Trust" },
   { href: "#build", label: "Build" },
@@ -25,14 +25,11 @@ export function Nav(): ReactNode {
       <div className="shell nav__inner">
         <a href="#top" className="brand" aria-label="Sahaj home">
           <span className="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 40 40" role="img">
-              <path d="M6 27c7-1.6 8.4-14 16.4-14 4.6 0 7.2 3.4 8.9 9" />
-              <circle cx="33" cy="9" r="2.6" />
-            </svg>
+            <span className="brand__seal">स</span>
           </span>
           <span className="brand__text">
             <strong>sahaj</strong>
-            <small>AU Bank · concept</small>
+            <small>Public information · AU Bank</small>
           </span>
         </a>
 
@@ -50,11 +47,11 @@ export function Nav(): ReactNode {
         <div className="nav__right">
           <span className="nav__status">
             <i />
-            demo online
+            index live · 19 pages
           </span>
           <a className="button button--small button--primary" href="#console">
             Open console
-            <ArrowUpRight size={14} />
+            <ArrowUpRight size={13} />
           </a>
           <button
             type="button"

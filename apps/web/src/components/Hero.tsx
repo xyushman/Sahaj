@@ -1,18 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import {
-  ArrowRight,
-  BadgeCheck,
-  FileText,
-  LockKeyhole,
-  ShieldCheck,
-  Sparkles,
-  Terminal,
-} from "lucide-react";
-import Aurora from "./reactbits/Aurora";
-import SpotlightCard from "./reactbits/SpotlightCard";
+import { ArrowRight, BadgeCheck, FileText, LockKeyhole, ShieldCheck, Terminal } from "lucide-react";
 import { DEMO_SCRIPTS, LANG_LABEL } from "../data/showcase";
-import { CountUp, ShinyText } from "./ui";
+import { CountUp } from "./ui";
 
 export function Hero({
   onAsk,
@@ -23,145 +13,123 @@ export function Hero({
 }): ReactNode {
   return (
     <header className="hero" id="top">
-      <div className="hero__aurora" aria-hidden="true">
-        <Aurora
-          colorStops={["#c9b6ff", "#8b6bff", "#f0c27a"]}
-          amplitude={0.7}
-          blend={0.62}
-          speed={0.55}
-          height={0.62}
-          glow={0.7}
-          lightMode
-          opacity={0.55}
-          brightness={0.9}
-          layers={3}
-        />
-      </div>
-      <div className="hero__grain" aria-hidden="true" />
-      <div className="shell hero__grid">
-        <div className="hero__copy">
-          <motion.span
-            className="eyebrow"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <Sparkles size={13} />
-            AUreka 2026 · Prototype
-            <span className="eyebrow__sep" />
-            <span className="mono">v0.2</span>
-          </motion.span>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          >
-            Ask AU anything.
-            <br />
-            <ShinyText className="hero__receipts">Get receipts.</ShinyText>
-          </motion.h1>
-
-          <motion.p
-            className="hero__lead"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.16 }}
-          >
-            Sahaj is a trust-first conversational search layer for AU Small Finance Bank. It answers
-            from the public website — in English, Hindi and Hinglish — and shows the official page
-            behind every claim.
-          </motion.p>
-
-          <motion.div
-            className="hero__actions"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.24 }}
-          >
-            <button type="button" className="button button--primary" onClick={onOpenConsole}>
-              Open the live console
-              <Terminal size={16} />
-            </button>
-            <a className="button button--ghost" href="#how-it-works">
-              See how it decides
-              <ArrowRight size={16} />
-            </a>
-          </motion.div>
-
-          <motion.ul
-            className="hero__chips"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.34 }}
-          >
-            <li>
-              <LockKeyhole size={13} /> No login
-            </li>
-            <li>
-              <ShieldCheck size={13} /> No transactions
-            </li>
-            <li>
-              <BadgeCheck size={13} /> No OTP/PIN/CVV
-            </li>
-          </motion.ul>
-
-          <motion.dl
-            className="hero__stats"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.42 }}
-          >
-            <div>
-              <dt>Curated pages</dt>
-              <dd>
-                <CountUp to={19} />
-              </dd>
-            </div>
-            <div>
-              <dt>Answer languages</dt>
-              <dd>
-                <CountUp to={3} />
-              </dd>
-            </div>
-            <div>
-              <dt>Numbers re-checked</dt>
-              <dd>
-                <CountUp to={100} suffix="%" />
-              </dd>
-            </div>
-          </motion.dl>
+      <div className="shell">
+        <div className="hero__meta">
+          <span>AU Small Finance Bank · public information</span>
+          <span className="hero__meta-rule" aria-hidden="true" />
+          <span className="mono">AUreka 2026 / Prototype v0.2</span>
         </div>
 
-        <motion.div
-          className="hero__demo"
-          initial={{ opacity: 0, y: 34, rotateX: 6 }}
-          animate={{ opacity: 1, y: 0, rotateX: 0 }}
-          transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <HeroAnswerDemo onAsk={onAsk} />
-        </motion.div>
-      </div>
+        <div className="hero__grid">
+          <div className="hero__copy">
+            <motion.span
+              className="eyebrow"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className="eyebrow__seal" aria-hidden="true">
+                स
+              </span>
+              Sahaj — a trust-first search layer
+            </motion.span>
 
-      <div className="hero__ticker" aria-hidden="true">
-        <div className="ticker__track">
-          {[0, 1].map((copy) => (
-            <div className="ticker__group" key={copy}>
-              {[
-                "BANKING INFORMATION",
-                "NOT FINANCIAL ADVICE",
-                "CITED TO THE OFFICIAL PAGE",
-                "EN · हिं · HINGLISH",
-                "CANNOT-FIND IS A FEATURE",
-                "NUMBERS VERIFIED, NOT REMEMBERED",
-              ].map((item) => (
-                <span key={`${copy}-${item}`}>
-                  {item}
-                  <i />
-                </span>
-              ))}
-            </div>
-          ))}
+            <motion.h1
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            >
+              Ask AU anything.
+              <br />
+              <em>Get receipts.</em>
+            </motion.h1>
+
+            <motion.p
+              className="hero__lead"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.16 }}
+            >
+              Sahaj answers from AU Bank&rsquo;s public website — in English, Hindi and Hinglish —
+              and shows the official page behind every claim. When the page does not hold the
+              answer, it says so.
+            </motion.p>
+
+            <motion.div
+              className="hero__actions"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.24 }}
+            >
+              <button type="button" className="button button--primary" onClick={onOpenConsole}>
+                Open the live console
+                <Terminal size={15} />
+              </button>
+              <a className="button button--ghost" href="#how-it-works">
+                See how it decides
+                <ArrowRight size={15} />
+              </a>
+            </motion.div>
+
+            <motion.ul
+              className="hero__chips"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.34 }}
+            >
+              <li>
+                <LockKeyhole size={12} /> No login
+              </li>
+              <li>
+                <ShieldCheck size={12} /> No transactions
+              </li>
+              <li>
+                <BadgeCheck size={12} /> No OTP/PIN/CVV
+              </li>
+            </motion.ul>
+
+            <motion.dl
+              className="hero__stats"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.42 }}
+            >
+              <div>
+                <dt>Pages indexed</dt>
+                <dd>
+                  <CountUp to={19} />
+                </dd>
+              </div>
+              <div>
+                <dt>Answer languages</dt>
+                <dd>
+                  <CountUp to={3} />
+                </dd>
+              </div>
+              <div>
+                <dt>Numbers re-checked</dt>
+                <dd>
+                  <CountUp to={100} suffix="%" />
+                </dd>
+              </div>
+            </motion.dl>
+          </div>
+
+          <motion.div
+            className="hero__demo"
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <HeroAnswerDemo onAsk={onAsk} />
+          </motion.div>
+        </div>
+
+        <div className="hero__foot">
+          <span>Public au.bank.in pages only</span>
+          <span>Every claim carries its page</span>
+          <span>Banking information, not advice</span>
+          <span className="mono">sec. 00 — 04</span>
         </div>
       </div>
     </header>
@@ -197,25 +165,15 @@ function HeroAnswerDemo({ onAsk }: { onAsk: (question: string, lang: string) => 
   }, [script.id]);
 
   return (
-    <SpotlightCard
-      className="demo-card"
-      spotlightColor="rgba(106, 50, 232, 0.2)"
-      intensity={0.9}
-      borderGlow={0.7}
-      theme="light"
-    >
+    <div className="demo-card">
       <div className="demo-card__top">
-        <div className="window-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
+        <span className="demo-card__no">Specimen · answer receipt</span>
         <span className="demo-card__url">
-          <LockKeyhole size={11} />
-          au.bank.in · Sahaj
+          <LockKeyhole size={10} />
+          au.bank.in
         </span>
         <span className="pill pill--live">
-          <i /> Live prototype
+          <i /> Live
         </span>
       </div>
 
@@ -243,10 +201,12 @@ function HeroAnswerDemo({ onAsk }: { onAsk: (question: string, lang: string) => 
 
         <div className="bubble bubble--assistant">
           <div className="assistant-mark">
-            <Sparkles size={12} />
+            <span className="assistant-mark__seal" aria-hidden="true">
+              स
+            </span>
             Sahaj
             <span className="pill pill--verified">
-              <BadgeCheck size={11} /> Verified
+              <BadgeCheck size={10} /> Verified
             </span>
           </div>
           <p>
@@ -277,16 +237,16 @@ function HeroAnswerDemo({ onAsk }: { onAsk: (question: string, lang: string) => 
                   <strong>{citation.title.split("—")[0]}</strong>
                   <small>{shortHost(citation.url)}</small>
                 </span>
-                <FileText size={13} />
+                <FileText size={12} />
               </a>
             ))}
           </div>
 
           <div className="verified-strip">
             <span>
-              <BadgeCheck size={13} /> 1 citation · 100% numeric match
+              <BadgeCheck size={12} /> 1 citation · 100% numeric match
             </span>
-            <span className="mono">{script.trace.generateMs}ms gen</span>
+            <span className="mono">{script.trace.generateMs}ms</span>
           </div>
         </div>
       </div>
@@ -296,10 +256,13 @@ function HeroAnswerDemo({ onAsk }: { onAsk: (question: string, lang: string) => 
         className="demo-card__cta"
         onClick={() => onAsk(script.question, script.lang)}
       >
-        Ask this in the console
+        <span>
+          Take this question to the console
+          <small>No account needed</small>
+        </span>
         <ArrowRight size={15} />
       </button>
-    </SpotlightCard>
+    </div>
   );
 }
 

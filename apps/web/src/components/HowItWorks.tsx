@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { ArrowDown, BadgeCheck, CircleSlash2, FileWarning, Quote, ScanSearch } from "lucide-react";
 import { PIPELINE } from "../data/showcase";
 import { Reveal, SectionHeading } from "./ui";
-import SpotlightCard from "./reactbits/SpotlightCard";
 
 export function HowItWorks(): ReactNode {
   return (
     <section className="section how" id="how-it-works">
       <div className="shell">
         <SectionHeading
+          index="01"
           kicker="The trust core"
           title={
             <>
@@ -21,13 +21,7 @@ export function HowItWorks(): ReactNode {
         <div className="how__grid">
           <div className="how__sticky">
             <Reveal>
-              <SpotlightCard
-                className="verifier-card"
-                spotlightColor="rgba(15, 143, 102, 0.17)"
-                intensity={0.8}
-                borderGlow={0.6}
-                theme="light"
-              >
+              <article className="verifier-card">
                 <span className="kicker kicker--green">
                   <ScanSearch size={13} /> The citation verifier
                 </span>
@@ -68,7 +62,10 @@ export function HowItWorks(): ReactNode {
                   The model never sees the customer's trust. It sees chunks and typed facts, and the
                   verifier sees everything else.
                 </p>
-              </SpotlightCard>
+                <span className="verifier-card__stamp" aria-hidden="true">
+                  inspected
+                </span>
+              </article>
             </Reveal>
 
             <Reveal delay={0.08}>
@@ -94,22 +91,20 @@ export function HowItWorks(): ReactNode {
 
           <ol className="pipeline">
             {PIPELINE.map((step, index) => (
-              <Reveal delay={index * 0.04} key={step.id}>
-                <li className="pipeline__step">
-                  <div className="pipeline__marker">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <i />
+              <Reveal as="li" className="pipeline__step" delay={index * 0.04} key={step.id}>
+                <div className="pipeline__marker">
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <i />
+                </div>
+                <div className="pipeline__content">
+                  <span className="pipeline__kicker">{step.kicker}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                  <div className="pipeline__stat">
+                    <span>{step.stat}</span>
+                    {index === 2 ? <Quote size={13} /> : <BadgeCheck size={13} />}
                   </div>
-                  <div className="pipeline__content">
-                    <span className="pipeline__kicker">{step.kicker}</span>
-                    <h3>{step.title}</h3>
-                    <p>{step.body}</p>
-                    <div className="pipeline__stat">
-                      <span>{step.stat}</span>
-                      {index === 2 ? <Quote size={13} /> : <BadgeCheck size={13} />}
-                    </div>
-                  </div>
-                </li>
+                </div>
               </Reveal>
             ))}
           </ol>

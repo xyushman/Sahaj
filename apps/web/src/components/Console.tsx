@@ -20,7 +20,6 @@ import {
   MicOff,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   ThumbsDown,
   ThumbsUp,
   X,
@@ -381,10 +380,7 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
       <div className="shell">
         <div className="console-heading">
           <div>
-            <span className="kicker">
-              <span className="kicker__dot" />
-              Live prototype
-            </span>
+            <span className="kicker">00 / Live prototype</span>
             <h2>
               The console. <em>No stagecraft.</em>
             </h2>
@@ -403,7 +399,7 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
           <div className="console-topbar">
             <div className="console-topbar__brand">
               <span className="brand__mark brand__mark--small" aria-hidden="true">
-                <Sparkles size={14} />
+                <span className="brand__seal">स</span>
               </span>
               <div>
                 <strong>Sahaj</strong>
@@ -521,6 +517,11 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                     </span>
                   ))}
                 </div>
+              </div>
+
+              <div className="rail-foot">
+                <span>Snapshot · 19 pages</span>
+                <span className="mono">v0.2</span>
               </div>
             </aside>
 
@@ -692,8 +693,8 @@ function AssistantMessage({
 
   return (
     <div className={`chat-assistant chat-assistant--${tone}`}>
-      <span className="avatar avatar--bot">
-        <Sparkles size={14} />
+      <span className="avatar avatar--bot" aria-hidden="true">
+        स
       </span>
       <div className="chat-assistant__body">
         <div className="chat-assistant__meta">

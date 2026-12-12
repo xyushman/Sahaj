@@ -1,27 +1,56 @@
 import type { ReactNode } from "react";
-import { ArrowRight, Boxes, Cpu, Database, FlaskConical, Gauge, Layers, Terminal } from "lucide-react";
+import {
+  ArrowRight,
+  Boxes,
+  Cpu,
+  Database,
+  FlaskConical,
+  Gauge,
+  Layers,
+  Terminal,
+} from "lucide-react";
 import { Reveal, SectionHeading } from "./ui";
 
 const STACK = [
   {
     icon: Layers,
     title: "Frontend",
-    items: ["React 18 + Vite", "ReactBits (Aurora, Spotlight, GradientText)", "Motion · accessible transitions", "Web Speech API voice input"],
+    items: [
+      "React 18 + Vite",
+      "Typed SSE client",
+      "Motion · restrained reveals",
+      "Web Speech API voice input",
+    ],
   },
   {
     icon: Cpu,
     title: "AI engineering",
-    items: ["Hybrid BM25 + vector retrieval", "Citations and numeric verifier", "Language-aware routing", "Unsloth local model endpoint"],
+    items: [
+      "Hybrid BM25 + vector retrieval",
+      "Citations and numeric verifier",
+      "Language-aware routing",
+      "Unsloth local model endpoint",
+    ],
   },
   {
     icon: Database,
     title: "Backend",
-    items: ["Fastify + typed Zod contracts", "SSE streaming", "Postgres + pgvector hybrid path", "In-process fallback for demos"],
+    items: [
+      "Fastify + typed Zod contracts",
+      "SSE streaming",
+      "Postgres + pgvector hybrid path",
+      "In-process fallback for demos",
+    ],
   },
   {
     icon: Gauge,
     title: "Operations",
-    items: ["Rate limits per session/IP", "Prometheus metrics", "Admin console + source ledger", "Sahaj-Bench evaluation"],
+    items: [
+      "Rate limits per session/IP",
+      "Prometheus metrics",
+      "Admin console + source ledger",
+      "Sahaj-Bench evaluation",
+    ],
   },
 ];
 
@@ -39,6 +68,7 @@ export function Build(): ReactNode {
     <section className="section build" id="build">
       <div className="shell">
         <SectionHeading
+          index="04"
           kicker="Under the hood"
           title={
             <>
@@ -88,9 +118,9 @@ export function Build(): ReactNode {
                 <span className="c-muted"># 2. optional: local model via Unsloth</span>
                 {"\n"}
                 <span className="c-cmd">winget</span> install --id UnslothAI.Unsloth -e{"\n"}
-                <span className="c-muted">#    serve an OpenAI-compatible endpoint on :8888</span>
+                <span className="c-muted"># serve an OpenAI-compatible endpoint on :8888</span>
                 {"\n"}
-                <span className="c-muted">#    .env → CHAT_PROVIDER=unsloth</span>
+                <span className="c-muted"># .env → CHAT_PROVIDER=unsloth</span>
                 {"\n"}
                 {"\n"}
                 <span className="c-muted"># 3. evaluate the pipeline</span>
@@ -123,8 +153,8 @@ export function Build(): ReactNode {
               ))}
             </ul>
             <p className="endpoint-card__note">
-              Contracts live in <span className="mono">@sahaj/types</span> and are shared by the API,
-              the widget and this site. Change the contract before changing code.
+              Contracts live in <span className="mono">@sahaj/types</span> and are shared by the
+              API, the widget and this site. Change the contract before changing code.
             </p>
           </Reveal>
         </div>
