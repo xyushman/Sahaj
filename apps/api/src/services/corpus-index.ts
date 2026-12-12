@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { CORPUS_PAGES, allChunks } from "@sahaj/corpus";
+import { CORPUS_FACTS, CORPUS_PAGES, allChunks } from "@sahaj/corpus";
 import { ai } from "../ai";
 import { getPool } from "../db";
 
@@ -127,7 +127,7 @@ export async function reindexCorpus(): Promise<ReindexReport> {
         indexVersion: next,
         pages,
         chunks,
-        facts: 0,
+        facts: CORPUS_FACTS.length,
         tookMs: Date.now() - startedAt,
         message: "Index rebuilt and swapped atomically.",
       };
@@ -138,13 +138,16 @@ export async function reindexCorpus(): Promise<ReindexReport> {
       client.release();
     }
   } catch (error) {
-    const detail = error instanceof Error ? error.message : "unknown error";
+    const detail =
+      error instanceof Error
+        ? error.message || error.name || "connection refused"
+        : "unknown error";
     return {
       mode: "corpus",
       indexVersion: 1,
       pages,
       chunks,
-      facts: 0,
+      facts: CORPUS_FACTS.length,
       tookMs: Date.now() - startedAt,
       message: `Postgres unavailable (${detail}); the in-process corpus index remains active.`,
     };

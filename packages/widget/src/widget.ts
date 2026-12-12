@@ -1055,7 +1055,9 @@ export class SahajWidget extends LitElement {
                   />
                 </svg>
                 <span>${Math.round(message.verification.citationAccuracy * 100)}% cited</span>
-                <span>${Math.round(message.verification.numericFidelity * 100)}% numeric match</span>
+                <span
+                  >${Math.round(message.verification.numericFidelity * 100)}% numeric match</span
+                >
                 ${
                   message.verification.segmentsDropped > 0
                     ? html`<span class="is-warn">
@@ -1249,8 +1251,19 @@ export class SahajWidget extends LitElement {
                             stroke-linecap="round"
                             opacity="0"
                           />
-                          <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7" />
-                          <path d="M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="8.2"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                          />
+                          <path
+                            d="M8 12h8"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                          />
                         </svg>
                         No account access, no payments, no advice
                       </li>
@@ -1287,7 +1300,9 @@ export class SahajWidget extends LitElement {
                               ${message.lang ? html`<em>${LANGUAGE_LABELS[message.lang]}</em>` : nothing}
                               ${
                                 message.intent
-                                  ? html`<span>· ${message.intent.replace("_", " ").toLowerCase()}</span>`
+                                  ? html`<span
+                                      >· ${message.intent.replace("_", " ").toLowerCase()}</span
+                                    >`
                                   : nothing
                               }
                             </div>
@@ -1303,7 +1318,9 @@ export class SahajWidget extends LitElement {
                                       ${message.text || (message.pending ? "" : "…")}
                                       ${
                                         message.disclaimer === "general_info"
-                                          ? html`<div class="citation-meta">General information only.</div>`
+                                          ? html`<div class="citation-meta">
+                                              General information only.
+                                            </div>`
                                           : nothing
                                       }
                                     </div>

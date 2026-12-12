@@ -2,10 +2,10 @@
 
 Two small, local models make Sahaj faster and more controlled than a hosted LLM call:
 
-| Model    | Job                                                                  | Default base                 | Output head          |
-| -------- | -------------------------------------------------------------------- | ---------------------------- | -------------------- |
-| `router` | Classifies intent + language before retrieval (`INFO`, `ADVICE`, …)   | `Qwen2.5-1.5B-Instruct`      | strict JSON, 48 tok  |
-| `answer` | Writes the grounded, cited answer JSON from retrieved chunks + facts  | `Qwen2.5-1.5B-Instruct`      | strict JSON, ≤512 tok |
+| Model    | Job                                                                  | Default base            | Output head           |
+| -------- | -------------------------------------------------------------------- | ----------------------- | --------------------- |
+| `router` | Classifies intent + language before retrieval (`INFO`, `ADVICE`, …)  | `Qwen2.5-1.5B-Instruct` | strict JSON, 48 tok   |
+| `answer` | Writes the grounded, cited answer JSON from retrieved chunks + facts | `Qwen2.5-1.5B-Instruct` | strict JSON, ≤512 tok |
 
 The demo defaults to deterministic providers, so **nothing here is required to run the app**.
 Training is an upgrade path: it improves Hinglish/Devanagari nuance and answer phrasing while the
@@ -23,8 +23,8 @@ API's safety floor stays deterministic.
 
 | File                        | Rows | Content                                                                       |
 | --------------------------- | ---: | ----------------------------------------------------------------------------- |
-| `data/router.train.jsonl`   |  768 | Chat-format intent examples: EN/Hindi/Hinglish, typos, follow-ups, injections |
-| `data/router.eval.jsonl`    |  116 | Deterministic per-intent holdout (1 in 8)                                     |
+| `data/router.train.jsonl`   |  628 | Chat-format intent examples: EN/Hindi/Hinglish, typos, follow-ups, injections |
+| `data/router.eval.jsonl`    |   95 | Deterministic per-intent holdout (1 in 8)                                     |
 | `data/grounded.train.jsonl` |   89 | Fact answers, page summaries, and fail-closed refusals                        |
 | `data/grounded.eval.jsonl`  |   12 | Held-out grounded cases                                                       |
 | `prompts/*.system.txt`      |    — | Exact system prompts exported from `packages/ai`                              |
@@ -52,7 +52,7 @@ shape, not a live AU Bank rate card.
 
 ### Windows (this repo's machine)
 
-Unsloth Desktop is the easiest way to *serve* a model on Windows:
+Unsloth Desktop is the easiest way to _serve_ a model on Windows:
 
 ```powershell
 winget install --id UnslothAI.Unsloth -e
@@ -224,15 +224,15 @@ but the verifier remains the authority.
 
 ## 8. Troubleshooting
 
-| Symptom                                | Fix                                                                                          |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `CUDA out of memory`                   | Lower `--batch-size` to 1, raise `--grad-accum`, lower `--max-seq-length` to 768.             |
-| `SFTConfig got an unexpected keyword`  | Unsloth/TRL version skew. `pip install --upgrade unsloth trl`; the scripts adapt to renames.  |
-| Ollama returns 404 for the model       | `ollama create` was not run, or the model name differs. `ollama list`.                       |
-| GGUF conversion fails                  | Rebuild llama.cpp (`cmake -B build && cmake --build build -j`), then pass `--llama-cpp`.      |
-| Model answers in the wrong language    | Check `lat`/`lang` labels via `pnpm ai:data` stats; add seeds, do not hand-edit JSONL.       |
-| JSON mode rejected by the server       | Re-run eval with `--no-json-mode`; the runtime still parses strict JSON without the flag.   |
-| Windows path errors under WSL          | Work from `/mnt/d/Side Work/Project/Au-Project`; keep outputs inside `ai/out/`.              |
+| Symptom                               | Fix                                                                                          |
+| ------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `CUDA out of memory`                  | Lower `--batch-size` to 1, raise `--grad-accum`, lower `--max-seq-length` to 768.            |
+| `SFTConfig got an unexpected keyword` | Unsloth/TRL version skew. `pip install --upgrade unsloth trl`; the scripts adapt to renames. |
+| Ollama returns 404 for the model      | `ollama create` was not run, or the model name differs. `ollama list`.                       |
+| GGUF conversion fails                 | Rebuild llama.cpp (`cmake -B build && cmake --build build -j`), then pass `--llama-cpp`.     |
+| Model answers in the wrong language   | Check `lat`/`lang` labels via `pnpm ai:data` stats; add seeds, do not hand-edit JSONL.       |
+| JSON mode rejected by the server      | Re-run eval with `--no-json-mode`; the runtime still parses strict JSON without the flag.    |
+| Windows path errors under WSL         | Work from `/mnt/d/Side Work/Project/Au-Project`; keep outputs inside `ai/out/`.              |
 
 ---
 

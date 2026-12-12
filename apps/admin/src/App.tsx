@@ -54,7 +54,12 @@ const TABS: TabDef[] = [
   { id: "overview", label: "Overview", hint: "Health, telemetry, gaps", icon: LayoutDashboard },
   { id: "routing", label: "Routing", hint: "Intent and retrieval debugger", icon: Route },
   { id: "gaps", label: "Content gaps", hint: "What the corpus could not answer", icon: Telescope },
-  { id: "eval", label: "Evaluation", hint: "Run and inspect the ground-truth bench", icon: FlaskConical },
+  {
+    id: "eval",
+    label: "Evaluation",
+    hint: "Run and inspect the ground-truth bench",
+    icon: FlaskConical,
+  },
   { id: "sources", label: "Sources", hint: "Corpus inventory and reindexing", icon: Database },
 ];
 
@@ -77,10 +82,7 @@ export function App(): ReactElement {
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setRefreshing(true);
     try {
-      const [next, latest] = await Promise.all([
-        getOverview(),
-        getLatestEval().catch(() => null),
-      ]);
+      const [next, latest] = await Promise.all([getOverview(), getLatestEval().catch(() => null)]);
       setOverview(next);
       setGaps(next.gaps);
       if (latest?.report) setEvalReport(latest.report);
@@ -176,7 +178,12 @@ export function App(): ReactElement {
             <a className="ghost" href="http://localhost:5173" target="_blank" rel="noreferrer">
               Open web <ArrowUpRight size={13} />
             </a>
-            <button type="button" className="solid" onClick={() => void load()} disabled={refreshing}>
+            <button
+              type="button"
+              className="solid"
+              onClick={() => void load()}
+              disabled={refreshing}
+            >
               {refreshing ? <Loader2 size={14} className="spin" /> : <RefreshCw size={14} />}
               {refreshing ? "Refreshing" : "Refresh"}
             </button>
@@ -276,12 +283,7 @@ function OverviewPanel({
       </section>
 
       <section className="healthbar">
-        <HealthItem
-          icon={Activity}
-          label="API"
-          value={overview.health.status}
-          tone="ok"
-        />
+        <HealthItem icon={Activity} label="API" value={overview.health.status} tone="ok" />
         <HealthItem
           icon={Zap}
           label="Chat provider"
@@ -369,7 +371,11 @@ function OverviewPanel({
           <CardHead
             icon={Route}
             title="Intent mix"
-            aside={<span className="pill">{intents.reduce((sum, [, value]) => sum + value, 0)} routed</span>}
+            aside={
+              <span className="pill">
+                {intents.reduce((sum, [, value]) => sum + value, 0)} routed
+              </span>
+            }
           />
           {intents.length === 0 ? (
             <p className="muted">Intent counters populate after the first question.</p>
@@ -575,7 +581,10 @@ function RoutingPanel(): ReactElement {
               <span className="tokens__label">Expanded for retrieval</span>
               <div className="chips">
                 {[...new Set(result.normalized.expandedTokens)].map((token) => (
-                  <code key={token} className={result.normalized.tokens.includes(token) ? "" : "is-added"}>
+                  <code
+                    key={token}
+                    className={result.normalized.tokens.includes(token) ? "" : "is-added"}
+                  >
                     {token}
                   </code>
                 ))}
@@ -602,7 +611,11 @@ function RoutingPanel(): ReactElement {
                         <code>{chunk.id}</code>
                       </div>
                       <div className="rank__bar">
-                        <span style={{ width: `${Math.max(4, Math.round((chunk.score / topScore) * 100))}%` }} />
+                        <span
+                          style={{
+                            width: `${Math.max(4, Math.round((chunk.score / topScore) * 100))}%`,
+                          }}
+                        />
                       </div>
                       <span className="rank__meta">
                         score {chunk.score.toFixed(3)} · bm25 {chunk.bm25.toFixed(2)}
@@ -640,7 +653,9 @@ function GapsPanel({ gaps }: { gaps: Gap[] }): ReactElement {
         {gaps.length === 0 ? (
           <div className="empty empty--inline">
             <Check size={18} />
-            <p>No gaps recorded in this process. The corpus is answering everything asked so far.</p>
+            <p>
+              No gaps recorded in this process. The corpus is answering everything asked so far.
+            </p>
           </div>
         ) : (
           <GapTable gaps={gaps} expanded />
@@ -661,7 +676,10 @@ function EvalPanel({
 }): ReactElement {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const failures = useMemo(() => report?.cases.filter((item) => !item.verdictCorrect) ?? [], [report]);
+  const failures = useMemo(
+    () => report?.cases.filter((item) => !item.verdictCorrect) ?? [],
+    [report],
+  );
 
   async function run(): Promise<void> {
     if (busy) return;
@@ -691,7 +709,12 @@ function EvalPanel({
               unanswerable cases. The runner bypasses the answer cache.
             </p>
           </div>
-          <button type="button" className="solid solid--large" onClick={() => void run()} disabled={busy}>
+          <button
+            type="button"
+            className="solid solid--large"
+            onClick={() => void run()}
+            disabled={busy}
+          >
             {busy ? <Loader2 size={16} className="spin" /> : <Play size={16} />}
             {busy ? "Running…" : "Run benchmark"}
           </button>
@@ -742,7 +765,8 @@ function EvalPanel({
             title="Case results"
             aside={
               <span className="pill">
-                {report.datasetVersion} · {failures.length} {failures.length === 1 ? "miss" : "misses"}
+                {report.datasetVersion} · {failures.length}{" "}
+                {failures.length === 1 ? "miss" : "misses"}
               </span>
             }
           />
@@ -822,7 +846,9 @@ function SourcesPanel({
     setMessage(null);
     try {
       const result = await reindex();
-      setMessage(`${result.message} (${result.pages} pages, ${result.chunks} chunks, ${result.tookMs} ms)`);
+      setMessage(
+        `${result.message} (${result.pages} pages, ${result.chunks} chunks, ${result.tookMs} ms)`,
+      );
       onRefresh();
     } catch (cause) {
       setError(messageOf(cause));
@@ -842,7 +868,12 @@ function SourcesPanel({
               <span className="pill">
                 {overview.corpus.version} · {overview.corpus.asOfLabel}
               </span>
-              <button type="button" className="solid solid--small" onClick={() => void rebuild()} disabled={busy}>
+              <button
+                type="button"
+                className="solid solid--small"
+                onClick={() => void rebuild()}
+                disabled={busy}
+              >
                 {busy ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />}
                 {busy ? "Reindexing" : "Reindex"}
               </button>

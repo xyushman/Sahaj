@@ -36,8 +36,7 @@ body {
 body {
   background:
     radial-gradient(900px 500px at 82% -10%, rgba(124, 92, 255, 0.16), transparent 60%),
-    radial-gradient(700px 420px at 10% 110%, rgba(120, 224, 176, 0.07), transparent 60%),
-    var(--bg);
+    radial-gradient(700px 420px at 10% 110%, rgba(120, 224, 176, 0.07), transparent 60%), var(--bg);
 }
 
 button,
@@ -522,8 +521,7 @@ a {
   border: 1px solid var(--line);
   border-radius: 16px;
   background:
-    linear-gradient(170deg, rgba(255, 255, 255, 0.028), transparent 40%),
-    rgba(10, 14, 22, 0.72);
+    linear-gradient(170deg, rgba(255, 255, 255, 0.028), transparent 40%), rgba(10, 14, 22, 0.72);
 }
 
 .card--accent {

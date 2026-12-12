@@ -90,7 +90,12 @@ export interface Overview {
 export interface RoutingResult {
   query: string;
   intent: { intent: Intent; confidence: number; source: string; langHint: Lang | null };
-  normalized: { tokens: string[]; expandedTokens: string[]; isShort: boolean; hasDevanagari: boolean };
+  normalized: {
+    tokens: string[];
+    expandedTokens: string[];
+    isShort: boolean;
+    hasDevanagari: boolean;
+  };
   retrieval: Array<{ id: string; title: string; score: number; bm25: number }>;
 }
 
@@ -121,7 +126,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
-    throw new Error(`${init?.method ?? "GET"} ${path} failed (HTTP ${res.status})${detail ? ` — ${detail.slice(0, 160)}` : ""}`);
+    throw new Error(
+      `${init?.method ?? "GET"} ${path} failed (HTTP ${res.status})${detail ? ` — ${detail.slice(0, 160)}` : ""}`,
+    );
   }
   return (await res.json()) as T;
 }
