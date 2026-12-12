@@ -25,15 +25,16 @@ export function Hero({
     <header className="hero" id="top">
       <div className="hero__aurora" aria-hidden="true">
         <Aurora
-          colorStops={["#0b1e4d", "#7a3cff", "#f5a623"]}
-          amplitude={0.85}
+          colorStops={["#c9b6ff", "#8b6bff", "#f0c27a"]}
+          amplitude={0.7}
           blend={0.62}
           speed={0.55}
-          height={0.72}
-          glow={0.9}
-          brightness={0.62}
+          height={0.62}
+          glow={0.7}
+          lightMode
+          opacity={0.55}
+          brightness={0.9}
           layers={3}
-          opacity={0.72}
         />
       </div>
       <div className="hero__grain" aria-hidden="true" />
@@ -58,9 +59,7 @@ export function Hero({
           >
             Ask AU anything.
             <br />
-            <ShinyText>
-              <em>Get receipts.</em>
-            </ShinyText>
+            <ShinyText className="hero__receipts">Get receipts.</ShinyText>
           </motion.h1>
 
           <motion.p
@@ -200,10 +199,10 @@ function HeroAnswerDemo({ onAsk }: { onAsk: (question: string, lang: string) => 
   return (
     <SpotlightCard
       className="demo-card"
-      spotlightColor="rgba(122, 60, 255, 0.32)"
+      spotlightColor="rgba(106, 50, 232, 0.2)"
       intensity={0.9}
       borderGlow={0.7}
-      theme="dark"
+      theme="light"
     >
       <div className="demo-card__top">
         <div className="window-dots" aria-hidden="true">

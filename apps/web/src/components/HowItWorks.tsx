@@ -23,10 +23,10 @@ export function HowItWorks(): ReactNode {
             <Reveal>
               <SpotlightCard
                 className="verifier-card"
-                spotlightColor="rgba(56, 211, 159, 0.22)"
+                spotlightColor="rgba(15, 143, 102, 0.17)"
                 intensity={0.8}
                 borderGlow={0.6}
-                theme="dark"
+                theme="light"
               >
                 <span className="kicker kicker--green">
                   <ScanSearch size={13} /> The citation verifier

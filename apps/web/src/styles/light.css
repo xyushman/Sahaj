@@ -1,0 +1,424 @@
+/* ── Light theme corrections ───────────────────────────────────────────────
+   The token layer in base.css flips the palette. This file fixes the few
+   surfaces that were authored with literal dark values, and keeps the
+   console readable as a light product surface rather than a dark terminal. */
+
+/* Nav */
+.nav--scrolled {
+  background: rgba(250, 247, 240, 0.86);
+  border-bottom-color: var(--line);
+  box-shadow: 0 14px 40px -34px rgba(52, 38, 83, 0.45);
+}
+
+.nav__links > a:hover,
+.nav__menu {
+  background: rgba(24, 20, 32, 0.05);
+}
+
+@media (max-width: 820px) {
+  .nav__links {
+    background: #faf7f0;
+  }
+}
+
+/* Hero */
+.hero__aurora {
+  opacity: 0.62;
+}
+
+.hero__grid,
+.eyebrow {
+  position: relative;
+  z-index: 2;
+}
+
+.eyebrow {
+  border-color: rgba(106, 50, 232, 0.2);
+  background: #efe8ff;
+  color: var(--ink-soft);
+}
+
+.shiny-text {
+  background: linear-gradient(
+    105deg,
+    #241d33 8%,
+    #a96a00 30%,
+    #6a32e8 48%,
+    #241d33 66%,
+    #a96a00 86%,
+    #241d33 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero__receipts {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-size: 1.045em;
+}
+
+.demo-card {
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, #fffdf8, #f6f0e5) !important;
+  box-shadow:
+    0 40px 90px -50px rgba(52, 38, 83, 0.42),
+    inset 0 1px 0 #ffffff !important;
+}
+
+.window-dots i {
+  background: rgba(24, 20, 32, 0.14);
+}
+
+.bubble--user {
+  background: #efe9f9;
+  border-color: #e2d9f2;
+}
+
+.bubble--assistant {
+  background: #edf9f3;
+  border-color: #d1ebdf;
+}
+
+.demo-card__tabs button.is-active {
+  background: #eee6ff;
+  box-shadow: inset 0 0 0 1px rgba(106, 50, 232, 0.22);
+}
+
+.demo-card__cta {
+  background: #f8f3e9;
+}
+
+.demo-card__cta:hover {
+  background: #eee6ff;
+  color: var(--violet);
+}
+
+.hero__ticker {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* How it works */
+.verifier-card {
+  border-color: rgba(15, 143, 102, 0.24);
+  background: linear-gradient(180deg, #ffffff, #f1faf6) !important;
+}
+
+.verifier-demo {
+  background: #f7f2e8;
+}
+
+.verifier-demo mark {
+  color: #075c43;
+  background: rgba(15, 143, 102, 0.12);
+}
+
+.verifier-demo mark.bad {
+  color: #9e2b20;
+  background: rgba(192, 57, 43, 0.1);
+}
+
+.how__negative,
+.pipeline__stat {
+  background: #fffdf8;
+}
+
+/* Receipts */
+.receipt-card {
+  border-color: var(--line);
+  background: linear-gradient(180deg, #fffdf8, #f8f2e7) !important;
+}
+
+.receipt-card__facts span {
+  background: #f3eee3;
+}
+
+.receipt-card__link:hover {
+  color: var(--violet);
+}
+
+/* Trust */
+.redteam {
+  border-color: rgba(192, 57, 43, 0.2);
+  background:
+    radial-gradient(80% 60% at 10% 0%, rgba(192, 57, 43, 0.06), transparent 70%),
+    linear-gradient(180deg, #fffdf9, #f8f1ec);
+}
+
+.redteam__list li {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.guard {
+  background: #fffdf8;
+}
+
+.guard:hover {
+  border-color: rgba(106, 50, 232, 0.28);
+  background: #f7f1ff;
+}
+
+.charter {
+  border-color: rgba(15, 143, 102, 0.2);
+  background: linear-gradient(100deg, #eefaf4, #f4efff);
+}
+
+.charter h3 {
+  color: #7a4c00;
+}
+
+/* Build */
+.stack-card,
+.endpoint-card {
+  background: #fffdf8;
+}
+
+.terminal-card {
+  background: #fbf7ee;
+}
+
+.terminal-card__bar {
+  background: #f1ece1;
+}
+
+.c-muted {
+  color: #6f6879;
+}
+
+.how__negative svg {
+  color: rgba(192, 57, 43, 0.78);
+}
+
+.c-cmd {
+  color: #8a5a00;
+}
+
+.endpoint-card li {
+  border-bottom-color: var(--line);
+}
+
+.method--get {
+  background: rgba(15, 143, 102, 0.1);
+}
+
+.method--post {
+  background: rgba(169, 106, 0, 0.1);
+}
+
+/* Closing and footer */
+.closing__glow {
+  background: radial-gradient(closest-side, rgba(106, 50, 232, 0.13), transparent 72%);
+}
+
+.closing__questions button {
+  background: #fffdf8;
+}
+
+.closing__questions button:hover {
+  background: #fff6e8;
+}
+
+.footer {
+  background: #efe9dd;
+}
+
+/* ── Console shell ───────────────────────────────────────────────────────── */
+.console-section {
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(106, 50, 232, 0.07), transparent 70%), transparent;
+}
+
+.mode-badge {
+  background: rgba(24, 20, 32, 0.05);
+}
+
+.mode-badge--live {
+  background: rgba(15, 143, 102, 0.08);
+}
+
+.console-frame {
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, #ffffff, #faf6ee);
+  box-shadow:
+    0 36px 90px -44px rgba(52, 38, 83, 0.38),
+    inset 0 1px 0 #ffffff;
+}
+
+.console-topbar {
+  background: rgba(255, 253, 248, 0.9);
+  border-bottom-color: var(--line);
+}
+
+.console-topbar__brand small {
+  color: var(--muted);
+}
+
+.lang-switch {
+  background: rgba(24, 20, 32, 0.05);
+}
+
+.lang-switch button.is-active {
+  background: #eee6ff;
+  color: var(--violet);
+}
+
+.icon-button {
+  background: #fffdf8;
+  border-color: var(--line);
+}
+
+.icon-button:hover {
+  background: #f3ecff;
+}
+
+.console-body {
+  background: #fbf8f1;
+}
+
+.console-rail {
+  background: #f6f1e7;
+  border-right-color: var(--line);
+}
+
+.rail-card {
+  background: #fffdf8;
+}
+
+.rail-card--dark {
+  background: #fff;
+}
+
+.rail-card__head,
+.rail-link,
+.rail-guards {
+  border-color: var(--line);
+}
+
+.rail-sources button:hover {
+  background: rgba(24, 20, 32, 0.05);
+}
+
+.trace-row {
+  border-bottom-color: var(--line);
+}
+
+.chat-thread {
+  scrollbar-color: rgba(24, 20, 32, 0.2) transparent;
+}
+
+.chat-thread::-webkit-scrollbar-thumb {
+  background: rgba(24, 20, 32, 0.2);
+}
+
+.answer-frame {
+  background: #fff;
+}
+
+.chat-thread {
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(106, 50, 232, 0.04), transparent 70%), #fbf8f1;
+}
+
+.chat-user > div {
+  background: #efe9f9;
+  border-color: #e2d9f2;
+}
+
+.chat-assistant__body {
+  background: #fffdf8;
+  border-color: var(--line);
+}
+
+.chat-assistant--good .chat-assistant__body {
+  border-color: rgba(15, 143, 102, 0.24);
+  background: linear-gradient(180deg, #f2fbf7, #fffdf8);
+}
+
+.chat-assistant--warn .chat-assistant__body {
+  border-color: rgba(169, 106, 0, 0.24);
+  background: linear-gradient(180deg, #fdf6e7, #fffdf8);
+}
+
+.chat-assistant--neutral .chat-assistant__body {
+  background: linear-gradient(180deg, #faf6ee, #fffdf8);
+}
+
+.suggestions button {
+  background: #fffdf8;
+}
+
+.suggestions button:hover {
+  background: #fff6e8;
+}
+
+.intent-tag {
+  background: rgba(24, 20, 32, 0.06);
+}
+
+.answer-metrics {
+  border-top-color: var(--line);
+}
+
+.followups button,
+.suggestion-chip {
+  background: #fffdf8;
+}
+
+.followups button:hover,
+.suggestion-chip:hover {
+  background: #f3ecff;
+}
+
+.composer-wrap {
+  background: rgba(255, 253, 248, 0.94);
+  border-top-color: var(--line);
+}
+
+.composer {
+  background: #fff;
+  border-color: var(--line-strong);
+}
+
+.composer:focus-within {
+  border-color: rgba(106, 50, 232, 0.45);
+  box-shadow: 0 0 0 3px rgba(106, 50, 232, 0.1);
+}
+
+.voice-button {
+  background: #f8f3e9;
+}
+
+.send-button {
+  background: linear-gradient(145deg, #7c4ff0, #5a22d8);
+}
+
+.drawer-backdrop {
+  background: rgba(36, 29, 51, 0.32);
+}
+
+.citation-drawer {
+  background: linear-gradient(180deg, #ffffff, #fbf7ee);
+  box-shadow: -30px 0 80px rgba(52, 38, 83, 0.22);
+}
+
+.citation-drawer blockquote {
+  background: #f2faf6;
+}
+
+.citation-drawer dl {
+  background: var(--line);
+}
+
+.citation-drawer dl > div {
+  background: #fffdf8;
+}
+
+/* Table-like telemetry in the rail keeps a quiet paper tone */
+.rail-note,
+.rail-sources {
+  color: var(--muted);
+}

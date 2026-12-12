@@ -61,7 +61,7 @@ export function Receipts(): ReactNode {
                 spotlightColor={receipt.color}
                 intensity={0.85}
                 borderGlow={0.55}
-                theme="dark"
+                theme="light"
               >
                 <div className="receipt-card__top">
                   <span className="filetype filetype--html">{receipt.type}</span>
@@ -79,7 +79,12 @@ export function Receipts(): ReactNode {
                     </span>
                   ))}
                 </div>
-                <a href={receipt.url} target="_blank" rel="noreferrer" className="receipt-card__link">
+                <a
+                  href={receipt.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="receipt-card__link"
+                >
                   <FileText size={13} />
                   <span className="mono">{compactUrl(receipt.url)}</span>
                   <ArrowUpRight size={13} />
