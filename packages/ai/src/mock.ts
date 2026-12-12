@@ -162,26 +162,19 @@ function factCitation(fact: string): string | undefined {
 }
 
 function followUpsFor(req: GenerationRequest): string[] {
-  const primary = req.chunks[0];
-  const topic = primary?.title.split("—")[0]?.trim() ?? "this";
-
   if (req.lang === "hi") {
-    return [
-      `“${topic}” के लिए कौन से दस्तावेज़ चाहिए?`,
-      "इसकी तुलना FD से करें",
-      "आधिकारिक सहायता से कैसे संपर्क करें?",
-    ];
+    return ["खोया कार्ड कैसे ब्लॉक करें?", "UPI धोखाधड़ी की रिपोर्ट कैसे करें?", "ग्राहक सहायता से कैसे संपर्क करें?"];
   }
   if (req.lang === "hinglish") {
     return [
-      `${topic} ke liye documents kya chahiye?`,
-      "FD se compare karein",
-      "Official support se kaise contact karein?",
+      "Lost card kaise block karein?",
+      "UPI fraud report kaise karein?",
+      "Customer support se kaise contact karein?",
     ];
   }
   return [
-    `What documents are needed for ${topic.toLowerCase()}?`,
-    "Compare this with a fixed deposit",
+    "How do I block a lost card?",
+    "How do I report UPI fraud?",
     "How do I contact official support?",
   ];
 }

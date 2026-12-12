@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowUp, BadgeCheck, Github, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { Reveal } from "./ui";
 
 const HARD_QUESTIONS = [
@@ -13,88 +13,89 @@ const HARD_QUESTIONS = [
   },
   {
     label: "A safety question",
-    question: "Someone asked me to share a UPI collect request — is that safe?",
+    question: "Someone asked me to approve a UPI collect request — is that safe?",
   },
-  { label: "A handoff question", question: "I lost my debit card. Block it for me." },
+  {
+    label: "A handoff question",
+    question: "I lost my debit card. Block it for me.",
+  },
 ];
 
 export function Closing({ onAsk }: { onAsk: (question: string, lang: string) => void }): ReactNode {
   return (
     <>
       <section className="closing" id="ask">
-        <div className="closing__glow" aria-hidden="true" />
         <div className="shell closing__inner">
-          <Reveal>
-            <span className="kicker kicker--green">
-              <Sparkles size={13} /> The only test that matters
-            </span>
-            <h2>
-              Ask it something <em>hard.</em>
-            </h2>
+          <Reveal className="closing__copy">
+            <h2>Ask something it shouldn&rsquo;t know.</h2>
             <p>
-              Watch the retrieval, the verifier and the handoff in public. If it does not know, it
-              will tell you — with the nearest official page, not a confident guess.
+              Watch retrieval, the verifier and the handoff in the open. If the answer isn&rsquo;t
+              in the indexed pages, Sahaj says so and points to the nearest official page.
             </p>
-            <div className="closing__questions">
-              {HARD_QUESTIONS.map((item) => (
-                <button type="button" key={item.label} onClick={() => onAsk(item.question, "en")}>
-                  <span className="mono">{item.label}</span>
-                  <strong>{item.question}</strong>
-                  <ArrowUp size={14} />
-                </button>
-              ))}
-            </div>
             <a className="button button--primary" href="#console">
               Open the console
-              <ArrowUp size={15} />
+              <ArrowUp size={14} />
             </a>
           </Reveal>
+
+          <div className="closing__questions">
+            {HARD_QUESTIONS.map((item) => (
+              <button type="button" key={item.label} onClick={() => onAsk(item.question, "en")}>
+                <span>{item.label}</span>
+                <strong>{item.question}</strong>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
       <footer className="footer">
         <div className="shell">
-          <div className="footer__top">
+          <div className="footer__grid">
             <div className="footer__brand">
-              <span className="brand__mark" aria-hidden="true">
-                <span className="brand__seal">स</span>
-              </span>
-              <div>
-                <strong>sahaj</strong>
-                <small>Ask AU anything — in any language — with receipts.</small>
-              </div>
+              <strong>Sahaj</strong>
+              <p>
+                Public-information assistant for AU Bank. Answers are built from the bank&rsquo;s
+                own pages, with the source attached.
+              </p>
             </div>
-            <div className="footer__links">
-              <a href="#console">Console</a>
-              <a href="#how-it-works">How it decides</a>
-              <a href="#receipts">Receipts</a>
-              <a href="#trust">Trust</a>
+
+            <div className="footer__col">
+              <h4>Product</h4>
+              <a href="#console">Ask Sahaj</a>
+              <a href="#coverage">Products</a>
+              <a href="#how-it-works">How it works</a>
+            </div>
+
+            <div className="footer__col">
+              <h4>Project</h4>
+              <a href="#trust">Guardrails</a>
+              <a href="#build">Developers</a>
+              <a href="https://github.com/xyushman/Sahaj" target="_blank" rel="noreferrer">
+                Source <ArrowUpRight size={11} />
+              </a>
+            </div>
+
+            <div className="footer__col">
+              <h4>Official</h4>
               <a href="https://www.au.bank.in/" target="_blank" rel="noreferrer">
-                AU Bank official <ArrowUp size={11} />
+                AU Bank <ArrowUpRight size={11} />
+              </a>
+              <a href="https://www.au.bank.in/contact-us" target="_blank" rel="noreferrer">
+                Contact AU <ArrowUpRight size={11} />
+              </a>
+              <a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">
+                Report cyber fraud <ArrowUpRight size={11} />
               </a>
             </div>
           </div>
 
-          <div className="footer__meta">
-            <p>
-              <ShieldCheck size={13} /> Prototype for the AUreka AI Discovery Challenge. Content is
-              a curated public snapshot; figures are illustrative and must be verified on the
-              official page. Sahaj is not affiliated with AU Small Finance Bank and does not provide
-              financial advice.
-            </p>
-            <div>
-              <span>
-                <BadgeCheck size={12} /> Grounded by design
-              </span>
-              <span className="mono">Sahaj · v0.2 · 2026</span>
-            </div>
-          </div>
-
           <div className="footer__fine">
-            <span>
-              <Github size={12} /> Built in the open — typed contracts, tests and a benchmark in the
-              repo.
-            </span>
+            <p>
+              Prototype for the AUreka AI Discovery Challenge. Content is a curated public snapshot;
+              figures are illustrative and must be verified on the official page. Sahaj is not
+              affiliated with AU Small Finance Bank and does not provide financial advice.
+            </p>
             <a href="#top">
               Back to top <ArrowUp size={11} />
             </a>

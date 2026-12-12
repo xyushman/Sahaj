@@ -299,7 +299,7 @@ export const PIPELINE = [
   {
     id: "answer",
     kicker: "04 · answer",
-    title: "Streamed, with receipts",
+    title: "Streamed, with citations",
     body: "The answer streams over SSE with fact chips, citations, why-this-answer trace and follow-ups. The client can inspect every stage before it trusts the text.",
     stat: "SSE · <2s target",
   },

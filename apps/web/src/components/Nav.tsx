@@ -2,11 +2,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const LINKS = [
-  { href: "#console", label: "Console" },
-  { href: "#how-it-works", label: "Method" },
-  { href: "#receipts", label: "Receipts" },
-  { href: "#trust", label: "Trust" },
-  { href: "#build", label: "Build" },
+  { href: "#console", label: "Ask Sahaj" },
+  { href: "#coverage", label: "Products" },
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#trust", label: "Guardrails" },
+  { href: "#build", label: "Developers" },
 ];
 
 export function Nav(): ReactNode {
@@ -14,7 +14,7 @@ export function Nav(): ReactNode {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -24,12 +24,9 @@ export function Nav(): ReactNode {
     <nav className={`nav ${scrolled ? "nav--scrolled" : ""}`} aria-label="Primary">
       <div className="shell nav__inner">
         <a href="#top" className="brand" aria-label="Sahaj home">
-          <span className="brand__mark" aria-hidden="true">
-            <span className="brand__seal">स</span>
-          </span>
           <span className="brand__text">
-            <strong>sahaj</strong>
-            <small>Public information · AU Bank</small>
+            <strong>Sahaj</strong>
+            <small>AU Bank public information</small>
           </span>
         </a>
 
@@ -40,17 +37,13 @@ export function Nav(): ReactNode {
             </a>
           ))}
           <a className="nav__mobile-cta" href="#console" onClick={() => setOpen(false)}>
-            Open console <ArrowUpRight size={15} />
+            Ask Sahaj <ArrowUpRight size={14} />
           </a>
         </div>
 
         <div className="nav__right">
-          <span className="nav__status">
-            <i />
-            index live · 19 pages
-          </span>
           <a className="button button--small button--primary" href="#console">
-            Open console
+            Ask Sahaj
             <ArrowUpRight size={13} />
           </a>
           <button

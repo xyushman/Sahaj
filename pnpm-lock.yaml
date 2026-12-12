@@ -115,9 +115,6 @@ importers:
       '@fontsource-variable/manrope':
         specifier: ^5.1.1
         version: 5.3.2
-      '@fontsource/instrument-serif':
-        specifier: ^5.1.1
-        version: 5.3.1
       '@sahaj/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -801,9 +798,6 @@ packages:
 
   '@fontsource-variable/manrope@5.3.2':
     resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
-
-  '@fontsource/instrument-serif@5.3.1':
-    resolution: {integrity: sha512-Z1xRLMeqGfl774ebhwMG7LeOjheQVb/y8vonL7stYirkT/tKA506JJr2Pa0gwHBaiYMMf6CN+cw9bpPhBKdhHQ==}
 
   '@ioredis/commands@1.10.0':
     resolution: {integrity: sha512-UmeW7z4LfctwoQ5wkhVzgq8tXkreED2xZGpX+Bg+zA+WJFZCT6c062AfCK/Dfk81xZnnwdhJCUMkitihRaoC2Q==}
@@ -2073,8 +2067,6 @@ snapshots:
       ipaddr.js: 2.5.0
 
   '@fontsource-variable/manrope@5.3.2': {}
-
-  '@fontsource/instrument-serif@5.3.1': {}
 
   '@ioredis/commands@1.10.0': {}
 

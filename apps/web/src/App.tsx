@@ -2,8 +2,8 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Nav } from "./components/Nav";
 import { Hero } from "./components/Hero";
 import { Console, type ConsoleSeed } from "./components/Console";
+import { Coverage } from "./components/Coverage";
 import { HowItWorks } from "./components/HowItWorks";
-import { Receipts } from "./components/Receipts";
 import { Trust } from "./components/Trust";
 import { Build } from "./components/Build";
 import { Closing } from "./components/Closing";
@@ -25,10 +25,10 @@ export default function App(): ReactNode {
       </a>
       <Nav />
       <main>
-        <Hero onAsk={ask} onOpenConsole={() => ask("What documents do I need to open a savings account?", "en")} />
+        <Hero onAsk={ask} />
         <Console seed={seed} />
+        <Coverage onAsk={ask} />
         <HowItWorks />
-        <Receipts />
         <Trust />
         <Build />
         <Closing onAsk={ask} />

@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.1.1",
-    "@fontsource/instrument-serif": "^5.1.1",
     "@sahaj/types": "workspace:*",
     "lucide-react": "^0.468.0",
     "motion": "^12.23.12",

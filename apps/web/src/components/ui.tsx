@@ -1,5 +1,5 @@
-import { animate, motion, useInView } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion } from "motion/react";
+import type { ReactNode } from "react";
 
 export function Reveal({
   children,
@@ -14,10 +14,10 @@ export function Reveal({
 }): ReactNode {
   const props = {
     className,
-    initial: { opacity: 0, y: 26 },
+    initial: { opacity: 0, y: 10 },
     whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-8% 0px" },
-    transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
+    viewport: { once: true, margin: "-6% 0px" },
+    transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] as const },
   };
 
   if (as === "li") {
@@ -31,65 +31,11 @@ export function Reveal({
   return <motion.div {...props}>{children}</motion.div>;
 }
 
-export function CountUp({
-  to,
-  prefix = "",
-  suffix = "",
-  decimals = 0,
-  duration = 1.8,
-}: {
-  to: number;
-  prefix?: string;
-  suffix?: string;
-  decimals?: number;
-  duration?: number;
-}): ReactNode {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-10% 0px" });
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, to, {
-      duration,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (next) => setValue(next),
-    });
-    return () => controls.stop();
-  }, [inView, to, duration]);
-
+export function SectionHeading({ title, lead }: { title: ReactNode; lead?: string }): ReactNode {
   return (
-    <span ref={ref}>
-      {prefix}
-      {value.toLocaleString("en-IN", {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-      })}
-      {suffix}
-    </span>
-  );
-}
-
-export function SectionHeading({
-  index,
-  kicker,
-  title,
-  lead,
-}: {
-  index: string;
-  kicker: string;
-  title: ReactNode;
-  lead?: string;
-}): ReactNode {
-  return (
-    <div className="section-heading">
-      <div className="section-heading__index">
-        <strong>{index}</strong>
-        Page {index} / 04
-      </div>
-      <span className="kicker">{kicker}</span>
+    <div className="section-head">
       <h2>{title}</h2>
-      {lead ? <p className="lead">{lead}</p> : null}
+      {lead ? <p>{lead}</p> : null}
     </div>
   );
 }

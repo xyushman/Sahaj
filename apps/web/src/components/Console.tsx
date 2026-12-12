@@ -380,13 +380,10 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
       <div className="shell">
         <div className="console-heading">
           <div>
-            <span className="kicker">00 / Live prototype</span>
-            <h2>
-              The console. <em>No stagecraft.</em>
-            </h2>
+            <h2>Ask Sahaj</h2>
             <p>
-              Real retrieval, real verifier, real SSE stream. Ask in English, Hindi or Hinglish — or
-              switch on the microphone.
+              Real retrieval, a real verifier and a live SSE stream. Ask in English, Hindi or
+              Hinglish, or use the microphone.
             </p>
           </div>
           <div className={`mode-badge mode-badge--${mode}`}>
@@ -398,13 +395,10 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
         <div className="console-frame">
           <div className="console-topbar">
             <div className="console-topbar__brand">
-              <span className="brand__mark brand__mark--small" aria-hidden="true">
-                <span className="brand__seal">स</span>
-              </span>
               <div>
                 <strong>Sahaj</strong>
                 <small>
-                  <ShieldCheck size={11} /> Grounded to public AU pages
+                  <ShieldCheck size={11} /> Public AU pages only
                 </small>
               </div>
             </div>
@@ -446,7 +440,7 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                   citation resolves to one of these pages.
                 </p>
                 <ul className="rail-sources">
-                  {sources.slice(0, 5).map((source) => (
+                  {sources.slice(0, 4).map((source) => (
                     <li key={source.id}>
                       <button
                         type="button"
@@ -473,8 +467,8 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                     </li>
                   ))}
                 </ul>
-                <a className="rail-link" href="#receipts">
-                  Open the source ledger <ChevronRight size={13} />
+                <a className="rail-link" href="#coverage">
+                  Browse indexed pages <ChevronRight size={13} />
                 </a>
               </div>
 
@@ -505,18 +499,6 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                     dropped segment here.
                   </p>
                 )}
-                <div className="rail-guards">
-                  {[
-                    "Input PII scrubbed",
-                    "Citation required",
-                    "Advice refused",
-                    "AU links only",
-                  ].map((item) => (
-                    <span key={item}>
-                      <BadgeCheck size={11} /> {item}
-                    </span>
-                  ))}
-                </div>
               </div>
 
               <div className="rail-foot">
@@ -532,14 +514,10 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                     <div className="empty-state__mark">
                       <Globe2 size={22} />
                     </div>
-                    <h3>
-                      Ask in any language.
-                      <br />
-                      <span>Get the official page back.</span>
-                    </h3>
+                    <h3>Ask about an account, a fee or a document.</h3>
                     <p>
-                      Try a product, a fee, a document checklist or a process. If the answer is not
-                      in the indexed pages, Sahaj says so instead of guessing.
+                      Try a product question, a charge, a document checklist or a process. If the
+                      answer is not in the indexed pages, Sahaj says so.
                     </p>
                     <div className="suggestions">
                       {suggestions.map((suggestion) => (
@@ -622,11 +600,7 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                         void send(input);
                       }
                     }}
-                    placeholder={
-                      listening
-                        ? "Listening… speak now"
-                        : "Ask about an AU product, fee, document or process…"
-                    }
+                    placeholder={listening ? "Listening… speak now" : "Ask a question…"}
                     rows={1}
                     maxLength={1000}
                     aria-label="Your question"
@@ -694,7 +668,7 @@ function AssistantMessage({
   return (
     <div className={`chat-assistant chat-assistant--${tone}`}>
       <span className="avatar avatar--bot" aria-hidden="true">
-        स
+        S
       </span>
       <div className="chat-assistant__body">
         <div className="chat-assistant__meta">
