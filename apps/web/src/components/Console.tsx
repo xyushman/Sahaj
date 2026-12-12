@@ -397,7 +397,7 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
               <div>
                 <strong>Sahaj</strong>
                 <small>
-                  <ShieldCheck size={11} /> Grounded to public.au pages
+                  <ShieldCheck size={11} /> Grounded to public AU pages
                 </small>
               </div>
             </div>

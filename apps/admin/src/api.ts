@@ -1,26 +1,159 @@
-import type { HealthResponse, SearchResult, WidgetConfig } from "@sahaj/types";
+import type { Intent, Lang } from "@sahaj/types";
 
-async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+const TOKEN = (import.meta.env.VITE_ADMIN_TOKEN as string | undefined) ?? "dev-admin-token";
+
+export interface CorpusSource {
+  id: string;
+  title: string;
+  url: string;
+  pageType: "html" | "pdf";
+  section: string;
+  chunks: number;
+  lastVerified: string;
+  status: "active";
+  summary: string;
+}
+
+export interface Gap {
+  id: string;
+  query: string;
+  lang: Lang;
+  intent: Intent;
+  reason: string;
+  count: number;
+  firstSeen: string;
+  lastSeen: string;
+  nearest: Array<{ title: string; url: string }>;
+}
+
+export interface Guardrail {
+  label: string;
+  detail: string;
+  status: "active";
+}
+
+export interface EvalSummary {
+  total: number;
+  verdictAccuracy: number;
+  meanCitationRecall: number;
+  p50LatencyMs: number;
+  p95LatencyMs: number;
+}
+
+export interface EvalCase {
+  caseId: string;
+  lang: Lang;
+  category: string;
+  verdictCorrect: boolean;
+  citationRecall: number;
+  latencyMs: number;
+}
+
+export interface Metrics {
+  startedAt: string;
+  requests: number;
+  errors: number;
+  blocked: number;
+  cacheHits: number;
+  verdicts: Record<string, number>;
+  intents: Record<string, number>;
+  latencyMs: { p50: number; p95: number; max: number; samples: number };
+  tokens: { input: number; output: number };
+}
+
+export interface Overview {
+  health: {
+    status: string;
+    provider: string;
+    embeddings: string;
+    model?: string;
+    indexVersion: number;
+    db: "ok" | "down";
+    mode: string;
+  };
+  corpus: {
+    version: string;
+    asOf: string;
+    asOfLabel: string;
+    pages: number;
+    chunks: number;
+    facts: number;
+  };
+  metrics: Metrics;
+  gaps: Gap[];
+  eval: { ranAt: string; summary: EvalSummary; datasetVersion: string } | null;
+  evalRunning: boolean;
+  sources: CorpusSource[];
+  guardrails: Guardrail[];
+}
+
+export interface RoutingResult {
+  query: string;
+  intent: { intent: Intent; confidence: number; source: string; langHint: Lang | null };
+  normalized: { tokens: string[]; expandedTokens: string[]; isShort: boolean; hasDevanagari: boolean };
+  retrieval: Array<{ id: string; title: string; score: number; bm25: number }>;
+}
+
+export interface EvalReport {
+  datasetVersion: string;
+  startedAt: string;
+  finishedAt: string;
+  cases: EvalCase[];
+  summary: EvalSummary;
+}
+
+export interface EvalRun {
+  ranAt: string;
+  datasetVersion: string;
+  summary: EvalSummary;
+  cases: EvalCase[];
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     ...init,
-    headers: { accept: "application/json", ...(init?.headers ?? {}) },
+    headers: {
+      accept: "application/json",
+      "x-admin-token": TOKEN,
+      ...(init?.body ? { "content-type": "application/json" } : {}),
+      ...(init?.headers ?? {}),
+    },
   });
   if (!res.ok) {
-    throw new Error(`${init?.method ?? "GET"} ${path} failed (HTTP ${res.status})`);
+    const detail = await res.text().catch(() => "");
+    throw new Error(`${init?.method ?? "GET"} ${path} failed (HTTP ${res.status})${detail ? ` — ${detail.slice(0, 160)}` : ""}`);
   }
   return (await res.json()) as T;
 }
 
-export function getHealth(): Promise<HealthResponse> {
-  return fetchJson<HealthResponse>("/v1/health");
+export function getOverview(): Promise<Overview> {
+  return request<Overview>("/v1/admin/overview");
 }
 
-export function getConfig(): Promise<WidgetConfig> {
-  return fetchJson<WidgetConfig>("/v1/widget/config");
+export function getRouting(q: string): Promise<RoutingResult> {
+  return request<RoutingResult>(`/v1/admin/routing?q=${encodeURIComponent(q)}`);
 }
 
-export async function search(query: string): Promise<SearchResult[]> {
-  const params = new URLSearchParams({ q: query, limit: "5" });
-  const data = await fetchJson<{ results: SearchResult[] }>(`/v1/search?${params.toString()}`);
-  return data.results;
+export async function runBenchmark(): Promise<EvalRun> {
+  return request<EvalRun>("/v1/admin/eval/run", { method: "POST" });
+}
+
+export async function getLatestEval(): Promise<{ running: boolean; report: EvalReport | null }> {
+  return request("/v1/admin/eval/latest");
+}
+
+export async function reindex(): Promise<{
+  mode: "postgres" | "corpus";
+  indexVersion: number;
+  pages: number;
+  chunks: number;
+  facts: number;
+  tookMs: number;
+  message: string;
+}> {
+  return request("/v1/admin/reindex", { method: "POST" });
+}
+
+export function getGaps(): Promise<{ gaps: Gap[] }> {
+  return request("/v1/admin/gaps");
 }

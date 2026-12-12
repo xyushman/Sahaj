@@ -2,6 +2,7 @@ import type {
   ChatRequest,
   Citation,
   DoneEvent,
+  FactChip,
   FeedbackRequest,
   Handoff,
   Lang,
@@ -22,6 +23,7 @@ export interface StreamHandlers {
   onStatus?(event: { stage: "retrieving" | "verifying" }): void;
   onToken?(event: { text: string }): void;
   onSegment?(event: Segment): void;
+  onFacts?(event: FactChip[]): void;
   onCitations?(event: Citation[]): void;
   onFollowups?(event: string[]): void;
   onHandoff?(event: Handoff): void;
@@ -167,6 +169,9 @@ function dispatch(frame: string, handlers: StreamHandlers): void {
       break;
     case "segment":
       handlers.onSegment?.(data as Segment);
+      break;
+    case "facts":
+      handlers.onFacts?.(data as FactChip[]);
       break;
     case "citations":
       handlers.onCitations?.(data as Citation[]);

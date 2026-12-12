@@ -511,10 +511,10 @@ function buildFactChips(
     })
     .sort((a, b) => b.score - a.score);
 
-  // Prefer facts whose attribute actually answers the question. If none do,
-  // fall back to product-level matches so the chips still give context.
-  const attributeMatched = scored.filter((entry) => entry.attributeHits > 0);
-  const picked = attributeMatched.length > 0 ? attributeMatched : scored;
+  // Only facts whose attribute actually answers the question become chips.
+  // Product-level matches look like receipts but mislead on process questions
+  // ("how do I block a card" is not answered by an annual-fee figure).
+  const picked = scored.filter((entry) => entry.attributeHits > 0);
 
   const chips: FactChip[] = [];
   for (const { fact } of picked) {

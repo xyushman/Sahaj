@@ -1,16 +1,24 @@
 import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { WidgetConfigSchema } from "@sahaj/types";
-import { CORPUS_AS_OF, CORPUS_AS_OF_LABEL, CORPUS_PAGES, CORPUS_VERSION, allChunks } from "@sahaj/corpus";
+import {
+  CORPUS_AS_OF,
+  CORPUS_AS_OF_LABEL,
+  CORPUS_FACTS,
+  CORPUS_PAGES,
+  CORPUS_VERSION,
+  allChunks,
+} from "@sahaj/corpus";
 import { ai } from "../ai";
 import { env } from "../config";
-import { getIndexVersion } from "../db";
+import { getIndexVersion, pingDb } from "../db";
 import { AppError } from "../lib/errors";
 import { reindexCorpus } from "../services/corpus-index";
 import { getLastBenchmark, isBenchmarkRunning, runBenchmark } from "../services/eval-runner";
 import { listGaps } from "../services/gaps";
 import { metricsSnapshot } from "../services/metrics";
 import { classifyIntent } from "../services/intent";
+import { normalizeQuery } from "../services/normalize";
 import { retrievalDebug } from "../services/retrieval";
 import {
   listConfigVersions,
@@ -26,6 +34,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
   app.get("/v1/admin/overview", async () => {
     const indexVersion = await getIndexVersion();
     const benchmark = getLastBenchmark();
+    const db = await pingDb();
 
     return {
       health: {
@@ -34,7 +43,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         embeddings: ai.embeddings.name,
         model: env.CHAT_PROVIDER === "unsloth" ? env.UNSLOTH_CHAT_MODEL : undefined,
         indexVersion,
-        mode: process.env.DATABASE_URL ? "hybrid" : "corpus",
+        db,
+        mode: db === "ok" ? "hybrid" : "corpus",
       },
       corpus: {
         version: CORPUS_VERSION,
@@ -42,7 +52,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         asOfLabel: CORPUS_AS_OF_LABEL,
         pages: CORPUS_PAGES.length,
         chunks: allChunks().length,
-        facts: 0,
+        facts: CORPUS_FACTS.length,
       },
       metrics: metricsSnapshot(),
       gaps: listGaps(8),
@@ -108,9 +118,16 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     const q = (req.query.q ?? "").trim();
     if (q.length === 0) throw new AppError(400, "BAD_REQUEST", "Provide ?q=");
     const intent = await classifyIntent(q);
+    const normalized = normalizeQuery(q);
     return {
       query: q,
       intent,
+      normalized: {
+        tokens: normalized.tokens,
+        expandedTokens: normalized.expandedTokens,
+        isShort: normalized.isShort,
+        hasDevanagari: normalized.hasDevanagari,
+      },
       retrieval: retrievalDebug(q),
     };
   });

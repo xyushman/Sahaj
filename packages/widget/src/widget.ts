@@ -3,6 +3,7 @@ import type { PropertyValues, TemplateResult } from "lit";
 import type {
   Citation,
   DoneEvent,
+  FactChip,
   FeedbackReason,
   Handoff,
   Intent,
@@ -27,11 +28,13 @@ interface ChatMessage {
   messageId?: string;
   lang?: Lang;
   intent?: Intent;
+  facts: FactChip[];
   citations: Citation[];
   followups: string[];
   handoff: Handoff | null;
   verdict?: Verdict;
   confidence?: number;
+  verification?: DoneEvent["verification"];
   disclaimer?: "general_info" | "none";
   feedback?: "up" | "down" | "sent";
   error?: string;
@@ -290,6 +293,159 @@ export class SahajWidget extends LitElement {
       color: var(--danger);
     }
 
+    .assistantmeta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 6px 2px;
+      min-height: 18px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .assistantwrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .skeleton {
+      display: grid;
+      gap: 7px;
+      width: 72%;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      border-bottom-left-radius: 5px;
+      background: var(--surface-2);
+    }
+
+    .skeleton span {
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #eee6f4, #f9f5fc, #eee6f4);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s ease-in-out infinite;
+    }
+
+    .skeleton span:last-child {
+      width: 58%;
+    }
+
+    @keyframes shimmer {
+      from {
+        background-position: 120% 0;
+      }
+      to {
+        background-position: -80% 0;
+      }
+    }
+
+    .verdict {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .verdict::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .verdict--answered {
+      color: #12704a;
+      background: #e8f7ef;
+      border-color: #c4e9d6;
+    }
+
+    .verdict--cannot_find {
+      color: #9a5b06;
+      background: #fdf3e2;
+      border-color: #f0dcb8;
+    }
+
+    .verdict--refused,
+    .verdict--handoff,
+    .verdict--error {
+      color: #6a5378;
+      background: #f4eff8;
+      border-color: #e4d8ee;
+    }
+
+    .assistantmeta em {
+      font-style: normal;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 9px;
+    }
+
+    .factchips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: -4px 0 10px;
+    }
+
+    .factchip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid #e3d5ef;
+      border-radius: 8px;
+      background: #fbf7fe;
+    }
+
+    .factchip span {
+      font-size: 9px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #8b7899;
+    }
+
+    .factchip strong {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4b2265;
+    }
+
+    .verifybar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin: -4px 0 10px;
+      padding: 6px 9px;
+      border: 1px solid #d9ecdf;
+      border-radius: 8px;
+      background: #f3fbf6;
+      font-size: 10px;
+      color: #356b50;
+    }
+
+    .verifybar svg {
+      width: 12px;
+      height: 12px;
+      flex: none;
+    }
+
+    .verifybar .is-warn {
+      color: #9a5b06;
+      font-weight: 600;
+    }
+
     .status {
       display: inline-flex;
       align-items: center;
@@ -486,6 +642,36 @@ export class SahajWidget extends LitElement {
       color: var(--muted);
     }
 
+    .trustlist {
+      display: grid;
+      gap: 7px;
+      margin: 0 0 16px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .trustlist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #4d3c5b;
+    }
+
+    .trustlist svg {
+      width: 13px;
+      height: 13px;
+      margin-top: 2px;
+      flex: none;
+      color: #1c7c54;
+    }
+
+    .sources-note {
+      margin: -6px 0 12px 2px;
+      font-size: 10px;
+      color: #8b8295;
+    }
+
     .welcome .chip {
       text-align: left;
       border-radius: 11px;
@@ -651,6 +837,7 @@ export class SahajWidget extends LitElement {
         role: "user",
         text,
         pending: false,
+        facts: [],
         citations: [],
         followups: [],
         handoff: null,
@@ -660,6 +847,7 @@ export class SahajWidget extends LitElement {
         role: "assistant",
         text: "",
         pending: true,
+        facts: [],
         citations: [],
         followups: [],
         handoff: null,
@@ -706,6 +894,9 @@ export class SahajWidget extends LitElement {
             streamed = "";
             this.patch(assistantId, { text: committed });
           },
+          onFacts: (facts) => {
+            this.patch(assistantId, { facts });
+          },
           onCitations: (citations) => {
             this.patch(assistantId, { citations });
           },
@@ -720,6 +911,7 @@ export class SahajWidget extends LitElement {
               pending: false,
               verdict: done.verdict,
               confidence: done.confidence,
+              verification: done.verification,
               disclaimer: done.disclaimer,
             });
           },
@@ -827,6 +1019,54 @@ export class SahajWidget extends LitElement {
       message.verdict === "handoff";
 
     return html`
+      ${
+        message.facts.length > 0
+          ? html`
+              <div class="factchips">
+                ${message.facts.map(
+                  (fact) => html`
+                    <div class="factchip" title=${fact.detail ?? fact.label}>
+                      <span>${fact.label}</span>
+                      <strong>${fact.value}</strong>
+                    </div>
+                  `,
+                )}
+              </div>
+            `
+          : nothing
+      }
+      ${
+        message.verification && message.citations.length > 0
+          ? html`
+              <div class="verifybar">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 3 5 6v5.2c0 4.2 2.9 7.6 7 9.8 4.1-2.2 7-5.6 7-9.8V6l-7-3Z"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="m9 12 2.2 2.2L15.5 10"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>${Math.round(message.verification.citationAccuracy * 100)}% cited</span>
+                <span>${Math.round(message.verification.numericFidelity * 100)}% numeric match</span>
+                ${
+                  message.verification.segmentsDropped > 0
+                    ? html`<span class="is-warn">
+                        ${message.verification.segmentsDropped} dropped
+                      </span>`
+                    : nothing
+                }
+              </div>
+            `
+          : nothing
+      }
       ${
         message.citations.length > 0
           ? html`
@@ -976,6 +1216,45 @@ export class SahajWidget extends LitElement {
                       I answer only from official AU Bank website content, and I show the source for
                       every claim. I can't see your account or move money.
                     </p>
+                    <ul class="trustlist">
+                      <li>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path
+                            d="M12 3 5 6v5.2c0 4.2 2.9 7.6 7 9.8 4.1-2.2 7-5.6 7-9.8V6l-7-3Z"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                        Answers only from official AU pages
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path
+                            d="m5 12 4.2 4.2L19 6.5"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                        Every figure checked against the cited source
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path
+                            d="M4 12h16M12 4v16"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            opacity="0"
+                          />
+                          <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7" />
+                          <path d="M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                        </svg>
+                        No account access, no payments, no advice
+                      </li>
+                    </ul>
                     <div class="suggestions">
                       ${this.suggestions().map(
                         (question) => html`
@@ -996,12 +1275,39 @@ export class SahajWidget extends LitElement {
                       `
                     : html`
                         <div class="row assistant">
-                          <div class="bubble ${message.error ? "error" : ""}">
-                            ${message.text || (message.pending ? "" : "…")}
+                          <div class="assistantwrap">
+                            <div class="assistantmeta">
+                              ${
+                                message.verdict
+                                  ? html`<span class="verdict verdict--${message.verdict}">
+                                      ${verdictLabel(message.verdict)}
+                                    </span>`
+                                  : nothing
+                              }
+                              ${message.lang ? html`<em>${LANGUAGE_LABELS[message.lang]}</em>` : nothing}
+                              ${
+                                message.intent
+                                  ? html`<span>· ${message.intent.replace("_", " ").toLowerCase()}</span>`
+                                  : nothing
+                              }
+                            </div>
                             ${
-                              message.disclaimer === "general_info"
-                                ? html`<div class="citation-meta">General information only.</div>`
-                                : nothing
+                              message.pending && !message.text
+                                ? html`
+                                    <div class="skeleton" aria-label="Composing answer">
+                                      <span></span><span></span><span></span>
+                                    </div>
+                                  `
+                                : html`
+                                    <div class="bubble ${message.error ? "error" : ""}">
+                                      ${message.text || (message.pending ? "" : "…")}
+                                      ${
+                                        message.disclaimer === "general_info"
+                                          ? html`<div class="citation-meta">General information only.</div>`
+                                          : nothing
+                                      }
+                                    </div>
+                                  `
                             }
                           </div>
                         </div>
@@ -1062,6 +1368,12 @@ export class SahajWidget extends LitElement {
       </section>
     `;
   }
+}
+
+function verdictLabel(verdict: Verdict): string {
+  if (verdict === "cannot_find") return "not found";
+  if (verdict === "handoff") return "handoff";
+  return verdict;
 }
 
 function newId(): string {

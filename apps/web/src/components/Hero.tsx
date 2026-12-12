@@ -114,9 +114,9 @@ export function Hero({
             transition={{ duration: 0.8, delay: 0.42 }}
           >
             <div>
-              <dt>Indexed pages</dt>
+              <dt>Curated pages</dt>
               <dd>
-                <CountUp to={3000} suffix="+" />
+                <CountUp to={19} />
               </dd>
             </div>
             <div>
