@@ -19,7 +19,7 @@
 }
 
 .console-heading h2 {
-  font-size: 30px;
+  font-size: 28px;
 }
 
 .console-heading p {
@@ -367,11 +367,10 @@
 .empty-state h3 {
   margin-top: 12px;
   font-family: var(--display);
-  font-size: 19px;
-  font-weight: 650;
-  font-stretch: 96%;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
 }
 
 .empty-state h3 span {

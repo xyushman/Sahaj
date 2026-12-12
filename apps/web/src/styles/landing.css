@@ -40,10 +40,9 @@
 
 .brand__text strong {
   font-family: var(--display);
-  font-size: 21px;
-  font-weight: 720;
-  font-stretch: 94%;
-  letter-spacing: -0.045em;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -175,13 +174,6 @@
   margin-top: 12px;
 }
 
-.hero__chips > span {
-  margin-right: 2px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--faint);
-}
-
 .hero__chips button {
   padding: 5px 11px;
   border: 1px solid var(--line);
@@ -288,11 +280,9 @@
 .answer-demo__facts strong {
   display: block;
   margin-top: 1px;
-  font-family: var(--display);
-  font-size: 15.5px;
-  font-weight: 650;
-  font-stretch: 96%;
-  letter-spacing: -0.012em;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -374,10 +364,9 @@
 .hero__spec strong {
   display: block;
   font-family: var(--display);
-  font-size: 21px;
-  font-weight: 650;
-  font-stretch: 95%;
-  letter-spacing: -0.025em;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -858,7 +847,7 @@
 }
 
 .closing h2 {
-  font-size: 30px;
+  font-size: 28px;
   color: #fff;
 }
 
@@ -928,10 +917,9 @@
 .footer__brand strong {
   display: block;
   font-family: var(--display);
-  font-size: 20px;
-  font-weight: 720;
-  font-stretch: 94%;
-  letter-spacing: -0.045em;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .footer__brand p {

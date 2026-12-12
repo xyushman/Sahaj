@@ -3,12 +3,7 @@ import { motion } from "motion/react";
 import { BadgeCheck, FileText, Search, ShieldCheck } from "lucide-react";
 import { DEMO_SCRIPTS } from "../data/showcase";
 
-const CHIPS = [
-  "Documents to open an account",
-  "Minimum balance",
-  "FD rates for 2–3 years",
-  "Block a lost debit card",
-];
+const CHIPS = ["Documents to open an account", "Minimum balance", "FD rates for 2–3 years"];
 
 const SCRIPT = DEMO_SCRIPTS[0]!;
 
@@ -54,7 +49,6 @@ export function Hero({ onAsk }: { onAsk: (question: string, lang: string) => voi
             </form>
 
             <div className="hero__chips">
-              <span>Try</span>
               {CHIPS.map((chip) => (
                 <button type="button" key={chip} onClick={() => onAsk(chip, "en")}>
                   {chip}
