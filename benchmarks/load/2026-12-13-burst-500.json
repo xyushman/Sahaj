@@ -1,0 +1,43 @@
+{
+  "base": "http://localhost:8081",
+  "vus": 500,
+  "turns": 1,
+  "rampMs": 0,
+  "startedAt": "2026-12-13T11:10:01.201Z",
+  "finishedAt": "2026-12-13T11:10:02.952Z",
+  "durationMs": 1752,
+  "errors": {},
+  "totals": {
+    "requests": 500,
+    "ok": 500,
+    "errors": 0,
+    "errorRate": 0,
+    "verdicts": {
+      "handoff": 83,
+      "answered": 417
+    },
+    "citedTurns": 0,
+    "throughputRps": 285.39
+  },
+  "latencyMs": {
+    "firstEvent": {
+      "samples": 500,
+      "min": 98.89,
+      "p50": 664.9,
+      "p95": 968.14,
+      "p99": 1019.32,
+      "max": 1022.84,
+      "mean": 619.12
+    },
+    "done": {
+      "samples": 500,
+      "min": 98.98,
+      "p50": 665.05,
+      "p95": 968.26,
+      "p99": 1019.4,
+      "max": 1022.92,
+      "mean": 619.22
+    }
+  },
+  "failures": []
+}

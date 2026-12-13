@@ -58,6 +58,19 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
       });
     }
 
+    const asFastifyError = error as { statusCode?: unknown; message?: unknown };
+    const status = typeof asFastifyError.statusCode === "number" ? asFastifyError.statusCode : 0;
+    if (status >= 400 && status < 500) {
+      return reply.status(status).send({
+        error:
+          typeof asFastifyError.message === "string" && asFastifyError.message.length > 0
+            ? asFastifyError.message
+            : "Invalid request",
+        code: status === 415 ? "UNSUPPORTED_MEDIA_TYPE" : "BAD_REQUEST",
+        requestId: req.id,
+      });
+    }
+
     req.log.error({ err: error }, "unhandled error");
     return reply.status(500).send({
       error: "Something went wrong.",

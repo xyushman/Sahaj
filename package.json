@@ -28,7 +28,8 @@
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f postgres redis",
     "db:migrate": "node scripts/migrate.mjs",
-    "db:seed": "node scripts/seed.mjs"
+    "db:seed": "node scripts/seed.mjs",
+    "load": "node scripts/load.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

@@ -684,6 +684,11 @@
   color: var(--ink-2);
 }
 
+.capacity-note {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
 .card-empty {
   padding: 16px 14px;
   font-size: 12px;

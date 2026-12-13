@@ -252,3 +252,17 @@ describe("unknown routes", () => {
     expect(res.json().requestId).toBeTruthy();
   });
 });
+
+describe("bad request bodies", () => {
+  it("answers 415 for an unsupported media type, not 500", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/v1/chat",
+      headers: { "content-type": "application/xml" },
+      payload: "not json",
+    });
+    expect(res.statusCode).toBe(415);
+    expect(res.json().code).toBe("UNSUPPORTED_MEDIA_TYPE");
+    expect(res.json().requestId).toBeTruthy();
+  });
+});

@@ -13,7 +13,7 @@ import { ai } from "../ai";
 import { env } from "../config";
 import { getIndexVersion, pingDb } from "../db";
 import { AppError } from "../lib/errors";
-import { reindexCorpus } from "../services/corpus-index";
+import { reindexCorpus, rollbackIndex } from "../services/corpus-index";
 import { getLastBenchmark, isBenchmarkRunning, runBenchmark } from "../services/eval-runner";
 import { listGaps } from "../services/gaps";
 import { metricsSnapshot } from "../services/metrics";
@@ -57,7 +57,11 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       metrics: metricsSnapshot(),
       gaps: listGaps(8),
       eval: benchmark
-        ? { ranAt: benchmark.finishedAt, summary: benchmark.summary, datasetVersion: benchmark.datasetVersion }
+        ? {
+            ranAt: benchmark.finishedAt,
+            summary: benchmark.summary,
+            datasetVersion: benchmark.datasetVersion,
+          }
         : null,
       evalRunning: isBenchmarkRunning(),
       sources: CORPUS_PAGES.map((page) => ({
@@ -74,7 +78,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       guardrails: [
         {
           label: "Input PII scrubbing",
-          detail: "Card, Aadhaar, PAN, OTP, PIN, CVV, account, phone and email masked before storage.",
+          detail:
+            "Card, Aadhaar, PAN, OTP, PIN, CVV, account, phone and email masked before storage.",
           status: "active",
         },
         {
@@ -89,12 +94,14 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         },
         {
           label: "Numeric fidelity",
-          detail: "Every ₹ amount and percentage is checked against the cited source or Fact Registry.",
+          detail:
+            "Every ₹ amount and percentage is checked against the cited source or Fact Registry.",
           status: "active",
         },
         {
           label: "Advice refusal",
-          detail: "Personalised investment advice is refused; general product information is allowed.",
+          detail:
+            "Personalised investment advice is refused; general product information is allowed.",
           status: "active",
         },
         {
@@ -140,6 +147,12 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     return report;
   });
 
+  app.post("/v1/admin/index/rollback", async (_req, reply) => {
+    const report = await rollbackIndex();
+    reply.status(200);
+    return report;
+  });
+
   app.get("/v1/admin/configs", async () => ({ versions: await listConfigVersions() }));
 
   app.post("/v1/admin/configs", async (req, reply) => {
@@ -149,16 +162,13 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     return record;
   });
 
-  app.post<{ Params: { version: string } }>(
-    "/v1/admin/configs/:version/publish",
-    async (req) => {
-      const version = Number(req.params.version);
-      if (!Number.isInteger(version) || version <= 0) {
-        throw new AppError(400, "BAD_REQUEST", "version must be a positive integer");
-      }
-      return publishConfig(version, "admin");
-    },
-  );
+  app.post<{ Params: { version: string } }>("/v1/admin/configs/:version/publish", async (req) => {
+    const version = Number(req.params.version);
+    if (!Number.isInteger(version) || version <= 0) {
+      throw new AppError(400, "BAD_REQUEST", "version must be a positive integer");
+    }
+    return publishConfig(version, "admin");
+  });
 
   app.get("/v1/admin/eval/latest", async () => ({
     running: isBenchmarkRunning(),

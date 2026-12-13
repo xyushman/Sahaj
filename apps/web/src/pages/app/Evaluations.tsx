@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { ArrowUpRight, CheckCircle2, CircleAlert, FlaskConical } from "lucide-react";
 import type { Lang } from "@sahaj/types";
 import { BENCH_REPORT, type BenchCase } from "../../data/bench";
+import { LOAD_RUN } from "../../data/load";
 import { Card, PageHead, Stat, formatDate, formatPercent } from "../../components/app/parts";
 
 const ADMIN_URL = import.meta.env.VITE_ADMIN_URL ?? "http://localhost:5174";
@@ -168,6 +169,48 @@ export function EvaluationsPage(): ReactNode {
           </p>
         </Card>
       </div>
+
+      <Card
+        title="Capacity"
+        subtitle="A single API process, hit with 500 simultaneous SSE turns. Every turn ran retrieval, verification and persistence."
+      >
+        <ul className="read-list">
+          <li>
+            <strong>{LOAD_RUN.concurrent} concurrent streams</strong>
+            <span>
+              {LOAD_RUN.requests} requests, {LOAD_RUN.errors} errors,{" "}
+              {LOAD_RUN.throughputRps.toFixed(0)} turns per second.
+            </span>
+          </li>
+          <li>
+            <strong>
+              {LOAD_RUN.p50Ms} ms median · {LOAD_RUN.p95Ms} ms p95
+            </strong>
+            <span>
+              Time to first streamed event, with the queue saturated. Idle turns finish in single
+              digits of milliseconds.
+            </span>
+          </li>
+          <li>
+            <strong>Postgres path, not the fallback</strong>
+            <span>
+              Hybrid FTS + pgvector over index v3, typed facts read from the registry, sessions and
+              turns persisted.
+            </span>
+          </li>
+          <li>
+            <strong>What it excludes</strong>
+            <span>
+              Model time. The provider was the deterministic mock, so this measures everything
+              around generation. {LOAD_RUN.device}.
+            </span>
+          </li>
+        </ul>
+        <p className="card-copy capacity-note">
+          Committed run: <span className="mono">{LOAD_RUN.report}</span>. Re-run with{" "}
+          <span className="mono">pnpm load</span>.
+        </p>
+      </Card>
 
       <Card
         title="Case results"

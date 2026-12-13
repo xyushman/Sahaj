@@ -8,6 +8,7 @@ interface Snapshot {
   cacheHits: number;
   verdicts: Record<string, number>;
   intents: Record<string, number>;
+  retrievalSources: Record<string, number>;
   detachment: number;
   latencyMs: { p50: number; p95: number; max: number; samples: number };
   tokens: { input: number; output: number };
@@ -24,6 +25,7 @@ const counters = {
 
 const verdicts = new Map<string, number>();
 const intents = new Map<string, number>();
+const retrievalSources = new Map<string, number>();
 const latencies: number[] = [];
 const LATENCY_LIMIT = 512;
 const startedAt = new Date().toISOString();
@@ -52,6 +54,10 @@ export function recordIntent(intent: string): void {
   intents.set(intent, (intents.get(intent) ?? 0) + 1);
 }
 
+export function recordRetrievalSource(source: string): void {
+  retrievalSources.set(source, (retrievalSources.get(source) ?? 0) + 1);
+}
+
 export function recordLatency(ms: number): void {
   latencies.push(ms);
   if (latencies.length > LATENCY_LIMIT) latencies.shift();
@@ -72,6 +78,7 @@ export function metricsSnapshot(): Snapshot {
     cacheHits: counters.cacheHits,
     verdicts: Object.fromEntries(verdicts),
     intents: Object.fromEntries(intents),
+    retrievalSources: Object.fromEntries(retrievalSources),
     detachment: counters.requests === 0 ? 0 : round(counters.errors / counters.requests),
     latencyMs: {
       p50: percentile(sorted, 0.5),
@@ -110,6 +117,9 @@ export function prometheusMetrics(): string {
   ];
   for (const [verdict, count] of Object.entries(snapshot.verdicts)) {
     lines.push(`sahaj_verdict_total{verdict="${verdict}"} ${count}`);
+  }
+  for (const [source, count] of Object.entries(snapshot.retrievalSources)) {
+    lines.push(`sahaj_retrieval_total{source="${source}"} ${count}`);
   }
   return `${lines.join("\n")}\n`;
 }

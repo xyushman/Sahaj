@@ -110,7 +110,10 @@ export async function retrieve(
   if (fromDb && fromDb.chunks.length > 0) {
     return {
       ...fromDb,
-      facts: factsForChunks(fromDb.chunks.map((chunk) => chunk.id)),
+      facts:
+        fromDb.facts.length > 0
+          ? fromDb.facts
+          : factsForChunks(fromDb.chunks.map((chunk) => chunk.id)),
       bestScore: fromDb.chunks[0]?.score ?? 0,
       unknownTerms,
       source: "db",
@@ -148,9 +151,7 @@ export async function retrieve(
       /\bsavings?\b/.test(normalized.normalized) &&
       /\b(charges?|fees?)\b/.test(normalized.normalized)
     ) {
-      score = clamp(
-        score + (doc.chunk.heading.toLowerCase().includes("closure") ? -0.08 : 0.06),
-      );
+      score = clamp(score + (doc.chunk.heading.toLowerCase().includes("closure") ? -0.08 : 0.06));
     }
 
     return { doc, bm25, vector, score };
@@ -201,7 +202,10 @@ export function searchOfficial(rawQuery: string, limit: number, lang: Lang = "en
   const bm25Scores = scoreBm25(index, normalized.expandedTokens);
   const maxBm25 = bm25Scores.reduce((max, score) => Math.max(max, score), 0) || 1;
 
-  const byPage = new Map<string, { score: number; chunk: CorpusChunk; pageTitle: string; url: string; snippet: string }>();
+  const byPage = new Map<
+    string,
+    { score: number; chunk: CorpusChunk; pageTitle: string; url: string; snippet: string }
+  >();
 
   index.docs.forEach((doc, i) => {
     const bm25 = bm25Scores[i] ?? 0;
@@ -320,6 +324,7 @@ function docText(doc: IndexedDoc): string {
 
 interface DbChunkRow {
   id: string;
+  corpus_id: string | null;
   page_id: string;
   title: string;
   canonical_url: string;
@@ -332,11 +337,29 @@ interface DbChunkRow {
   score?: number;
 }
 
+interface DbFactRow {
+  corpus_id: string | null;
+  product: string;
+  attribute: string;
+  value_text: string;
+  value_num: string | number | null;
+  unit: string | null;
+  qualifier: string | null;
+  effective_from: Date | string | null;
+  page_corpus_id: string | null;
+  chunk_corpus_id: string | null;
+}
+
 async function retrieveFromDb(
   expandedText: string,
   queryVector: number[],
   limit: number,
-): Promise<Omit<RetrievalResult, "facts" | "bestScore" | "source" | "tookMs" | "unknownTerms"> | null> {
+): Promise<
+  | (Omit<RetrievalResult, "facts" | "bestScore" | "source" | "tookMs" | "unknownTerms"> & {
+      facts: CorpusFact[];
+    })
+  | null
+> {
   try {
     const state = await dbQuery<{ active_index_version: number }>(
       "SELECT active_index_version FROM index_state WHERE id = 1",
@@ -347,7 +370,7 @@ async function retrieveFromDb(
     const vectorLiteral = queryVector.length > 0 ? `[${queryVector.join(",")}]` : null;
 
     const ftsPromise = dbQuery<DbChunkRow>(
-      `SELECT c.id, c.page_id, p.title, p.canonical_url, p.content_type, c.text,
+      `SELECT c.id, c.corpus_id, c.page_id, p.title, p.canonical_url, p.content_type, c.text,
               c.heading_path, c.anchor, p.last_seen_at,
               ts_rank_cd(c.tsv, plainto_tsquery('simple', $2)) AS rank
          FROM chunks c
@@ -360,7 +383,7 @@ async function retrieveFromDb(
 
     const vectorPromise = vectorLiteral
       ? dbQuery<DbChunkRow>(
-          `SELECT c.id, c.page_id, p.title, p.canonical_url, p.content_type, c.text,
+          `SELECT c.id, c.corpus_id, c.page_id, p.title, p.canonical_url, p.content_type, c.text,
                   c.heading_path, c.anchor, p.last_seen_at,
                   1 - (c.embedding <=> $2::vector) AS score
              FROM chunks c
@@ -375,7 +398,10 @@ async function retrieveFromDb(
     const [fts, vector] = await Promise.all([ftsPromise, vectorPromise]);
     if (fts.rows.length === 0 && vector.rows.length === 0) return null;
 
-    const fused = new Map<string, { row: DbChunkRow; score: number; bm25: number; vector: number }>();
+    const fused = new Map<
+      string,
+      { row: DbChunkRow; score: number; bm25: number; vector: number }
+    >();
 
     fts.rows.forEach((row, rank) => {
       fused.set(row.id, {
@@ -404,8 +430,9 @@ async function retrieveFromDb(
 
     for (const entry of top) {
       const row = entry.row;
+      const id = row.corpus_id ?? row.id;
       const citation: Citation = {
-        id: row.id,
+        id,
         title: `${row.title}${row.heading_path ? ` — ${row.heading_path}` : ""}`,
         url: `${row.canonical_url}${row.anchor ? `#${row.anchor}` : ""}`,
         snippet: row.text.slice(0, 240),
@@ -414,7 +441,7 @@ async function retrieveFromDb(
       };
       citations.set(citation.id, citation);
       chunks.push({
-        id: row.id,
+        id,
         title: citation.title,
         url: citation.url,
         text: row.text,
@@ -423,7 +450,12 @@ async function retrieveFromDb(
       });
     }
 
-    return { chunks, citations };
+    const facts = await loadDbFacts(
+      indexVersion,
+      chunks.map((chunk) => chunk.id),
+    );
+
+    return { chunks, citations, facts };
   } catch (error) {
     if (!warnedDb) {
       warnedDb = true;
@@ -432,6 +464,51 @@ async function retrieveFromDb(
     }
     return null;
   }
+}
+
+/**
+ * Typed facts for the chunks that survived ranking. The corpus stays the
+ * fallback so a degraded database never takes numbers away from the verifier.
+ */
+async function loadDbFacts(indexVersion: number, corpusChunkIds: string[]): Promise<CorpusFact[]> {
+  if (corpusChunkIds.length === 0) return [];
+  try {
+    const result = await dbQuery<DbFactRow>(
+      `SELECT f.corpus_id, f.product, f.attribute, f.value_text, f.value_num, f.unit,
+              f.qualifier, f.effective_from,
+              p.corpus_id AS page_corpus_id,
+              c.corpus_id AS chunk_corpus_id
+         FROM facts f
+         JOIN pages p ON p.id = f.page_id
+         JOIN chunks c ON c.id = f.chunk_id
+        WHERE f.index_version = $1 AND c.corpus_id = ANY($2::text[])
+        ORDER BY f.confidence DESC`,
+      [indexVersion, corpusChunkIds],
+    );
+
+    if (result.rows.length === 0) return [];
+
+    return result.rows.map((row) => ({
+      id: row.corpus_id ?? `${row.product}:${row.attribute}`,
+      pageId: row.page_corpus_id ?? "",
+      chunkId: row.chunk_corpus_id ?? "",
+      product: row.product,
+      attribute: row.attribute,
+      value: row.value_text,
+      valueNum: row.value_num === null ? undefined : Number(row.value_num),
+      unit: row.unit ?? undefined,
+      qualifier: row.qualifier ?? undefined,
+      effectiveFrom: isoDate(row.effective_from),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+function isoDate(value: Date | string | null): string | undefined {
+  if (!value) return undefined;
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return String(value).slice(0, 10);
 }
 
 function clamp(value: number): number {
@@ -443,7 +520,9 @@ function round(value: number): number {
 }
 
 /** Exported for the admin retrieval playground. */
-export function retrievalDebug(rawQuery: string): Array<{ id: string; title: string; score: number; bm25: number }> {
+export function retrievalDebug(
+  rawQuery: string,
+): Array<{ id: string; title: string; score: number; bm25: number }> {
   const normalized = normalizeQuery(rawQuery);
   const bm25Scores = scoreBm25(index, normalized.expandedTokens);
   const max = Math.max(...bm25Scores, 1);

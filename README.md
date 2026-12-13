@@ -198,24 +198,25 @@ training commands, export and serving notes.
 
 ## API surface (v1)
 
-| Method | Path                    | Purpose                                                                                                         |
-| ------ | ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/v1/health`            | Status, corpus version, index version, dependency checks                                                        |
-| `POST` | `/v1/sessions`          | Site-key check, session token, widget config                                                                    |
-| `POST` | `/v1/chat`              | SSE stream: `meta`, `status`, `token`, `segment`, `facts`, `citations`, `followups`, `handoff`, `done`, `error` |
-| `GET`  | `/v1/search`            | Official-page results for the search-only fallback                                                              |
-| `GET`  | `/v1/suggestions`       | Suggested questions by language and prefix                                                                      |
-| `GET`  | `/v1/journeys`          | Guided finder/comparison steps                                                                                  |
-| `GET`  | `/v1/sources`           | Corpus page list with passage counts                                                                            |
-| `GET`  | `/v1/sources/:id`       | Passages and typed facts for one page                                                                           |
-| `GET`  | `/v1/widget/config`     | Versioned widget configuration                                                                                  |
-| `POST` | `/v1/feedback`          | Thumbs up/down with optional reason                                                                             |
-| `GET`  | `/v1/admin/overview`    | Health, telemetry, corpus, gaps, last eval                                                                      |
-| `GET`  | `/v1/admin/routing?q=`  | Intent, normalized tokens, expanded tokens, ranked chunks                                                       |
-| `GET`  | `/v1/admin/gaps`        | Grouped unanswered questions                                                                                    |
-| `POST` | `/v1/admin/eval/run`    | Run the bench in-process                                                                                        |
-| `GET`  | `/v1/admin/eval/latest` | Latest report for the current process                                                                           |
-| `POST` | `/v1/admin/reindex`     | Rebuild the corpus index (Postgres or in-process)                                                               |
+| Method | Path                       | Purpose                                                                                                         |
+| ------ | -------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/v1/health`               | Status, corpus version, index version, dependency checks                                                        |
+| `POST` | `/v1/sessions`             | Site-key check, session token, widget config                                                                    |
+| `POST` | `/v1/chat`                 | SSE stream: `meta`, `status`, `token`, `segment`, `facts`, `citations`, `followups`, `handoff`, `done`, `error` |
+| `GET`  | `/v1/search`               | Official-page results for the search-only fallback                                                              |
+| `GET`  | `/v1/suggestions`          | Suggested questions by language and prefix                                                                      |
+| `GET`  | `/v1/journeys`             | Guided finder/comparison steps                                                                                  |
+| `GET`  | `/v1/sources`              | Corpus page list with passage counts                                                                            |
+| `GET`  | `/v1/sources/:id`          | Passages and typed facts for one page                                                                           |
+| `GET`  | `/v1/widget/config`        | Versioned widget configuration                                                                                  |
+| `POST` | `/v1/feedback`             | Thumbs up/down with optional reason                                                                             |
+| `GET`  | `/v1/admin/overview`       | Health, telemetry, corpus, gaps, last eval                                                                      |
+| `GET`  | `/v1/admin/routing?q=`     | Intent, normalized tokens, expanded tokens, ranked chunks                                                       |
+| `GET`  | `/v1/admin/gaps`           | Grouped unanswered questions                                                                                    |
+| `POST` | `/v1/admin/eval/run`       | Run the bench in-process                                                                                        |
+| `GET`  | `/v1/admin/eval/latest`    | Latest report for the current process                                                                           |
+| `POST` | `/v1/admin/reindex`        | Rebuild the corpus index (Postgres or in-process)                                                               |
+| `POST` | `/v1/admin/index/rollback` | Flip the active index pointer back to the previous version                                                      |
 
 Admin routes require `x-admin-token: dev-admin-token` in local dev. Non-streaming clients can POST
 `/v1/chat` without `Accept: text/event-stream` and receive the same payload as one JSON object.
@@ -267,6 +268,59 @@ Evaluation tab runs the same bench and shows per-case verdict, citation recall a
 
 ---
 
+## Scale and infrastructure
+
+The curated snapshot is not only an in-process index. With Postgres and Redis up, `POST
+/v1/admin/reindex` writes the corpus into a **new index version** (`pages`, `chunks`, `facts`),
+embeds each chunk at 1024 dimensions, and flips the `index_state` pointer in one transaction. The
+previous version stays queryable until the swap, so a rebuild never serves a half-written index.
+
+```bash
+pnpm db:up
+pnpm db:migrate
+pnpm db:seed
+curl -X POST http://localhost:8080/v1/admin/reindex -H "x-admin-token: dev-admin-token"
+```
+
+The reindex reports what it wrote (`19 pages, 49 chunks, 38 facts`, ~150 ms locally). Retrieval
+then runs hybrid FTS + pgvector over that version, and citations keep their **corpus ids**
+(`savings.balance`) rather than internal UUIDs, so the bench, the workspace and the source pages
+all refer to the same passage.
+
+`POST /v1/admin/index/rollback` flips the pointer back in one transaction. The previous generation
+stays in `chunks` and `facts`, so a bad reindex costs a single update rather than a rebuild:
+
+```json
+{ "mode": "postgres", "from": 13, "to": 12, "chunks": 49, "tookMs": 6 }
+```
+
+Degradation was tested by stopping the dependencies under a running API:
+
+| Dependency       | Health                                    | Chat | Retrieval                               |
+| ---------------- | ----------------------------------------- | ---- | --------------------------------------- |
+| Redis stopped    | `degraded`, `redis: down`                 | 200  | Postgres, limiter falls back in-process |
+| Postgres stopped | `degraded`, `db: down`, `indexVersion: 1` | 200  | in-process corpus, no persistence       |
+
+Both recover without a restart once the container is back.
+
+Measured on 13 Dec 2026, one API process, mock provider, real SSE
+([full method and caveats](./benchmarks/load/README.md)):
+
+| Run                          | Requests | Errors | p95 first event | Throughput  |
+| ---------------------------- | -------- | ------ | --------------- | ----------- |
+| 500 concurrent, no ramp      | 500      | 0      | 968 ms          | 285 turns/s |
+| 500 VUs × 2 turns, 15 s ramp | 1,000    | 0      | 9 ms            | 66 turns/s  |
+
+With limits on, 20 sequential turns from one session produced **15 × 200 and 5 × 429**, and the
+`rl:session:*` / `rl:ip:*` keys were present in Redis. Metrics expose
+`sahaj_retrieval_total{source="db"}` plus the existing request, verdict, token and latency series.
+
+What is not proven: a hosted model's latency or cost, multi-instance scaling, a 24-hour soak, and
+token-level TTFT — the API currently streams after generation completes, so first event and
+completion are the same instant.
+
+---
+
 ## Motion and promo
 
 The product film is _Receipts, not promises._ Direction, visual system and beat sheet live in
@@ -302,6 +356,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm deck`                   | Rebuild the idea-phase PPTX                  |
 | `pnpm db:up` / `db:down`      | Compose Postgres (pgvector) + Redis          |
 | `pnpm db:migrate` / `db:seed` | Apply SQL migrations / dev seed              |
+| `pnpm load`                   | SSE load probe against `/v1/chat`            |
 
 Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7**.
 

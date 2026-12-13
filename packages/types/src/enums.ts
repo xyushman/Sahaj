@@ -46,6 +46,7 @@ export const ERROR_CODES = [
   "FORBIDDEN",
   "NOT_FOUND",
   "RATE_LIMITED",
+  "CONFLICT",
   "UPSTREAM_UNAVAILABLE",
   "INTERNAL",
 ] as const;

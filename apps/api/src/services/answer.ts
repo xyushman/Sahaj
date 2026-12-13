@@ -15,12 +15,7 @@ import type {
 import { checkOutput, injectionScore, scrubInput } from "@sahaj/guard";
 import type { ConversationTurn, GenerationResult } from "@sahaj/ai";
 import { MockChatProvider } from "@sahaj/ai";
-import {
-  CORPUS_FACTS,
-  CORPUS_SUGGESTIONS,
-  citationForChunk,
-  type CorpusFact,
-} from "@sahaj/corpus";
+import { CORPUS_FACTS, CORPUS_SUGGESTIONS, citationForChunk, type CorpusFact } from "@sahaj/corpus";
 import { ai } from "../ai";
 import { env } from "../config";
 import { getIndexVersion } from "../db";
@@ -30,7 +25,14 @@ import { classifyIntent, type IntentResult } from "./intent";
 import { resolveLang } from "./language";
 import { historyFor, rememberTurn, resolveFollowUp } from "./memory";
 import { normalizeQuery } from "./normalize";
-import { recordCacheHit, recordIntent, recordLatency, recordTokens, recordVerdict } from "./metrics";
+import {
+  recordCacheHit,
+  recordIntent,
+  recordLatency,
+  recordRetrievalSource,
+  recordTokens,
+  recordVerdict,
+} from "./metrics";
 import { retrieve, type RetrievalResult } from "./retrieval";
 import { verifyAnswer } from "./verifier";
 
@@ -56,7 +58,7 @@ const SECURITY_LINK = "https://www.au.bank.in/security";
 const ALLOWED_HOSTS = ["au.bank.in"];
 /** Safety questions may contain colloquial words that are absent from the corpus. */
 const SAFETY_QUERY =
-  /\b(fraud|scam|tricked|phishing|unauthori[sz]ed|fraudulent|collect request|money debited|otp)\b/; 
+  /\b(fraud|scam|tricked|phishing|unauthori[sz]ed|fraudulent|collect request|money debited|otp)\b/;
 const fallbackProvider = new MockChatProvider();
 
 export async function answerQuestion(
@@ -155,6 +157,7 @@ export async function answerQuestion(
     limit: env.RETRIEVAL_TOP_K,
     minScore: env.RETRIEVAL_MIN_SCORE,
   });
+  recordRetrievalSource(retrieval.source);
 
   // L5 support gate: if the question names something the corpus has never
   // heard of (a city, a product, an entity), a partial keyword match is not a
@@ -262,10 +265,7 @@ export async function answerQuestion(
 
   recordVerdict("answered");
   recordLatency(Date.now() - startedAt);
-  recordTokens(
-    estimateTokens(`${message} ${promptFacts.join(" ")}`),
-    estimateTokens(outputText),
-  );
+  recordTokens(estimateTokens(`${message} ${promptFacts.join(" ")}`), estimateTokens(outputText));
 
   return payload;
 }
@@ -285,7 +285,10 @@ function secureGuidance(meta: MetaEvent, startedAt: number, lang: Lang): AnswerP
     meta,
     segments: [{ id: "s1", text, citations: citationIds }],
     facts: buildFactChips(
-      [...(CORPUS_FACTS.filter((fact) => fact.chunkId === "debit.controls") ?? []), ...CORPUS_FACTS.filter((fact) => fact.chunkId === "support.channels")],
+      [
+        ...(CORPUS_FACTS.filter((fact) => fact.chunkId === "debit.controls") ?? []),
+        ...CORPUS_FACTS.filter((fact) => fact.chunkId === "support.channels"),
+      ],
       new Set(citationIds),
       "block card",
     ),
@@ -434,9 +437,10 @@ function cannotFind(
 ): AnswerPayload {
   const nearest = [...retrieval.citations.values()].slice(0, 3);
   const support = citationForChunk("support.channels");
-  const citations = support && !nearest.some((citation) => citation.id === support.id)
-    ? [...nearest, support]
-    : nearest;
+  const citations =
+    support && !nearest.some((citation) => citation.id === support.id)
+      ? [...nearest, support]
+      : nearest;
 
   const text = textFor(lang, {
     en: "I couldn't find this reliably in the indexed AU Bank pages, so I won't guess. Here are the closest official pages, and you can contact AU Bank support for confirmation.",
@@ -461,9 +465,7 @@ function cannotFind(
     segments: [{ id: "s1", text, citations: [] }],
     facts: [],
     citations,
-    followups: [
-      ...CORPUS_SUGGESTIONS[lang].slice(0, 2),
-    ],
+    followups: [...CORPUS_SUGGESTIONS[lang].slice(0, 2)],
     handoff: {
       kind: "official_page",
       label: "Contact AU Bank support",
@@ -492,11 +494,7 @@ function citationsFor(ids: string[]): Citation[] {
     .filter((citation): citation is Citation => citation !== null);
 }
 
-function buildFactChips(
-  facts: CorpusFact[],
-  citedIds: Set<string>,
-  query: string,
-): FactChip[] {
+function buildFactChips(facts: CorpusFact[], citedIds: Set<string>, query: string): FactChip[] {
   const queryTokens = normalizeQuery(query).expandedTokens;
   const seen = new Set<string>();
 
@@ -571,7 +569,11 @@ function followupsFor(lang: Lang): string[] {
     return ["खोया कार्ड ब्लॉक करने का तरीका", "UPI धोखाधड़ी की रिपोर्ट कैसे करें?", "ग्राहक सेवा से संपर्क"];
   }
   if (lang === "hinglish") {
-    return ["Lost card block karne ka tareeka", "UPI fraud report kaise karein?", "Customer care se contact"];
+    return [
+      "Lost card block karne ka tareeka",
+      "UPI fraud report kaise karein?",
+      "Customer care se contact",
+    ];
   }
   return ["How do I block a lost card?", "How do I report UPI fraud?", "Contact customer care"];
 }
