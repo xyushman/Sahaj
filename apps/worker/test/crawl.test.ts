@@ -160,3 +160,55 @@ run(
     expect(last).toMatchObject({ status: "partial", active_index_version: third.index_version });
   },
 );
+
+it.skipIf(!base || process.env.CRAWL_SCALE_TEST !== "1")(
+  "indexes and publishes exactly 3,000 distinct fixture pages",
+  async () => {
+    const count = 3_000;
+    const paths = Array.from({ length: count }, (_, index) => `/scale/${index}`);
+    const sitemap = `<urlset>${paths.map((path) => `<url><loc>${root}${path}</loc></url>`).join("")}</urlset>`;
+    const result = await db.query<{ id: string }>(
+      "INSERT INTO crawl_runs (index_version, trigger_type) VALUES (0, 'manual') RETURNING id",
+    );
+    const runId = result.rows[0]!.id;
+    const fetcher: typeof fetch = async (target) => {
+      const url = new URL(String(target));
+      if (url.pathname === "/robots.txt") return new Response("User-agent: *\nAllow: /");
+      if (url.pathname === "/scale.xml") return new Response(sitemap);
+      if (!url.pathname.startsWith("/scale/")) throw new Error("Unexpected fixture URL");
+      const page = url.pathname.substring("/scale/".length);
+      return new Response(
+        `<title>Fixture ${page}</title><main><p>Public fixture page ${page} contains searchable text.</p></main>`,
+        { headers: { "content-type": "text/html" } },
+      );
+    };
+    await runCrawlQueueOnce(db, {
+      hosts: ["www.au.bank.in"],
+      sitemaps: [`${root}/scale.xml`],
+      maxPages: count,
+      requestIntervalMs: 0,
+      embeddingModel: "scale-fixture",
+      fetcher,
+      embed: async (items) =>
+        items.map((item) => {
+          const page = Number(item.match(/Fixture (\d+)/u)?.[1] ?? 0);
+          return Array.from({ length: 1024 }, (_, index) =>
+            Number(index === page % 1024 || index === Math.floor(page / 1024)),
+          );
+        }),
+    });
+    const { rows } = await db.query(
+      `SELECT status, pages_seen, pages_indexed, chunks_written, index_version, active_index_version
+       FROM crawl_runs CROSS JOIN index_state WHERE crawl_runs.id = $1`,
+      [runId],
+    );
+    expect(rows[0]).toMatchObject({
+      status: "succeeded",
+      pages_seen: count,
+      pages_indexed: count,
+      chunks_written: count,
+    });
+    expect(rows[0]?.active_index_version).toBe(rows[0]?.index_version);
+  },
+  120_000,
+);

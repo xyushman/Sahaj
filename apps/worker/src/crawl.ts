@@ -47,6 +47,10 @@ export async function runCrawlQueueOnce(pool: Pool, config: CrawlConfig): Promis
     held = lock.rows[0]!.held;
     if (!held) return false;
     await client.query(
+      `UPDATE crawl_jobs j SET status = 'failed', finished_at = now(), last_error = 'Worker interrupted'
+        FROM crawl_runs r WHERE j.run_id = r.id AND j.status = 'fetching' AND r.status = 'running'`,
+    );
+    await client.query(
       "UPDATE crawl_runs SET status = 'failed', finished_at = now(), error_summary = 'Worker interrupted' WHERE status = 'running'",
     );
     const claim = await client.query<Run>(
@@ -147,11 +151,13 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
 
   const pending = new Map(discovery.pages.map((page) => [page.url, page]));
   const done = new Set<string>();
-  const hashes = new Map<string, string>();
+  const hashes = new Map<string, { id: string; url: string }>();
   let changed = 0;
   let unchanged = 0;
   let failed = 0;
   let transient = 0;
+  let processed = 0;
+  let linkedTruncated = false;
 
   for (const candidate of pending.values()) {
     const { rows: jobs } = await client.query<{ id: string }>(
@@ -176,15 +182,12 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
         if (!document.sections.length) throw new Error("No extractable text");
         for (const href of document.links) {
           const url = normalizeUrl(href, config.hosts, resource.url);
-          if (
-            url &&
-            permitted(url) &&
-            !pending.has(url) &&
-            pending.size < config.maxPages &&
-            !run.requested_urls
-          ) {
-            pending.set(url, { url, lastmod: null, linked: true });
+          if (!url || !permitted(url) || pending.has(url) || run.requested_urls) continue;
+          if (pending.size >= config.maxPages) {
+            linkedTruncated = true;
+            continue;
           }
+          pending.set(url, { url, lastmod: null, linked: true });
         }
         const hash = documentHash(document);
         const duplicate = hashes.get(hash);
@@ -193,7 +196,7 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
           run,
           document,
           hash,
-          duplicate,
+          duplicate: duplicate?.id,
           candidate,
           url: resource.url,
           baseVersion: base.active,
@@ -203,8 +206,8 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
             prior.get(resource.url)?.can_reuse === true,
           config,
         });
-        if (duplicate) await finding(client, run.id, resource.url, "duplicate", duplicate);
-        else hashes.set(hash, pageId);
+        if (duplicate) await finding(client, run.id, resource.url, "duplicate", duplicate.url);
+        else hashes.set(hash, { id: pageId, url: resource.url });
         if (isUnchanged) unchanged += 1;
         else changed += 1;
         done.add(resource.url);
@@ -233,13 +236,20 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
         message(error),
       );
     }
+    processed += 1;
+    if (processed % 25 === 0) {
+      await client.query(
+        "UPDATE crawl_runs SET pages_seen = $2, pages_changed = $3, pages_unchanged = $4, pages_failed = $5 WHERE id = $1",
+        [run.id, processed, changed, unchanged, failed],
+      );
+    }
   }
 
   await client.query(
     "UPDATE crawl_runs SET pages_seen = $2, pages_changed = $3, pages_unchanged = $4, pages_failed = $5 WHERE id = $1",
     [run.id, pending.size, changed, unchanged, failed],
   );
-  if (transient || (!done.size && !run.requested_urls)) {
+  if (linkedTruncated || transient || (!done.size && !run.requested_urls)) {
     await client.query(
       `UPDATE crawl_runs SET status = 'partial', finished_at = now(), error_summary = $2 WHERE id = $1`,
       [run.id, "The crawl did not complete cleanly. The active index was retained."],

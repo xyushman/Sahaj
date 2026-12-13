@@ -292,9 +292,9 @@ extracts HTML and text PDFs, and queues linked PDFs. Unchanged content hashes re
 embeddings. Crawl generations are staged before activation. A failed or truncated run
 retains the active pointer. Crawl limits and sitemap URLs are in `.env.example`.
 
-The live AU sitemap requests returned HTTP 403 during verification. The measured live
-coverage is therefore unknown. The **3,000-page** figure refers to the target, and
-Content Health shows the count of distinct pages actually indexed.
+The Postgres integration suite published **3,000 distinct fixture pages** in one index
+version. The live AU sitemap requests returned HTTP 403 during verification, so live
+coverage remains unknown. Content Health reports the distinct pages actually indexed.
 
 ## Scale and infrastructure
 
