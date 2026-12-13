@@ -51,6 +51,7 @@ import {
   type SessionInfo,
 } from "../lib/api";
 import type { WorkspaceQuery } from "../lib/workspace";
+import { LogoMark } from "./Logo";
 
 interface ChatMessage {
   id: string;
@@ -441,6 +442,7 @@ export function Console({
         <div className="console-frame">
           <div className="console-topbar">
             <div className="console-topbar__brand">
+              <LogoMark size={22} />
               <div>
                 <strong>Sahaj</strong>
                 <small>

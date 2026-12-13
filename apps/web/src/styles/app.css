@@ -36,20 +36,6 @@
   gap: 9px;
 }
 
-.app-sidebar__mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 27px;
-  height: 27px;
-  border-radius: 6px;
-  background: var(--red);
-  color: #fff;
-  font-family: var(--display);
-  font-size: 15px;
-  font-weight: 600;
-}
-
 .app-sidebar__brand strong {
   display: block;
   font-family: var(--display);

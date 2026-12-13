@@ -922,14 +922,6 @@
   gap: 32px;
 }
 
-.footer__brand strong {
-  display: block;
-  font-family: var(--display);
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
 .footer__brand p {
   margin-top: 6px;
   max-width: 34ch;

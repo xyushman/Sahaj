@@ -15,6 +15,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Link, useRouter } from "../../lib/router";
 import { useWorkspace } from "../../lib/workspace";
+import { LogoMark } from "../Logo";
 
 interface NavItem {
   to: string;
@@ -78,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
       <aside className={`app-sidebar ${open ? "is-open" : ""}`}>
         <div className="app-sidebar__head">
           <Link to="/app" className="app-sidebar__brand" onClick={() => setOpen(false)}>
-            <span className="app-sidebar__mark">S</span>
+            <LogoMark size={29} />
             <span>
               <strong>Sahaj</strong>
               <small>for AU Bank</small>

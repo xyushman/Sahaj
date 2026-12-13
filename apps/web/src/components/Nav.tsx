@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Link } from "../lib/router";
+import { LogoMark } from "./Logo";
 
 const LINKS = [
   { href: "#console", label: "Ask Sahaj" },
@@ -25,6 +26,7 @@ export function Nav(): ReactNode {
     <nav className={`nav ${scrolled ? "nav--scrolled" : ""}`} aria-label="Primary">
       <div className="shell nav__inner">
         <a href="#top" className="brand" aria-label="Sahaj home">
+          <LogoMark size={25} />
           <span className="brand__text">
             <strong>Sahaj</strong>
             <small>AU Bank public information</small>

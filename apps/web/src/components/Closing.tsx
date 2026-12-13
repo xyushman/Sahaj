@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { Reveal } from "./ui";
+import { Logo } from "./Logo";
 
 const HARD_QUESTIONS = [
   {
@@ -53,7 +54,7 @@ export function Closing({ onAsk }: { onAsk: (question: string, lang: string) => 
         <div className="shell">
           <div className="footer__grid">
             <div className="footer__brand">
-              <strong>Sahaj</strong>
+              <Logo size={22} />
               <p>
                 Public-information assistant for AU Bank. Answers are built from the bank&rsquo;s
                 own pages, with the source attached.
