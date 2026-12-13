@@ -55,6 +55,28 @@ pipeline that runs in single-digit milliseconds when idle.
 The ramp keeps each turn short; the rate is bounded by the harness's turn gap,
 not by the server. Useful as a stability check, not as a peak number.
 
+## Two API processes, 500 concurrent, no ramp
+
+`node scripts/load.mjs --vus 500 --turns 1 --ramp 0 --base http://localhost:8081,http://localhost:8082 --out benchmarks/load/2026-12-13-two-nodes-burst-500.json`
+
+| Metric            | One process   | Two processes |
+| ----------------- | ------------- | ------------- |
+| Requests / errors | 500 / 0       | 500 / 0       |
+| Throughput        | 285.4 turns/s | 326.6 turns/s |
+| First event p50   | 665 ms        | 373 ms        |
+| First event p95   | 968 ms        | 862 ms        |
+| First event p99   | 1,019 ms      | 881 ms        |
+
+Both processes read the same `index_state` pointer, write sessions and turns to
+the same Postgres, and share Redis. No request failed on either node.
+
+The gain is real but sublinear: p50 roughly halved, throughput up ~14%, not 2×.
+Each API process opens at most **8 Postgres connections** (`db.ts`), so 500
+concurrent turns saturate the shared pool before CPU does. The next step for
+this shape is a pooler (PgBouncer) or a higher per-process pool, followed by a
+multi-node run with the same harness. That is a measured finding, not an
+architectural claim.
+
 ## Rate limiter, verified separately
 
 Against the default instance with limits on (`15` per session per minute,
@@ -76,11 +98,11 @@ Proven:
 Not proven:
 
 - A real model provider's latency or cost. This run is `mock`.
-- Horizontal scaling. One process was measured. The architecture (stateless API,
-  Redis limits, Postgres index, atomic index pointer) is designed for more, but
-  no multi-instance run has been published.
-- Sustained 100k sessions/day. At 500 concurrent and 285 turns/s the burst
-  number suggests headroom, but a 24-hour soak has not been run.
+- Horizontal scaling at production size. Two local processes were measured and shared state
+  worked, but the gain was sublinear because both share an 8-connection pool per process. A pooler
+  and a larger run are the next step.
+- Sustained 100k sessions/day. At 500 concurrent and 285 turns/s the burst number suggests
+  headroom, but a 24-hour soak has not been run.
 - Token-level time to first token. The API streams after generation completes;
   first event and completion are therefore equal. Model TTFT needs a provider
   key and a different harness.

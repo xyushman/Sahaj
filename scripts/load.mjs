@@ -17,7 +17,11 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
 const args = parseArgs(process.argv.slice(2));
-const BASE = args.base ?? process.env.SAHAJ_BASE ?? "http://localhost:8080";
+const TARGETS = String(args.base ?? process.env.SAHAJ_BASE ?? "http://localhost:8080")
+  .split(",")
+  .map((value) => value.trim())
+  .filter(Boolean);
+const BASE = TARGETS[0];
 const VUS = Number(args.vus ?? 50);
 const TURNS = Number(args.turns ?? 1);
 const RAMP_MS = Number(args.ramp ?? 5_000);
@@ -39,7 +43,7 @@ const errors = new Map();
 const startedAt = new Date();
 const startedMs = Date.now();
 
-log(`load: ${VUS} VUs x ${TURNS} turns, ramp ${RAMP_MS} ms, target ${BASE}`);
+log(`load: ${VUS} VUs x ${TURNS} turns, ramp ${RAMP_MS} ms, targets ${TARGETS.join(" ")}`);
 
 const progress = setInterval(() => {
   const done = results.length;
@@ -56,6 +60,7 @@ clearInterval(progress);
 const finishedAt = new Date();
 const report = summarize(results, {
   base: BASE,
+  targets: TARGETS,
   vus: VUS,
   turns: TURNS,
   rampMs: RAMP_MS,
@@ -79,9 +84,10 @@ async function runVU(index) {
     await sleep(delay);
   }
 
+  const base = TARGETS[index % TARGETS.length];
   let session;
   try {
-    session = await createSession();
+    session = await createSession(base);
   } catch (error) {
     for (let turn = 0; turn < TURNS; turn += 1) {
       results.push({ vu: index, turn, error: `session: ${message(error)}` });
@@ -93,7 +99,7 @@ async function runVU(index) {
   for (let turn = 0; turn < TURNS; turn += 1) {
     const question = QUESTIONS[(index + turn) % QUESTIONS.length];
     try {
-      results.push(await runTurn(index, turn, session, question));
+      results.push(await runTurn(index, turn, base, session, question));
     } catch (error) {
       results.push({ vu: index, turn, error: message(error) });
       bump(message(error));
@@ -102,8 +108,8 @@ async function runVU(index) {
   }
 }
 
-async function createSession() {
-  const res = await fetch(`${BASE}/v1/sessions`, {
+async function createSession(base) {
+  const res = await fetch(`${base}/v1/sessions`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-sahaj-key": "dev-site-key" },
     body: JSON.stringify({ lang: "en", pageUrl: "https://www.au.bank.in/" }),
@@ -113,9 +119,9 @@ async function createSession() {
   return res.json();
 }
 
-async function runTurn(vu, turn, session, question) {
+async function runTurn(vu, turn, base, session, question) {
   const started = performance.now();
-  const res = await fetch(`${BASE}/v1/chat`, {
+  const res = await fetch(`${base}/v1/chat`, {
     method: "POST",
     headers: {
       "content-type": "application/json",

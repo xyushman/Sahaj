@@ -309,13 +309,15 @@ Measured on 13 Dec 2026, one API process, mock provider, real SSE
 | Run                          | Requests | Errors | p95 first event | Throughput  |
 | ---------------------------- | -------- | ------ | --------------- | ----------- |
 | 500 concurrent, no ramp      | 500      | 0      | 968 ms          | 285 turns/s |
+| Two nodes, 500 concurrent    | 500      | 0      | 862 ms          | 327 turns/s |
 | 500 VUs × 2 turns, 15 s ramp | 1,000    | 0      | 9 ms            | 66 turns/s  |
 
 With limits on, 20 sequential turns from one session produced **15 × 200 and 5 × 429**, and the
 `rl:session:*` / `rl:ip:*` keys were present in Redis. Metrics expose
 `sahaj_retrieval_total{source="db"}` plus the existing request, verdict, token and latency series.
 
-What is not proven: a hosted model's latency or cost, multi-instance scaling, a 24-hour soak, and
+What is not proven: a hosted model's latency or cost, linear multi-instance scaling (two local
+processes worked but shared the Postgres pool, so the gain was sublinear), a 24-hour soak, and
 token-level TTFT — the API currently streams after generation completes, so first event and
 completion are the same instant.
 
