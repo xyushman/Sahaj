@@ -36,6 +36,47 @@ describe("GET /v1/health", () => {
   });
 });
 
+describe("GET /v1/sources", () => {
+  it("lists every corpus page with its passage count", async () => {
+    const res = await app.inject({ method: "GET", url: "/v1/sources" });
+    expect(res.statusCode).toBe(200);
+
+    const body = res.json();
+    expect(body.pages.length).toBeGreaterThan(0);
+    expect(body.pages[0]).toEqual(
+      expect.objectContaining({
+        id: expect.any(String),
+        title: expect.any(String),
+        url: expect.stringContaining("au.bank.in"),
+        chunks: expect.any(Number),
+      }),
+    );
+  });
+
+  it("returns passages and typed facts for one page", async () => {
+    const res = await app.inject({ method: "GET", url: "/v1/sources/savings-overview" });
+    expect(res.statusCode).toBe(200);
+
+    const body = res.json();
+    expect(body.id).toBe("savings-overview");
+    expect(body.chunks.length).toBeGreaterThan(0);
+    expect(body.chunks[0].text.length).toBeGreaterThan(0);
+    expect(body.facts.length).toBeGreaterThan(0);
+    expect(body.facts[0]).toEqual(
+      expect.objectContaining({
+        attribute: expect.any(String),
+        value: expect.any(String),
+      }),
+    );
+  });
+
+  it("returns the standard 404 shape for an unknown page", async () => {
+    const res = await app.inject({ method: "GET", url: "/v1/sources/not-a-page" });
+    expect(res.statusCode).toBe(404);
+    expect(res.json().code).toBe("NOT_FOUND");
+  });
+});
+
 describe("POST /v1/sessions", () => {
   it("creates a session and returns the widget config", async () => {
     const res = await app.inject({

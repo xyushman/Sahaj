@@ -1,18 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { FALLBACK_SOURCES } from "../data/showcase";
+import { FALLBACK_SOURCES, questionForPage } from "../data/showcase";
 import { Reveal, SectionHeading } from "./ui";
-
-const QUESTIONS: Record<string, string> = {
-  "savings-overview": "What is the minimum balance for a savings account?",
-  documents: "What documents do I need to open a savings account?",
-  fees: "What is the charge for a debit card replacement?",
-  fd: "What is the fixed deposit rate for 2 to 3 years?",
-  rd: "How does a recurring deposit work?",
-  "debit-card": "How do I block a lost debit card?",
-  "loans-home": "What documents are needed for a home loan?",
-  "upi-security": "How do I report UPI fraud?",
-};
 
 export function Coverage({
   onAsk,
@@ -29,7 +18,7 @@ export function Coverage({
 
         <div className="coverage-grid">
           {FALLBACK_SOURCES.map((page, index) => {
-            const question = QUESTIONS[page.id] ?? page.title;
+            const question = questionForPage(page);
             return (
               <Reveal delay={Math.min(index * 0.03, 0.18)} key={page.id}>
                 <button

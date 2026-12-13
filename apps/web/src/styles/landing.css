@@ -74,6 +74,14 @@
   color: var(--ink);
 }
 
+.nav__links > .nav__workspace-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
 .nav__right {
   display: flex;
   align-items: center;
@@ -1027,7 +1035,7 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1024px) {
   .nav__links {
     position: fixed;
     top: 64px;
@@ -1069,6 +1077,10 @@
 
   .nav__right > .button {
     display: none;
+  }
+
+  .nav__right {
+    margin-left: auto;
   }
 
   .nav__menu {

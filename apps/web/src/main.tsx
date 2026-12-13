@@ -4,6 +4,7 @@ import "@fontsource-variable/manrope";
 import "./styles/base.css";
 import "./styles/landing.css";
 import "./styles/console.css";
+import "./styles/app.css";
 import App from "./App";
 
 const root = document.getElementById("root");

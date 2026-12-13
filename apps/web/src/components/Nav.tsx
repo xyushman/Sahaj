@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Link } from "../lib/router";
 
 const LINKS = [
   { href: "#console", label: "Ask Sahaj" },
@@ -36,6 +37,9 @@ export function Nav(): ReactNode {
               {link.label}
             </a>
           ))}
+          <Link className="nav__workspace-link" to="/app" onClick={() => setOpen(false)}>
+            Workspace <ArrowUpRight size={13} />
+          </Link>
           <a className="nav__mobile-cta" href="#console" onClick={() => setOpen(false)}>
             Ask Sahaj <ArrowUpRight size={14} />
           </a>

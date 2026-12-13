@@ -5,6 +5,7 @@ import type {
   FactChip,
   FeedbackReason,
   Handoff,
+  HealthResponse,
   Lang,
   MetaEvent,
   Segment,
@@ -136,6 +137,48 @@ export async function getSources(): Promise<{
 }> {
   const res = await fetch(`${API_BASE}/v1/sources`);
   if (!res.ok) throw new Error(`Sources failed (${res.status})`);
+  return res.json();
+}
+
+export async function getHealth(): Promise<HealthResponse> {
+  const res = await fetch(`${API_BASE}/v1/health`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Health failed (${res.status})`);
+  return res.json();
+}
+
+export interface SourceChunk {
+  id: string;
+  heading: string;
+  anchor: string;
+  text: string;
+}
+
+export interface SourceFact {
+  id: string;
+  product: string;
+  attribute: string;
+  value: string;
+  qualifier: string | null;
+}
+
+export interface SourceDetail {
+  version: string;
+  asOf: string;
+  id: string;
+  title: string;
+  url: string;
+  pageType: "html" | "pdf";
+  section: string;
+  lastVerified: string;
+  summary: string;
+  status: string;
+  chunks: SourceChunk[];
+  facts: SourceFact[];
+}
+
+export async function getSource(id: string): Promise<SourceDetail> {
+  const res = await fetch(`${API_BASE}/v1/sources/${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error(`Source failed (${res.status})`);
   return res.json();
 }
 

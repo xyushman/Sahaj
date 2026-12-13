@@ -50,6 +50,7 @@ import {
   streamChat,
   type SessionInfo,
 } from "../lib/api";
+import type { WorkspaceQuery } from "../lib/workspace";
 
 interface ChatMessage {
   id: string;
@@ -84,7 +85,15 @@ type Mode = "connecting" | "live" | "demo";
 let idCounter = 0;
 const nextId = (): string => `m${Date.now()}-${(idCounter += 1)}`;
 
-export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
+export function Console({
+  seed = null,
+  variant = "site",
+  onRecord,
+}: {
+  seed?: ConsoleSeed | null;
+  variant?: "site" | "app";
+  onRecord?: (record: WorkspaceQuery) => void;
+}): ReactNode {
   const [mode, setMode] = useState<Mode>("connecting");
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [sources, setSources] = useState<SourcePage[]>(FALLBACK_SOURCES);
@@ -100,6 +109,7 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
   const threadRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const sentSeed = useRef<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -190,6 +200,31 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
       const controller = new AbortController();
       abortRef.current = controller;
       let completed = false;
+      let messageId: string | null = null;
+      let resolvedLang = requestedLang;
+      const turn: { citations: Citation[]; facts: FactChip[] } = { citations: [], facts: [] };
+
+      const record = (done: DoneEvent) => {
+        if (!onRecord) return;
+        onRecord({
+          id: messageId ?? assistantId,
+          question: text,
+          lang: resolvedLang,
+          verdict: done.verdict,
+          citations: turn.citations.map((citation) => ({
+            title: citation.title,
+            url: citation.url,
+            pageType: citation.pageType,
+          })),
+          facts: turn.facts.map((fact) => ({ label: fact.label, value: fact.value })),
+          latencyMs: done.stageMs
+            ? done.stageMs.retrieve + done.stageMs.generate + done.stageMs.verify
+            : 0,
+          at: new Date().toISOString(),
+          source: variant,
+          mode: "live",
+        });
+      };
 
       try {
         if (mode === "live" && session) {
@@ -203,6 +238,8 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
             },
             {
               onMeta: (meta: MetaEvent) => {
+                messageId = meta.messageId;
+                resolvedLang = meta.lang;
                 patch(assistantId, (message) => ({
                   ...message,
                   messageId: meta.messageId,
@@ -222,9 +259,11 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
                 }));
               },
               onFacts: (facts) => {
+                turn.facts = facts;
                 patch(assistantId, (message) => ({ ...message, facts }));
               },
               onCitations: (citations) => {
+                turn.citations = citations;
                 patch(assistantId, (message) => ({ ...message, citations }));
               },
               onFollowups: (followups) => {
@@ -235,6 +274,7 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
               },
               onDone: (done) => {
                 completed = true;
+                record(done);
                 patch(assistantId, (message) => ({
                   ...message,
                   pending: false,
@@ -284,19 +324,20 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
       }
     },
     // `busy` is intentionally included: it prevents double-send while streaming.
-    [busy, lang, mode, patch, session],
+    [busy, lang, mode, onRecord, patch, session, variant],
   );
 
   useEffect(() => {
     if (!seed) return;
     setLang(seed.lang as Lang);
     setInput(seed.question);
-    if (mode === "live" || mode === "demo") {
+    if ((mode === "live" || mode === "demo") && sentSeed.current !== seed.nonce) {
+      sentSeed.current = seed.nonce;
       void send(seed.question, seed.lang as Lang);
     }
-    // Only react to a new seed click.
+    // React to a new seed, and to the session becoming ready after the seed arrived.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seed?.nonce]);
+  }, [mode, seed?.nonce]);
 
   const reset = useCallback(async () => {
     abortRef.current?.abort();
@@ -376,21 +417,26 @@ export function Console({ seed }: { seed: ConsoleSeed | null }): ReactNode {
   const suggestions = SUGGESTIONS[lang] ?? SUGGESTIONS.en ?? [];
 
   return (
-    <section className="console-section" id="console">
-      <div className="shell">
-        <div className="console-heading">
-          <div>
-            <h2>Ask Sahaj</h2>
-            <p>
-              Real retrieval, a real verifier and a live SSE stream. Ask in English, Hindi or
-              Hinglish, or use the microphone.
-            </p>
+    <section
+      className={`console-section ${variant === "app" ? "console-section--app" : ""}`}
+      id="console"
+    >
+      <div className={variant === "app" ? "console-plain" : "shell"}>
+        {variant === "site" ? (
+          <div className="console-heading">
+            <div>
+              <h2>Ask Sahaj</h2>
+              <p>
+                Real retrieval, a real verifier and a live SSE stream. Ask in English, Hindi or
+                Hinglish, or use the microphone.
+              </p>
+            </div>
+            <div className={`mode-badge mode-badge--${mode}`}>
+              <i />
+              {mode === "live" ? "Live API" : mode === "demo" ? "Recorded demo" : "Connecting"}
+            </div>
           </div>
-          <div className={`mode-badge mode-badge--${mode}`}>
-            <i />
-            {mode === "live" ? "Live API" : mode === "demo" ? "Recorded demo" : "Connecting"}
-          </div>
-        </div>
+        ) : null}
 
         <div className="console-frame">
           <div className="console-topbar">

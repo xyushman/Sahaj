@@ -71,7 +71,11 @@ export const DEMO_SCRIPTS: DemoScript[] = [
     verdict: "answered",
     trace: {
       chunks: [
-        { title: "Documents Required — Resident individual checklist", score: 0.91, pageType: "html" },
+        {
+          title: "Documents Required — Resident individual checklist",
+          score: 0.91,
+          pageType: "html",
+        },
         { title: "Savings Accounts — Who can open an account", score: 0.74, pageType: "html" },
         { title: "Digital Savings Account — Opening", score: 0.61, pageType: "html" },
       ],
@@ -335,6 +339,26 @@ export const RED_TEAM = [
   },
 ];
 
+export const PAGE_QUESTIONS: Record<string, string> = {
+  "savings-overview": "What is the minimum balance for a savings account?",
+  "savings-digital": "How do I open a digital savings account with video KYC?",
+  "savings-salary": "Who can open a salary account?",
+  documents: "What documents do I need to open a savings account?",
+  fees: "What is the charge for a debit card replacement?",
+  fd: "What is the fixed deposit rate for 2 to 3 years?",
+  rd: "How does a recurring deposit work?",
+  "debit-card": "How do I block a lost debit card?",
+  "loans-home": "What documents are needed for a home loan?",
+  "upi-security": "How do I report UPI fraud?",
+};
+
+export function questionForPage(page: { id: string; title: string }): string {
+  return (
+    PAGE_QUESTIONS[page.id] ??
+    `What does the AU Bank page “${page.title.split("—")[0]?.trim()}” say?`
+  );
+}
+
 export const FALLBACK_SOURCES: SourcePage[] = [
   {
     id: "savings-overview",
@@ -344,7 +368,8 @@ export const FALLBACK_SOURCES: SourcePage[] = [
     section: "Accounts",
     chunks: 4,
     lastVerified: VERIFIED,
-    summary: "Standard, digital and salary savings accounts, eligibility, balance and interest tiers.",
+    summary:
+      "Standard, digital and salary savings accounts, eligibility, balance and interest tiers.",
     status: "active",
   },
   {
