@@ -1,13 +1,12 @@
 import { fileURLToPath } from "node:url";
-import { loadDataset, runBench } from "./index";
+import { BENCH_VERSION, loadDataset, validateBenchCoverage } from "./index";
 
 /**
  * Live benchmark runner.
  *
  * Default: ask a running API to evaluate its own pipeline through
  * `POST /v1/admin/eval/run` (the same code path the admin console uses).
- * Offline: `--offline` proves the dataset loads and the report shape is valid,
- * which keeps CI green without services.
+ * Offline: `--offline` validates the frozen dataset and coverage.
  */
 async function main(): Promise<void> {
   const args = new Set(process.argv.slice(2));
@@ -35,7 +34,9 @@ async function main(): Promise<void> {
       return;
     } catch (error) {
       console.error(`Live benchmark failed: ${error instanceof Error ? error.message : error}`);
-      console.error("Is the API running? Start it with `pnpm dev:api`, or use `pnpm bench --offline`.");
+      console.error(
+        "Is the API running? Start it with `pnpm dev:api`, or use `pnpm bench --offline`.",
+      );
       process.exitCode = 1;
       return;
     }
@@ -43,19 +44,8 @@ async function main(): Promise<void> {
 
   const datasetPath = fileURLToPath(new URL("../data/bench.jsonl", import.meta.url));
   const dataset = await loadDataset(datasetPath);
-  const report = await runBench(
-    dataset,
-    async (c) => ({
-      verdict: c.expectedVerdict,
-      text: "offline shape check",
-      citations: c.goldSources,
-      latencyMs: 0,
-    }),
-    { datasetVersion: "sahaj-bench-v1-offline", gitSha: process.env.GIT_SHA ?? "local" },
-  );
-
-  console.log(JSON.stringify(report.summary, null, 2));
-  console.log(`Offline: loaded ${dataset.length} cases from ${datasetPath}`);
+  validateBenchCoverage(dataset);
+  console.log(`${BENCH_VERSION}: validated ${dataset.length} cases across EN, HI and Hinglish.`);
 }
 
 main().catch((error: unknown) => {

@@ -36,3 +36,16 @@ describe("bench runner", () => {
     expect(goldSourceRecall([], ["c1"])).toBe(1);
   });
 });
+
+it("holds every language and category to 15 distinct cases with valid gold citation IDs", async () => {
+  const { fileURLToPath } = await import("node:url");
+  const { loadDataset, validateBenchCoverage } = await import("../src");
+  const { allChunks } = await import("../../corpus/src");
+  const dataset = await loadDataset(fileURLToPath(new URL("../data/bench.jsonl", import.meta.url)));
+  validateBenchCoverage(dataset);
+  const chunkIds = new Set(allChunks().map((chunk) => chunk.id));
+  expect(dataset).toHaveLength(360);
+  expect(
+    dataset.flatMap((item) => item.goldSources.filter((source) => !chunkIds.has(source))),
+  ).toEqual([]);
+});
