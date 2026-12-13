@@ -213,7 +213,7 @@ export function OverviewPage(): ReactNode {
 
           <Card
             title="Latest evaluation"
-            subtitle={`${BENCH_REPORT.summary.total} cases · ${formatDate(BENCH_REPORT.ranAt)}`}
+            subtitle={`${BENCH_REPORT.summary.total} cases · ${formatDate(BENCH_REPORT.finishedAt)}`}
             action={
               <Link className="text-link" to="/app/evaluations">
                 Report <ArrowUpRight size={12} />

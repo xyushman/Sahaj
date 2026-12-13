@@ -49,6 +49,7 @@ export interface EvalCase {
   verdictCorrect: boolean;
   citationRecall: number;
   latencyMs: number;
+  hasGoldSources: boolean;
 }
 
 export interface Metrics {
@@ -107,6 +108,7 @@ export interface EvalReport {
   finishedAt: string;
   cases: EvalCase[];
   summary: EvalSummary;
+  byLanguage: Record<Lang, EvalSummary>;
 }
 
 export interface EvalRun {
