@@ -10,7 +10,10 @@
   },
   "dependencies": {
     "dotenv": "^16.4.7",
+    "fast-xml-parser": "^5.12.1",
     "ioredis": "^5.4.2",
+    "parse5": "7.3.0",
+    "pdfjs-dist": "4.10.38",
     "pg": "^8.13.1"
   },
   "devDependencies": {
