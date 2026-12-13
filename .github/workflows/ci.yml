@@ -12,7 +12,35 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: sahaj
+          POSTGRES_PASSWORD: sahaj
+          POSTGRES_DB: sahaj
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sahaj -d sahaj"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgres://sahaj:sahaj@localhost:5432/sahaj
+      REDIS_URL: redis://localhost:6379
 
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +59,9 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      - name: Migrate database
+        run: pnpm db:migrate
 
       - name: Test
         run: pnpm test
