@@ -203,6 +203,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       ranAt: result.ranAt,
       datasetVersion: result.report.datasetVersion,
       summary: result.report.summary,
+      byLanguage: result.report.byLanguage,
+      byCategory: result.report.byCategory,
       cases: result.report.cases,
     };
   });

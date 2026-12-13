@@ -33,7 +33,7 @@ import {
   recordTokens,
   recordVerdict,
 } from "./metrics";
-import { retrieve, type RetrievalResult } from "./retrieval";
+import { retrieve, type RetrievalMode, type RetrievalResult } from "./retrieval";
 import { verifyAnswer } from "./verifier";
 
 export interface AnswerPayload {
@@ -51,6 +51,14 @@ export interface AnswerOptions {
   lang?: RequestedLang;
   /** Evaluation runs disable the answer cache to measure the real path. */
   useCache?: boolean;
+  /** Internal benchmark controls. HTTP chat callers do not supply these. */
+  evaluation?: {
+    indexVersion: number;
+    retrieval?: RetrievalMode;
+    normalize?: boolean;
+    facts?: boolean;
+    verifier?: boolean;
+  };
 }
 
 const SUPPORT_LINK = "https://www.au.bank.in/contact-us";
@@ -74,7 +82,7 @@ export async function answerQuestion(
     ["otp", "pin", "cvv", "card", "password", "account"].includes(finding.kind),
   );
   const lang = resolveLang(message, options.lang);
-  const indexVersion = await getIndexVersion();
+  const indexVersion = options.evaluation?.indexVersion ?? (await getIndexVersion());
   const history = options.sessionId ? historyFor(options.sessionId) : [];
 
   const intentResult = await classifyIntent(message, history);
@@ -157,6 +165,8 @@ export async function answerQuestion(
     limit: env.RETRIEVAL_TOP_K,
     minScore: env.RETRIEVAL_MIN_SCORE,
     indexVersion,
+    mode: options.evaluation?.retrieval,
+    normalize: options.evaluation?.normalize,
   });
   recordRetrievalSource(retrieval.source);
 
@@ -168,10 +178,19 @@ export async function answerQuestion(
     retrieval.unknownTerms.length > 0 &&
     !SAFETY_QUERY.test(message.toLowerCase())
   ) {
-    return cannotFind(meta, startedAt, lang, followUp.query, retrieval, "unknown_entity");
+    return cannotFind(
+      meta,
+      startedAt,
+      lang,
+      followUp.query,
+      retrieval,
+      "unknown_entity",
+      !!options.evaluation,
+    );
   }
 
-  const promptFacts = retrieval.facts.map(factPromptLine);
+  const availableFacts = options.evaluation?.facts === false ? [] : retrieval.facts;
+  const promptFacts = availableFacts.map(factPromptLine);
   const generationHistory = toConversationHistory(history);
 
   const generateStarted = Date.now();
@@ -198,28 +217,60 @@ export async function answerQuestion(
   const generateMs = Date.now() - generateStarted;
 
   const verifyStarted = Date.now();
-  const verified = verifyAnswer({
+  const checked = verifyAnswer({
     lang,
     generated,
     chunks: retrieval.chunks,
     citations: retrieval.citations,
-    facts: retrieval.facts,
+    facts: availableFacts,
     strict: env.VERIFIER_STRICT,
   });
+  const verified =
+    options.evaluation?.verifier === false
+      ? {
+          ...checked,
+          segmentsDropped: 0,
+          confidence: generated.confidence,
+          segments: generated.segments.map((part, index) => ({
+            id: `evaluation-${index}`,
+            text: part.text,
+            citations: part.citations,
+          })),
+          citations: [...new Set(generated.segments.flatMap((part) => part.citations))].flatMap(
+            (id) => retrieval.citations.get(id) ?? [],
+          ),
+        }
+      : checked;
   const verifyMs = Date.now() - verifyStarted;
 
   // L6 output guard: advice/guarantees and non-AU links must never surface.
   const outputText = verified.segments.map((segment) => segment.text).join("\n");
   if (outputText && !checkOutput(outputText, ALLOWED_HOSTS).ok) {
-    return cannotFind(meta, startedAt, lang, followUp.query, retrieval, "output_guard");
+    return cannotFind(
+      meta,
+      startedAt,
+      lang,
+      followUp.query,
+      retrieval,
+      "output_guard",
+      !!options.evaluation,
+    );
   }
 
   if (verified.segments.length === 0) {
-    return cannotFind(meta, startedAt, lang, followUp.query, retrieval, "verifier");
+    return cannotFind(
+      meta,
+      startedAt,
+      lang,
+      followUp.query,
+      retrieval,
+      "verifier",
+      !!options.evaluation,
+    );
   }
 
   const citedIds = new Set(verified.segments.flatMap((segment) => segment.citations));
-  const facts = buildFactChips(retrieval.facts, citedIds, followUp.query);
+  const facts = buildFactChips(availableFacts, citedIds, followUp.query);
   const handoff = safeHandoff(generated.handoff);
   const followups = sanitizeFollowUps(generated.followUps, lang);
 
@@ -435,6 +486,7 @@ function cannotFind(
   query: string,
   retrieval: RetrievalResult,
   reason: string,
+  evaluation: boolean,
 ): AnswerPayload {
   const nearest = [...retrieval.citations.values()].slice(0, 3);
   const support = citationForChunk("support.channels");
@@ -452,14 +504,16 @@ function cannotFind(
 
   recordVerdict("cannot_find");
   recordLatency(Date.now() - startedAt);
-  recordGap(
-    query,
-    lang,
-    meta.intent,
-    reason,
-    nearest.map((citation) => ({ title: citation.title, url: citation.url })),
-  );
-  console.info(`[answer] cannot_find (${reason}) request=${meta.messageId}`);
+  if (!evaluation) {
+    recordGap(
+      query,
+      lang,
+      meta.intent,
+      reason,
+      nearest.map((citation) => ({ title: citation.title, url: citation.url })),
+    );
+    console.info(`[answer] cannot_find (${reason}) request=${meta.messageId}`);
+  }
 
   return {
     meta,

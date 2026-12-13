@@ -17,6 +17,8 @@ import { ai, embeddingModelId } from "../ai";
 import { query as dbQuery } from "../db";
 import { normalizeQuery, tokenize } from "./normalize";
 
+export type RetrievalMode = "hybrid" | "lexical-only" | "vector-only";
+
 export interface RetrievalResult {
   chunks: RetrievedChunk[];
   citations: Map<string, Citation>;
@@ -90,12 +92,28 @@ async function ensureCorpusVectors(): Promise<void> {
 export async function retrieve(
   rawQuery: string,
   lang: Lang,
-  options: { limit?: number; minScore?: number; indexVersion?: number } = {},
+  options: {
+    limit?: number;
+    minScore?: number;
+    indexVersion?: number;
+    mode?: RetrievalMode;
+    normalize?: boolean;
+  } = {},
 ): Promise<RetrievalResult> {
   const startedAt = Date.now();
   const limit = options.limit ?? 6;
   const minScore = options.minScore ?? 0.12;
-  const normalized = normalizeQuery(rawQuery);
+  const normalize = options.normalize !== false;
+  const tokens = tokenize(rawQuery);
+  const normalized = normalize
+    ? normalizeQuery(rawQuery)
+    : {
+        tokens,
+        expandedTokens: tokens.filter((token) => !EN_STOPWORDS.has(token)),
+        expandedText: rawQuery,
+        normalized: rawQuery.toLowerCase(),
+      };
+  const mode = options.mode ?? "hybrid";
   const unknownTerms = normalized.tokens.filter(
     (token) =>
       token.length > 2 &&
@@ -103,8 +121,8 @@ export async function retrieve(
       !QUERY_WORDS.has(token) &&
       !corpusVocabulary.has(token),
   );
-  await ensureCorpusVectors();
-  const queryVector = await embedQuery(normalized.expandedText);
+  if (mode !== "lexical-only") await ensureCorpusVectors();
+  const queryVector = mode === "lexical-only" ? [] : await embedQuery(normalized.expandedText);
 
   const fromDb = await retrieveFromDb(
     normalized.expandedText,
@@ -112,6 +130,7 @@ export async function retrieve(
     queryVector,
     limit,
     options.indexVersion,
+    mode,
   );
   if (fromDb && (fromDb.live || fromDb.chunks.length > 0)) {
     return {
@@ -127,7 +146,7 @@ export async function retrieve(
     };
   }
 
-  const bm25Scores = scoreBm25(index, normalized.expandedTokens);
+  const bm25Scores = mode === "vector-only" ? [] : scoreBm25(index, normalized.expandedTokens);
 
   const scored = index.docs.map((doc, i) => {
     const bm25 = bm25Scores[i] ?? 0;
@@ -145,13 +164,21 @@ export async function retrieve(
     // Absolute BM25 saturation instead of per-query max-normalisation: a weak
     // query must not manufacture a 1.0 score just because everything is weak.
     const bm25Signal = bm25 / (bm25 + 7);
-    let score = clamp(0.58 * bm25Signal + 0.36 * Math.max(0, vector) + titleBonus + keywordBonus);
+    const vectorSignal = Math.max(0, vector);
+    const lexicalSignal = bm25Signal + titleBonus + keywordBonus;
+    let score =
+      mode === "vector-only"
+        ? vectorSignal
+        : mode === "lexical-only"
+          ? clamp(lexicalSignal)
+          : clamp(0.58 * bm25Signal + 0.36 * vectorSignal + titleBonus + keywordBonus);
 
     // A savings-account fee question is about shortfall and card charges, not
     // account closure. Without this, the shorter closure chunk wins on BM25
     // density even though the user never asked to close anything.
     const wantsClosure = /\b(close|closed|closure|band)\b/.test(normalized.normalized);
     if (
+      mode !== "vector-only" &&
       doc.pageId === "fees" &&
       !wantsClosure &&
       /\bsavings?\b/.test(normalized.normalized) &&
@@ -362,6 +389,7 @@ async function retrieveFromDb(
   queryVector: number[],
   limit: number,
   selectedVersion?: number,
+  mode: RetrievalMode = "hybrid",
 ): Promise<
   | (Omit<RetrievalResult, "facts" | "bestScore" | "source" | "tookMs" | "unknownTerms"> & {
       facts: CorpusFact[];
@@ -382,8 +410,11 @@ async function retrieveFromDb(
 
     const vectorLiteral = queryVector.length > 0 ? `[${queryVector.join(",")}]` : null;
 
-    const ftsPromise = dbQuery<DbChunkRow>(
-      `SELECT c.id, c.corpus_id, c.page_id, coalesce(ip.title, p.title) AS title, p.canonical_url, coalesce(ip.content_type, p.content_type) AS content_type, c.text,
+    const ftsPromise =
+      mode === "vector-only"
+        ? Promise.resolve({ rows: [] as DbChunkRow[] })
+        : dbQuery<DbChunkRow>(
+            `SELECT c.id, c.corpus_id, c.page_id, coalesce(ip.title, p.title) AS title, p.canonical_url, coalesce(ip.content_type, p.content_type) AS content_type, c.text,
               c.heading_path, c.anchor, coalesce(ip.verified_at, p.last_seen_at) AS last_seen_at,
               ts_rank_cd(c.tsv, input.q) AS rank
          FROM chunks c
@@ -394,10 +425,10 @@ async function retrieveFromDb(
              FROM unnest(tsvector_to_array(to_tsvector('simple', $2))) term), ''))
            ELSE plainto_tsquery('simple', $2) END AS q) input
         WHERE c.index_version = $1 AND c.tsv @@ input.q
-        ORDER BY rank DESC
+        ORDER BY rank DESC, c.corpus_id, c.id
         LIMIT 30`,
-      [indexVersion, terms, live],
-    );
+            [indexVersion, terms, live],
+          );
 
     const vectorPromise = vectorLiteral
       ? dbQuery<DbChunkRow>(
@@ -409,7 +440,7 @@ async function retrieveFromDb(
              LEFT JOIN crawl_index_pages ip ON ip.index_version = c.index_version AND ip.page_id = c.page_id
             WHERE c.index_version = $1 AND c.embedding IS NOT NULL
               AND (NOT $3::boolean OR (c.embedding_model = $4 AND c.embedding <=> $2::vector <= 0.88))
-            ORDER BY c.embedding <=> $2::vector
+            ORDER BY c.embedding <=> $2::vector, c.corpus_id, c.id
             LIMIT 30`,
           [indexVersion, vectorLiteral, live, embeddingModelId],
         )

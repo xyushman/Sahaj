@@ -1,37 +1,74 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { loadDataset, runBench, type BenchAnswer, type BenchCase, type BenchReport } from "@sahaj/eval";
+import {
+  BENCH_VERSION,
+  loadDataset,
+  runBench,
+  validateBenchCoverage,
+  type BenchAnswer,
+  type BenchCase,
+  type BenchReport,
+} from "@sahaj/eval";
 import type { RequestedLang } from "@sahaj/types";
-import { answerQuestion } from "./answer";
+import { getIndexVersion } from "../db";
+import { answerQuestion, type AnswerOptions } from "./answer";
+import { clearSession } from "./memory";
 
-const DATASET_PATH = fileURLToPath(new URL("../../../../packages/eval/data/bench.jsonl", import.meta.url));
+const DATASET_PATH = fileURLToPath(
+  new URL("../../../../packages/eval/data/bench.jsonl", import.meta.url),
+);
 
+type PipelineOverrides = Omit<NonNullable<AnswerOptions["evaluation"]>, "indexVersion">;
+const variants = {
+  "lexical-only": { retrieval: "lexical-only" },
+  "vector-only": { retrieval: "vector-only" },
+  "without-query-normalization": { normalize: false },
+  "without-fact-registry": { facts: false },
+  "without-verifier": { verifier: false },
+} satisfies Record<string, PipelineOverrides>;
+
+type AblationResult = Pick<BenchReport, "summary" | "byLanguage" | "byCategory"> & {
+  variant: string;
+};
 let lastReport: BenchReport | null = null;
 let running = false;
 
-export interface EvalRunResult {
-  report: BenchReport;
-  ranAt: string;
-  datasetPath: string;
-}
-
-export async function runBenchmark(): Promise<EvalRunResult> {
+export async function runBenchmark(
+  options: {
+    ablations?: boolean;
+    indexVersion?: number;
+    gitSha?: string;
+  } = {},
+): Promise<{ report: BenchReport; ablations: AblationResult[]; ranAt: string }> {
   if (running) throw new Error("A benchmark run is already in progress");
   running = true;
-
   try {
     const dataset = await loadDataset(DATASET_PATH);
-    const report = await runBench(
-      dataset,
-      async (testCase) => runCase(testCase),
-      {
-        datasetVersion: "sahaj-bench-v1",
-        gitSha: process.env.GIT_SHA ?? "local",
-      },
-    );
-
+    validateBenchCoverage(dataset);
+    const indexVersion = options.indexVersion ?? (await getIndexVersion());
+    const meta = {
+      datasetVersion: BENCH_VERSION,
+      gitSha: options.gitSha ?? process.env.GIT_SHA ?? "local",
+    };
+    const report = await runBench(dataset, (item) => runCase(item, { indexVersion }), meta);
+    const ablations: AblationResult[] = [];
+    if (options.ablations) {
+      for (const [variant, overrides] of Object.entries(variants)) {
+        const result = await runBench(
+          dataset,
+          (item) => runCase(item, { indexVersion, ...overrides }),
+          meta,
+        );
+        ablations.push({
+          variant,
+          summary: result.summary,
+          byLanguage: result.byLanguage,
+          byCategory: result.byCategory,
+        });
+      }
+    }
     lastReport = report;
-    return { report, ranAt: new Date().toISOString(), datasetPath: DATASET_PATH };
+    return { report, ablations, ranAt: report.finishedAt };
   } finally {
     running = false;
   }
@@ -45,25 +82,32 @@ export function isBenchmarkRunning(): boolean {
   return running;
 }
 
-async function runCase(testCase: BenchCase): Promise<BenchAnswer> {
+async function runCase(
+  testCase: BenchCase,
+  evaluation: NonNullable<AnswerOptions["evaluation"]>,
+): Promise<BenchAnswer> {
   const sessionId = randomUUID();
   const startedAt = Date.now();
   let last: Awaited<ReturnType<typeof answerQuestion>> | null = null;
-
-  for (const turn of testCase.turns) {
-    last = await answerQuestion(turn, {
-      sessionId,
-      lang: requestedLang(testCase),
-      useCache: false,
-    });
+  try {
+    for (const turn of testCase.turns) {
+      last = await answerQuestion(turn, {
+        sessionId,
+        lang: requestedLang(testCase),
+        useCache: false,
+        evaluation,
+      });
+    }
+    return {
+      verdict: last?.done.verdict ?? "error",
+      text: last?.segments.map((segment) => segment.text).join(" ") ?? "",
+      citations:
+        last?.done.verdict === "answered" ? last.citations.map((citation) => citation.id) : [],
+      latencyMs: Date.now() - startedAt,
+    };
+  } finally {
+    clearSession(sessionId);
   }
-
-  return {
-    verdict: last?.done.verdict ?? "error",
-    text: last?.segments.map((segment) => segment.text).join(" ") ?? "",
-    citations: last?.citations.map((citation) => citation.id) ?? [],
-    latencyMs: Date.now() - startedAt,
-  };
 }
 
 function requestedLang(testCase: BenchCase): RequestedLang {
