@@ -60,6 +60,15 @@ function resolveConfig(): AiConfig {
   return config;
 }
 
-export const ai = createAiProviders(resolveConfig());
+const resolved = resolveConfig();
+export const ai = createAiProviders(resolved);
+export const embeddingModelId = [
+  ai.embeddings.name,
+  resolved.embeddingProvider === "gemini" ? resolved.geminiEmbeddingModel : "",
+  resolved.embeddingProvider === "openai" ? resolved.openaiEmbeddingModel : "",
+  ai.embeddings.dimensions,
+]
+  .filter(Boolean)
+  .join(":");
 
 export { MockChatProvider, MockEmbeddingProvider, NoopRerankProvider };

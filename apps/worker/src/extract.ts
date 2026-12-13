@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
@@ -119,7 +121,17 @@ export async function extractDocument(
   url: string,
 ): Promise<Document> {
   if (new TextDecoder().decode(bytes.subarray(0, 5)) === "%PDF-") {
-    const task = getDocument({ data: bytes, isEvalSupported: false, useSystemFonts: false });
+    const packageRoot = pathToFileURL(
+      createRequire(import.meta.url).resolve("pdfjs-dist/package.json"),
+    );
+    const task = getDocument({
+      data: bytes,
+      isEvalSupported: false,
+      useSystemFonts: false,
+      standardFontDataUrl: fileURLToPath(new URL("standard_fonts/", packageRoot)),
+      cMapUrl: fileURLToPath(new URL("cmaps/", packageRoot)),
+      cMapPacked: true,
+    });
     try {
       const pdf = await task.promise;
       if (pdf.numPages > 500) throw new Error("PDF exceeds the 500-page extraction limit");

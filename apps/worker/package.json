@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@sahaj/api": "workspace:*",
     "dotenv": "^16.4.7",
     "fast-xml-parser": "^5.12.1",
     "ioredis": "^5.4.2",

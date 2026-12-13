@@ -34,7 +34,10 @@ export async function reindexCorpus(): Promise<ReindexReport> {
         "SELECT active_index_version FROM index_state WHERE id = 1 FOR UPDATE",
       );
       const previous = state.rows[0]?.active_index_version ?? 0;
-      const next = previous + 1;
+      const allocation = await client.query<{ version: number }>(
+        "SELECT nextval('index_version_sequence')::integer AS version",
+      );
+      const next = allocation.rows[0]!.version;
 
       const chunkRows = allChunks();
       const vectors = await ai.embeddings.embed(

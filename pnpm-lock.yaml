@@ -149,6 +149,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@sahaj/api':
+        specifier: workspace:*
+        version: link:../api
       dotenv:
         specifier: ^16.4.7
         version: 16.6.1
