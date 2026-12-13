@@ -1,3 +1,4 @@
+import { ContentHealth } from "./ContentHealth";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import {
@@ -94,6 +95,10 @@ export function App(): ReactElement {
       if (!quiet) setRefreshing(false);
     }
   }, []);
+
+  const refreshOverview = useCallback(() => {
+    void load(true);
+  }, [load]);
 
   useEffect(() => {
     void load();
@@ -227,7 +232,7 @@ export function App(): ReactElement {
             onRefresh={() => void load(true)}
           />
         ) : (
-          <SourcesPanel overview={overview} onRefresh={() => void load(true)} />
+          <SourcesPanel overview={overview} onRefresh={refreshOverview} />
         )}
       </main>
     </div>
@@ -860,6 +865,7 @@ function SourcesPanel({
 
   return (
     <div className="stack">
+      <ContentHealth onPublish={onRefresh} />
       <section className="card">
         <CardHead
           icon={Database}
@@ -876,7 +882,7 @@ function SourcesPanel({
                 disabled={busy}
               >
                 {busy ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />}
-                {busy ? "Reindexing" : "Reindex"}
+                {busy ? "Reindexing" : "Reindex curated snapshot"}
               </button>
             </div>
           }
@@ -884,7 +890,7 @@ function SourcesPanel({
         <p className="lede">
           {overview.corpus.pages} public pages · {overview.corpus.chunks} chunks ·{" "}
           {overview.corpus.facts} Fact Registry rows. Every citation resolves to an{" "}
-          <code>au.bank.in</code> URL; figures are a labelled demo snapshot.
+          <code>au.bank.in</code> URL.
         </p>
         {message ? (
           <div className="notice notice--ok">
@@ -896,6 +902,11 @@ function SourcesPanel({
             <AlertTriangle size={14} /> {error}
           </div>
         ) : null}
+        {overview.sources.length > 100 && (
+          <p className="lede">
+            Showing the first 100 sources. Browse the full inventory in Knowledge.
+          </p>
+        )}
         <div className="tablewrap">
           <table>
             <thead>
@@ -909,7 +920,7 @@ function SourcesPanel({
               </tr>
             </thead>
             <tbody>
-              {overview.sources.map((source) => (
+              {overview.sources.slice(0, 100).map((source) => (
                 <tr key={source.id}>
                   <td>
                     <a href={source.url} target="_blank" rel="noreferrer">

@@ -13,7 +13,7 @@ import {
   type CorpusChunk,
   type CorpusFact,
 } from "@sahaj/corpus";
-import { ai } from "../ai";
+import { ai, embeddingModelId } from "../ai";
 import { query as dbQuery } from "../db";
 import { normalizeQuery, tokenize } from "./normalize";
 
@@ -90,7 +90,7 @@ async function ensureCorpusVectors(): Promise<void> {
 export async function retrieve(
   rawQuery: string,
   lang: Lang,
-  options: { limit?: number; minScore?: number } = {},
+  options: { limit?: number; minScore?: number; indexVersion?: number } = {},
 ): Promise<RetrievalResult> {
   const startedAt = Date.now();
   const limit = options.limit ?? 6;
@@ -106,8 +106,14 @@ export async function retrieve(
   await ensureCorpusVectors();
   const queryVector = await embedQuery(normalized.expandedText);
 
-  const fromDb = await retrieveFromDb(normalized.expandedText, queryVector, limit);
-  if (fromDb && fromDb.chunks.length > 0) {
+  const fromDb = await retrieveFromDb(
+    normalized.expandedText,
+    normalized.expandedTokens,
+    queryVector,
+    limit,
+    options.indexVersion,
+  );
+  if (fromDb && (fromDb.live || fromDb.chunks.length > 0)) {
     return {
       ...fromDb,
       facts:
@@ -115,7 +121,7 @@ export async function retrieve(
           ? fromDb.facts
           : factsForChunks(fromDb.chunks.map((chunk) => chunk.id)),
       bestScore: fromDb.chunks[0]?.score ?? 0,
-      unknownTerms,
+      unknownTerms: fromDb.live ? [] : unknownTerms,
       source: "db",
       tookMs: Date.now() - startedAt,
     };
@@ -352,51 +358,65 @@ interface DbFactRow {
 
 async function retrieveFromDb(
   expandedText: string,
+  expandedTokens: string[],
   queryVector: number[],
   limit: number,
+  selectedVersion?: number,
 ): Promise<
   | (Omit<RetrievalResult, "facts" | "bestScore" | "source" | "tookMs" | "unknownTerms"> & {
       facts: CorpusFact[];
+      live: boolean;
     })
   | null
 > {
   try {
-    const state = await dbQuery<{ active_index_version: number }>(
-      "SELECT active_index_version FROM index_state WHERE id = 1",
+    const state = await dbQuery<{ version: number; live: boolean }>(
+      `SELECT version, EXISTS (SELECT 1 FROM crawl_runs WHERE index_version = version AND status = 'succeeded') AS live
+       FROM (SELECT coalesce($1::int, active_index_version) AS version FROM index_state WHERE id = 1) s`,
+      [selectedVersion ?? null],
     );
-    const indexVersion = state.rows[0]?.active_index_version;
+    const indexVersion = state.rows[0]?.version;
     if (!indexVersion) return null;
+    const live = state.rows[0]!.live;
+    const terms = live ? expandedTokens.join(" ") : expandedText;
 
     const vectorLiteral = queryVector.length > 0 ? `[${queryVector.join(",")}]` : null;
 
     const ftsPromise = dbQuery<DbChunkRow>(
-      `SELECT c.id, c.corpus_id, c.page_id, p.title, p.canonical_url, p.content_type, c.text,
-              c.heading_path, c.anchor, p.last_seen_at,
-              ts_rank_cd(c.tsv, plainto_tsquery('simple', $2)) AS rank
+      `SELECT c.id, c.corpus_id, c.page_id, coalesce(ip.title, p.title) AS title, p.canonical_url, coalesce(ip.content_type, p.content_type) AS content_type, c.text,
+              c.heading_path, c.anchor, coalesce(ip.verified_at, p.last_seen_at) AS last_seen_at,
+              ts_rank_cd(c.tsv, input.q) AS rank
          FROM chunks c
          JOIN pages p ON p.id = c.page_id
-        WHERE c.index_version = $1 AND c.tsv @@ plainto_tsquery('simple', $2)
+         LEFT JOIN crawl_index_pages ip ON ip.index_version = c.index_version AND ip.page_id = c.page_id
+         CROSS JOIN (SELECT CASE WHEN $3::boolean THEN
+           to_tsquery('simple', coalesce((SELECT string_agg(quote_literal(term) || ':*', ' | ')
+             FROM unnest(tsvector_to_array(to_tsvector('simple', $2))) term), ''))
+           ELSE plainto_tsquery('simple', $2) END AS q) input
+        WHERE c.index_version = $1 AND c.tsv @@ input.q
         ORDER BY rank DESC
         LIMIT 30`,
-      [indexVersion, expandedText],
+      [indexVersion, terms, live],
     );
 
     const vectorPromise = vectorLiteral
       ? dbQuery<DbChunkRow>(
-          `SELECT c.id, c.corpus_id, c.page_id, p.title, p.canonical_url, p.content_type, c.text,
-                  c.heading_path, c.anchor, p.last_seen_at,
+          `SELECT c.id, c.corpus_id, c.page_id, coalesce(ip.title, p.title) AS title, p.canonical_url, coalesce(ip.content_type, p.content_type) AS content_type, c.text,
+                  c.heading_path, c.anchor, coalesce(ip.verified_at, p.last_seen_at) AS last_seen_at,
                   1 - (c.embedding <=> $2::vector) AS score
              FROM chunks c
              JOIN pages p ON p.id = c.page_id
+             LEFT JOIN crawl_index_pages ip ON ip.index_version = c.index_version AND ip.page_id = c.page_id
             WHERE c.index_version = $1 AND c.embedding IS NOT NULL
+              AND (NOT $3::boolean OR (c.embedding_model = $4 AND c.embedding <=> $2::vector <= 0.88))
             ORDER BY c.embedding <=> $2::vector
             LIMIT 30`,
-          [indexVersion, vectorLiteral],
+          [indexVersion, vectorLiteral, live, embeddingModelId],
         )
       : Promise.resolve({ rows: [] as DbChunkRow[] });
 
     const [fts, vector] = await Promise.all([ftsPromise, vectorPromise]);
-    if (fts.rows.length === 0 && vector.rows.length === 0) return null;
+    if (!live && fts.rows.length === 0 && vector.rows.length === 0) return null;
 
     const fused = new Map<
       string,
@@ -455,7 +475,7 @@ async function retrieveFromDb(
       chunks.map((chunk) => chunk.id),
     );
 
-    return { chunks, citations, facts };
+    return { chunks, citations, facts, live };
   } catch (error) {
     if (!warnedDb) {
       warnedDb = true;

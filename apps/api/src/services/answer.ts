@@ -156,6 +156,7 @@ export async function answerQuestion(
   const retrieval = await retrieve(followUp.query, lang, {
     limit: env.RETRIEVAL_TOP_K,
     minScore: env.RETRIEVAL_MIN_SCORE,
+    indexVersion,
   });
   recordRetrievalSource(retrieval.source);
 
