@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { allowedByRules, discover, fetchPublic, robotsPolicy } from "../src/discovery";
+import { documentHash, extractDocument, makePassages } from "../src/extract";
+
+const hosts = ["www.au.bank.in"];
+const origin = "https://www.au.bank.in";
+
+describe("sitemap crawl inputs", () => {
+  it("deduplicates nested sitemap URLs and applies robots and path rules", async () => {
+    const response: typeof fetch = async (input) =>
+      new Response(
+        String(input).endsWith("index.xml")
+          ? `<sitemapindex><sitemap><loc>${origin}/child.xml</loc></sitemap></sitemapindex>`
+          : `<urlset><url><loc>${origin}/products/fd#one</loc><lastmod>2026-12-01</lastmod></url>
+          <url><loc>${origin}/products/fd#two</loc></url><url><loc>${origin}/products/private</loc></url>
+          <url><loc>https://elsewhere.example/products/</loc></url></urlset>`,
+      );
+    const robots = robotsPolicy("User-agent: *\nDisallow: /products/private");
+    const result = await discover(
+      [`${origin}/index.xml`],
+      hosts,
+      (url) => robots(url) && allowedByRules(url, [{ kind: "allow", pattern: "/products/*" }]),
+      10,
+      response,
+    );
+    expect(result).toEqual({
+      pages: [{ url: `${origin}/products/fd`, lastmod: "2026-12-01T00:00:00.000Z" }],
+      truncated: false,
+    });
+  });
+
+  it("checks each redirect and rejects a response that exceeds the byte budget", async () => {
+    const redirect: typeof fetch = async () =>
+      new Response(null, {
+        status: 302,
+        headers: { location: "https://elsewhere.example/private" },
+      });
+    await expect(
+      fetchPublic(`${origin}/url`, { hosts, fetcher: redirect, maxBytes: 10 }),
+    ).rejects.toThrow("Redirect target excluded");
+    const long: typeof fetch = async () => new Response("more than ten bytes");
+    await expect(
+      fetchPublic(`${origin}/url`, { hosts, fetcher: long, maxBytes: 10 }),
+    ).rejects.toThrow("byte limit");
+  });
+
+  it("keeps HTML heading anchors and table cell spacing and discovers PDF links", async () => {
+    const html = `<title>Fixed deposit</title><nav>Navigation</nav><main><h2 id="fees">Fees</h2>
+      <table><tr><td>Amount</td><td>₹100</td></tr></table><p hidden>Hidden</p>
+      <a href="/fees.pdf#page=2">See the schedule</a></main>`;
+    const bytes = new TextEncoder().encode(html);
+    const page = await extractDocument(bytes, "text/html; charset=utf-8", `${origin}/fd`);
+    expect(page.links).toEqual(["/fees.pdf#page=2"]);
+    expect(makePassages(page)).toEqual([
+      { anchor: "fees", heading: "Fees", text: "Amount ₹100 See the schedule" },
+    ]);
+    expect(documentHash(page)).toEqual(
+      documentHash(await extractDocument(bytes, "text/html", `${origin}/copy`)),
+    );
+  });
+});

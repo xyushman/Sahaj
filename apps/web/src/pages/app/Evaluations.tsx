@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ArrowUpRight, CheckCircle2, CircleAlert, FlaskConical } from "lucide-react";
 import type { Lang } from "@sahaj/types";
-import { BENCH_REPORT, type BenchCase } from "../../data/bench";
+import { BENCH_REPORT } from "../../data/bench";
 import { LOAD_RUN } from "../../data/load";
 import { Card, PageHead, Stat, formatDate, formatPercent } from "../../components/app/parts";
 
@@ -30,34 +30,25 @@ export function EvaluationsPage(): ReactNode {
     [lang, report.cases],
   );
 
-  const categories = useMemo(() => {
-    const map = new Map<string, BenchCase[]>();
-    for (const item of report.cases) {
-      const list = map.get(item.category) ?? [];
-      list.push(item);
-      map.set(item.category, list);
-    }
-    return [...map.entries()]
-      .map(([name, items]) => {
-        const verdicts = items.filter((item) => item.verdictCorrect).length;
-        const recall = items.reduce((sum, item) => sum + item.citationRecall, 0) / items.length;
-        const latencies = items.map((item) => item.latencyMs).sort((a, b) => a - b);
-        return {
-          name,
-          count: items.length,
-          verdicts,
-          recall,
-          p50: latencies[Math.floor(latencies.length / 2)] ?? 0,
-        };
-      })
-      .sort((a, b) => b.count - a.count);
-  }, [report.cases]);
+  const categories = Object.entries(report.byCategory);
+  const languages = LANG_TABS.filter((tab): tab is { id: Lang; label: string } => tab.id !== "all");
+  const ablationLabels: Record<string, string> = {
+    "lexical-only": "Keyword retrieval only",
+    "vector-only": "Vector retrieval only",
+    "without-query-normalization": "Without query normalization",
+    "without-fact-registry": "Without Fact Registry",
+    "without-verifier": "Without verifier",
+  };
+  const delta = (value: number, baseline: number) => {
+    const points = (value - baseline) * 100;
+    return `${points > 0 ? "+" : ""}${points.toFixed(1)} pp`;
+  };
 
   return (
     <div className="page">
       <PageHead
         title="Evaluations"
-        lead="Sahaj-Bench runs the same pipeline the product uses: a case passes when the verdict matches the expected outcome and every citation exists in the retrieved set."
+        lead="360 cases measure verdict accuracy and citation recall on the published benchmark snapshot. Each language has 15 cases in each of eight categories."
         actions={
           <a
             className="button button--primary button--small"
@@ -71,8 +62,8 @@ export function EvaluationsPage(): ReactNode {
         meta={
           <>
             <span>{report.datasetVersion}</span>
-            <span>Run {formatDate(report.ranAt)}</span>
-            <span>Provider: {report.provider}</span>
+            <span>Run {formatDate(report.finishedAt)}</span>
+            <span>{report.provider} provider</span>
           </>
         }
       />
@@ -88,14 +79,12 @@ export function EvaluationsPage(): ReactNode {
           label="Verdict accuracy"
           value={formatPercent(report.summary.verdictAccuracy, 0)}
           hint="Answered, refused, handoff, cannot-find"
-          tone="good"
           icon={<CheckCircle2 size={15} />}
         />
         <Stat
           label="Mean citation recall"
           value={formatPercent(report.summary.meanCitationRecall, 1)}
           hint="Gold sources recovered"
-          tone="good"
         />
         <Stat
           label="p50 / p95"
@@ -105,70 +94,89 @@ export function EvaluationsPage(): ReactNode {
       </div>
 
       <div className="grid-2 grid-2--eval">
-        <Card title="By category" subtitle="Where the suite applies pressure." padded={false}>
+        <Card title="By language" padded={false}>
+          <table className="dtable dtable--tight">
+            <thead>
+              <tr>
+                <th scope="col">Language</th>
+                <th scope="col">Cases</th>
+                <th scope="col">Verdict accuracy</th>
+                <th scope="col">Citation recall</th>
+                <th scope="col">p95</th>
+              </tr>
+            </thead>
+            <tbody>
+              {languages.map(({ id, label }) => {
+                const row = report.byLanguage[id];
+                return (
+                  <tr key={id}>
+                    <td>{label}</td>
+                    <td>{row.total}</td>
+                    <td>{formatPercent(row.verdictAccuracy, 1)}</td>
+                    <td>{formatPercent(row.meanCitationRecall, 1)}</td>
+                    <td>{row.p95LatencyMs} ms</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Card>
+        <Card title="By category" padded={false}>
           <table className="dtable dtable--tight">
             <thead>
               <tr>
                 <th scope="col">Category</th>
                 <th scope="col">Cases</th>
-                <th scope="col">Verdicts</th>
-                <th scope="col">Recall</th>
-                <th scope="col">p50</th>
+                <th scope="col">Verdict accuracy</th>
+                <th scope="col">Citation recall</th>
               </tr>
             </thead>
             <tbody>
-              {categories.map((category) => (
-                <tr key={category.name}>
-                  <td>{titleCase(category.name)}</td>
-                  <td className="dtable__num">{category.count}</td>
-                  <td className="dtable__num">
-                    {category.verdicts}/{category.count}
-                  </td>
-                  <td className="dtable__num">{formatPercent(category.recall, 0)}</td>
-                  <td className="dtable__num">{category.p50} ms</td>
+              {categories.map(([key, row]) => (
+                <tr key={key}>
+                  <td>{titleCase(key)}</td>
+                  <td>{row.total}</td>
+                  <td>{formatPercent(row.verdictAccuracy, 1)}</td>
+                  <td>{row.citedCases ? formatPercent(row.meanCitationRecall, 1) : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </Card>
-
-        <Card title="How to read this" subtitle="A note on what the numbers do and do not cover.">
-          <ul className="read-list">
-            <li>
-              <strong>Verdict accuracy</strong>
-              <span>
-                The expected outcome is fixed per case: an answer, a refusal, a handoff, or an
-                honest cannot-find. A confident wrong answer fails.
-              </span>
-            </li>
-            <li>
-              <strong>Citation recall</strong>
-              <span>
-                Whether the gold source appears in the retrieved set. 97.9% means one complex
-                comparison recovered only half its sources.
-              </span>
-            </li>
-            <li>
-              <strong>Latency</strong>
-              <span>
-                These runs use the deterministic mock provider. A hosted or local model adds its own
-                time; the p50 here measures retrieval and verification overhead only.
-              </span>
-            </li>
-            <li>
-              <strong>Not covered</strong>
-              <span>
-                Human ratings of tone, readability or helpfulness. Those remain a manual review, not
-                an automated score.
-              </span>
-            </li>
-          </ul>
-          <p className="inline-note inline-note--warn">
-            <CircleAlert size={13} /> The committed report is a snapshot. Re-run{" "}
-            <span className="mono">pnpm bench</span> to produce a fresh one.
-          </p>
-        </Card>
       </div>
+
+      <Card
+        title="Ablations"
+        subtitle="Each run changes one component and uses the same 360 cases and Postgres index."
+        padded={false}
+      >
+        <table className="dtable dtable--tight">
+          <thead>
+            <tr>
+              <th scope="col">Variant</th>
+              <th scope="col">Verdict accuracy</th>
+              <th scope="col">Change</th>
+              <th scope="col">Citation recall</th>
+              <th scope="col">Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.ablations.map(({ variant, summary }) => (
+              <tr key={variant}>
+                <td>{ablationLabels[variant] ?? variant}</td>
+                <td>{formatPercent(summary.verdictAccuracy, 1)}</td>
+                <td>{delta(summary.verdictAccuracy, report.summary.verdictAccuracy)}</td>
+                <td>{formatPercent(summary.meanCitationRecall, 1)}</td>
+                <td>{delta(summary.meanCitationRecall, report.summary.meanCitationRecall)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      <p className="page-note">
+        Citation recall measures gold sources cited in answered turns. The CI gate allows up to a
+        two percentage point drop against this baseline overall or in any language.
+      </p>
 
       <Card
         title="Capacity"
@@ -263,7 +271,9 @@ export function EvaluationsPage(): ReactNode {
                     </span>
                   )}
                 </td>
-                <td className="dtable__num">{formatPercent(item.citationRecall, 0)}</td>
+                <td className="dtable__num">
+                  {item.hasGoldSources ? formatPercent(item.citationRecall, 0) : "—"}
+                </td>
                 <td className="dtable__num">{item.latencyMs} ms</td>
               </tr>
             ))}

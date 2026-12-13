@@ -24,11 +24,13 @@ export function SourceDetailPage(): ReactNode {
   const fallback = FALLBACK_SOURCES.find((page) => page.id === id);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [offline, setOffline] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let alive = true;
     setDetail(null);
     setOffline(false);
+    setLoading(true);
 
     void getSource(id)
       .then((response) => {
@@ -48,6 +50,9 @@ export function SourceDetailPage(): ReactNode {
           chunks: [],
           facts: [],
         });
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
       });
 
     return () => {
@@ -59,7 +64,7 @@ export function SourceDetailPage(): ReactNode {
     return (
       <div className="page">
         <p className="page-note">
-          {fallback ? "Loading page…" : `No page with id “${id}” is in the corpus.`}
+          {loading ? "Loading page…" : `No page with id “${id}” is in the corpus.`}
         </p>
         <Link className="text-link" to="/app/knowledge">
           <ArrowLeft size={12} /> Back to knowledge

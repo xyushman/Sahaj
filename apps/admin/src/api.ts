@@ -49,6 +49,7 @@ export interface EvalCase {
   verdictCorrect: boolean;
   citationRecall: number;
   latencyMs: number;
+  hasGoldSources: boolean;
 }
 
 export interface Metrics {
@@ -107,6 +108,7 @@ export interface EvalReport {
   finishedAt: string;
   cases: EvalCase[];
   summary: EvalSummary;
+  byLanguage: Record<Lang, EvalSummary>;
 }
 
 export interface EvalRun {
@@ -165,4 +167,49 @@ export async function reindex(): Promise<{
 
 export function getGaps(): Promise<{ gaps: Gap[] }> {
   return request("/v1/admin/gaps");
+}
+
+export interface CrawlRun {
+  id: string;
+  indexVersion: number;
+  mode: "incremental" | "full";
+  status: import("@sahaj/types").CrawlStatus;
+  pagesSeen: number;
+  pagesIndexed: number;
+  pagesDuplicate: number;
+  pagesChanged: number;
+  pagesUnchanged: number;
+  pagesFailed: number;
+  createdAt: string;
+  finishedAt: string | null;
+  errorSummary: string | null;
+}
+export interface CrawlDetail extends CrawlRun {
+  findings: Array<{ url: string; kind: string; detail: string | null }>;
+  findingCounts: Array<{ kind: string; count: number }>;
+}
+export function getCrawls() {
+  return request<{
+    runs: CrawlRun[];
+    active: {
+      indexVersion: number;
+      runId: string | null;
+      pagesIndexed: number | null;
+      chunksWritten: number | null;
+    } | null;
+  }>("/v1/admin/crawl/runs");
+}
+export function getCrawl(id: string) {
+  return request<CrawlDetail>(`/v1/admin/crawl/runs/${encodeURIComponent(id)}`);
+}
+export function startCrawl() {
+  return request<{ runId: string }>("/v1/admin/crawl/runs", {
+    method: "POST",
+    body: JSON.stringify({ mode: "incremental" }),
+  });
+}
+export function retryCrawl(id: string) {
+  return request<{ runId: string }>(`/v1/admin/crawl/runs/${encodeURIComponent(id)}/retry-failed`, {
+    method: "POST",
+  });
 }

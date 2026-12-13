@@ -1,3 +1,4 @@
+import { registerCrawlRoutes } from "./crawl";
 import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { WidgetConfigSchema } from "@sahaj/types";
@@ -16,6 +17,7 @@ import { AppError } from "../lib/errors";
 import { reindexCorpus, rollbackIndex } from "../services/corpus-index";
 import { getLastBenchmark, isBenchmarkRunning, runBenchmark } from "../services/eval-runner";
 import { listGaps } from "../services/gaps";
+import { activeCrawl, listLiveSources } from "../services/live-sources";
 import { metricsSnapshot } from "../services/metrics";
 import { classifyIntent } from "../services/intent";
 import { normalizeQuery } from "../services/normalize";
@@ -31,10 +33,14 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     if (req.url.startsWith("/v1/admin")) assertAdmin(req);
   });
 
+  registerCrawlRoutes(app);
+
   app.get("/v1/admin/overview", async () => {
     const indexVersion = await getIndexVersion();
     const benchmark = getLastBenchmark();
     const db = await pingDb();
+    const crawl = db === "ok" ? await activeCrawl().catch(() => null) : null;
+    const live = crawl ? await listLiveSources(crawl.version) : null;
 
     return {
       health: {
@@ -46,14 +52,24 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         db,
         mode: db === "ok" ? "hybrid" : "corpus",
       },
-      corpus: {
-        version: CORPUS_VERSION,
-        asOf: CORPUS_AS_OF,
-        asOfLabel: CORPUS_AS_OF_LABEL,
-        pages: CORPUS_PAGES.length,
-        chunks: allChunks().length,
-        facts: CORPUS_FACTS.length,
-      },
+      corpus:
+        crawl && live
+          ? {
+              version: `index-v${crawl.version}`,
+              asOf: crawl.finished.toISOString(),
+              asOfLabel: crawl.finished.toISOString().slice(0, 10),
+              pages: live.length,
+              chunks: live.reduce((total, page) => total + page.chunks, 0),
+              facts: 0,
+            }
+          : {
+              version: CORPUS_VERSION,
+              asOf: CORPUS_AS_OF,
+              asOfLabel: CORPUS_AS_OF_LABEL,
+              pages: CORPUS_PAGES.length,
+              chunks: allChunks().length,
+              facts: CORPUS_FACTS.length,
+            },
       metrics: metricsSnapshot(),
       gaps: listGaps(8),
       eval: benchmark
@@ -64,17 +80,19 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
           }
         : null,
       evalRunning: isBenchmarkRunning(),
-      sources: CORPUS_PAGES.map((page) => ({
-        id: page.id,
-        title: page.title,
-        url: page.url,
-        pageType: page.pageType,
-        section: page.section,
-        chunks: page.chunks.length,
-        lastVerified: page.lastVerified,
-        status: "active" as const,
-        summary: page.summary,
-      })),
+      sources:
+        live ??
+        CORPUS_PAGES.map((page) => ({
+          id: page.id,
+          title: page.title,
+          url: page.url,
+          pageType: page.pageType,
+          section: page.section,
+          chunks: page.chunks.length,
+          lastVerified: page.lastVerified,
+          status: "active" as const,
+          summary: page.summary,
+        })),
       guardrails: [
         {
           label: "Input PII scrubbing",
@@ -185,6 +203,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       ranAt: result.ranAt,
       datasetVersion: result.report.datasetVersion,
       summary: result.report.summary,
+      byLanguage: result.report.byLanguage,
+      byCategory: result.report.byCategory,
       cases: result.report.cases,
     };
   });

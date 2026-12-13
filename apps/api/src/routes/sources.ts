@@ -1,11 +1,23 @@
 import type { FastifyInstance } from "fastify";
 import { CORPUS_AS_OF, CORPUS_VERSION, CORPUS_PAGES, CORPUS_FACTS } from "@sahaj/corpus";
 import { AppError } from "../lib/errors";
+import { activeCrawl, listLiveSources, liveSourceChunks } from "../services/live-sources";
 
 export async function sourceRoutes(app: FastifyInstance): Promise<void> {
   app.get("/v1/sources", async (_req, reply) => {
     reply.header("cache-control", "public, max-age=60");
+    const crawl = await activeCrawl().catch(() => null);
+    if (crawl) {
+      return {
+        version: `index-v${crawl.version}`,
+        asOf: crawl.finished,
+        facts: 0,
+        mode: "crawl",
+        pages: await listLiveSources(crawl.version),
+      };
+    }
     return {
+      mode: "snapshot",
       version: CORPUS_VERSION,
       asOf: CORPUS_AS_OF,
       facts: CORPUS_FACTS.length,
@@ -24,6 +36,19 @@ export async function sourceRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.get<{ Params: { id: string } }>("/v1/sources/:id", async (req, reply) => {
+    const crawl = await activeCrawl().catch(() => null);
+    if (crawl) {
+      const [page] = await listLiveSources(crawl.version, req.params.id);
+      if (!page) throw new AppError(404, "NOT_FOUND", "Source is not in the active index");
+      reply.header("cache-control", "public, max-age=60");
+      return {
+        ...page,
+        version: `index-v${crawl.version}`,
+        asOf: crawl.finished,
+        chunks: await liveSourceChunks(crawl.version, page.id),
+        facts: [],
+      };
+    }
     const page = CORPUS_PAGES.find((candidate) => candidate.id === req.params.id);
     if (!page) {
       throw new AppError(404, "NOT_FOUND", `Source ${req.params.id} is not in the corpus`);

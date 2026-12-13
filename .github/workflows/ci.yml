@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   pull_request:
 
 concurrency:
@@ -64,7 +64,25 @@ jobs:
         run: pnpm db:migrate
 
       - name: Test
+        env:
+          CRAWL_SCALE_TEST: "1"
         run: pnpm test
+
+      - name: Gate Sahaj-Bench
+        env:
+          CHAT_PROVIDER: mock
+          EMBEDDING_PROVIDER: mock
+          INTENT_PROVIDER: rules
+          BENCH_REPORT: ${{ runner.temp }}/sahaj-bench.json
+        run: pnpm bench:ci
+
+      - name: Upload benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sahaj-bench
+          path: ${{ runner.temp }}/sahaj-bench.json
+          if-no-files-found: ignore
 
       - name: Build bundles
         run: pnpm build

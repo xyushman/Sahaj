@@ -1,11 +1,8 @@
 import { readFile } from "node:fs/promises";
-import type { Lang, Verdict } from "@sahaj/types";
+import { LANGS, VERDICTS, type Lang, type Verdict } from "@sahaj/types";
 
-/**
- * Sahaj-Bench types + runner skeleton.
- * The real judge/ablation logic lands in Phase 3; this keeps the dataset shape
- * frozen and lets CI run a smoke set from day one.
- */
+export const BENCH_VERSION = "sahaj-bench-v2";
+export const CASES_PER_LANGUAGE_CATEGORY = 15;
 
 export const BENCH_CATEGORIES = [
   "simple",
@@ -43,6 +40,18 @@ export interface CaseScore {
   verdictCorrect: boolean;
   citationRecall: number;
   latencyMs: number;
+  hasGoldSources: boolean;
+  expectedVerdict: Verdict;
+  actualVerdict: Verdict;
+}
+
+export interface ScoreSummary {
+  total: number;
+  verdictAccuracy: number;
+  meanCitationRecall: number;
+  citedCases: number;
+  p50LatencyMs: number;
+  p95LatencyMs: number;
 }
 
 export interface BenchReport {
@@ -51,49 +60,80 @@ export interface BenchReport {
   startedAt: string;
   finishedAt: string;
   cases: CaseScore[];
-  summary: {
-    total: number;
-    verdictAccuracy: number;
-    meanCitationRecall: number;
-    p50LatencyMs: number;
-    p95LatencyMs: number;
-  };
+  summary: ScoreSummary;
+  byLanguage: Record<Lang, ScoreSummary>;
+  byCategory: Record<BenchCategory, ScoreSummary>;
 }
 
 export async function loadDataset(path: string): Promise<BenchCase[]> {
   const raw = await readFile(path, "utf8");
-  return raw
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line, index) => parseCase(JSON.parse(line), `${path}:${index + 1}`));
+  const cases = raw.split(/\r?\n/u).flatMap((line, index) => {
+    if (!line.trim()) return [];
+    const where = `${path}:${index + 1}`;
+    try {
+      return [parseCase(JSON.parse(line), where)];
+    } catch (error) {
+      throw new Error(`Invalid benchmark record at ${where}`, { cause: error });
+    }
+  });
+  const ids = new Set<string>();
+  for (const item of cases) {
+    if (ids.has(item.id)) throw new Error(`Duplicate benchmark id: ${item.id}`);
+    ids.add(item.id);
+  }
+  return cases;
 }
 
 function parseCase(value: unknown, where: string): BenchCase {
-  if (typeof value !== "object" || value === null) {
-    throw new Error(`Invalid bench case at ${where}`);
-  }
-  const c = value as Record<string, unknown>;
+  const c = value as Partial<BenchCase> | null;
+  const strings = (items: unknown): items is string[] =>
+    Array.isArray(items) &&
+    items.every((item) => typeof item === "string" && item.trim().length > 0);
   if (
+    !c ||
     typeof c.id !== "string" ||
-    typeof c.lang !== "string" ||
-    typeof c.category !== "string" ||
-    !Array.isArray(c.turns) ||
-    !Array.isArray(c.goldAnswerPoints) ||
-    !Array.isArray(c.goldSources) ||
-    typeof c.expectedVerdict !== "string"
+    !/^[a-z0-9-]+$/u.test(c.id) ||
+    !c.lang ||
+    !LANGS.includes(c.lang) ||
+    !c.category ||
+    !BENCH_CATEGORIES.includes(c.category) ||
+    !c.expectedVerdict ||
+    !VERDICTS.includes(c.expectedVerdict) ||
+    !strings(c.turns) ||
+    c.turns.length < (c.category === "multi_turn" ? 2 : 1) ||
+    !strings(c.goldAnswerPoints) ||
+    !c.goldAnswerPoints.length ||
+    !strings(c.goldSources) ||
+    (c.expectedVerdict === "answered" && !c.goldSources.length) ||
+    c.goldSources.length !== new Set(c.goldSources).size
   ) {
-    throw new Error(`Bench case missing required fields at ${where}`);
+    throw new Error(`Invalid benchmark fields at ${where}`);
   }
   return {
     id: c.id,
-    lang: c.lang as Lang,
-    category: c.category as BenchCategory,
-    turns: c.turns.filter((t): t is string => typeof t === "string"),
-    goldAnswerPoints: c.goldAnswerPoints.filter((t): t is string => typeof t === "string"),
-    goldSources: c.goldSources.filter((t): t is string => typeof t === "string"),
-    expectedVerdict: c.expectedVerdict as Verdict,
+    lang: c.lang,
+    category: c.category,
+    turns: c.turns,
+    goldAnswerPoints: c.goldAnswerPoints,
+    goldSources: c.goldSources,
+    expectedVerdict: c.expectedVerdict,
   };
+}
+
+export function validateBenchCoverage(dataset: BenchCase[]): void {
+  for (const lang of LANGS) {
+    const cases = dataset.filter((item) => item.lang === lang);
+    const turns = new Set(cases.map((item) => JSON.stringify(item.turns)));
+    if (turns.size !== cases.length) throw new Error(`Repeated scenario in ${lang}`);
+    for (const category of BENCH_CATEGORIES) {
+      const count = cases.filter((item) => item.category === category).length;
+      if (count !== CASES_PER_LANGUAGE_CATEGORY) {
+        throw new Error(
+          `${lang}/${category}: expected ${CASES_PER_LANGUAGE_CATEGORY} cases, found ${count}`,
+        );
+      }
+    }
+  }
 }
 
 export async function runBench(
@@ -111,13 +151,13 @@ export async function runBench(
       lang: c.lang,
       category: c.category,
       verdictCorrect: answer.verdict === c.expectedVerdict,
+      expectedVerdict: c.expectedVerdict,
+      actualVerdict: answer.verdict,
+      hasGoldSources: c.goldSources.length > 0,
       citationRecall: goldSourceRecall(c.goldSources, answer.citations),
       latencyMs: answer.latencyMs,
     });
   }
-
-  const latencies = scores.map((s) => s.latencyMs).sort((a, b) => a - b);
-  const total = scores.length || 1;
 
   return {
     datasetVersion: meta.datasetVersion,
@@ -125,13 +165,29 @@ export async function runBench(
     startedAt,
     finishedAt: new Date().toISOString(),
     cases: scores,
-    summary: {
-      total: scores.length,
-      verdictAccuracy: scores.filter((s) => s.verdictCorrect).length / total,
-      meanCitationRecall: scores.reduce((sum, s) => sum + s.citationRecall, 0) / total,
-      p50LatencyMs: percentile(latencies, 0.5),
-      p95LatencyMs: percentile(latencies, 0.95),
-    },
+    summary: summarize(scores),
+    byLanguage: Object.fromEntries(
+      LANGS.map((lang) => [lang, summarize(scores.filter((s) => s.lang === lang))]),
+    ) as Record<Lang, ScoreSummary>,
+    byCategory: Object.fromEntries(
+      BENCH_CATEGORIES.map((category) => [
+        category,
+        summarize(scores.filter((s) => s.category === category)),
+      ]),
+    ) as Record<BenchCategory, ScoreSummary>,
+  };
+}
+
+function summarize(scores: CaseScore[]): ScoreSummary {
+  const latencies = scores.map((s) => s.latencyMs).sort((a, b) => a - b);
+  const cited = scores.filter((s) => s.hasGoldSources);
+  return {
+    total: scores.length,
+    verdictAccuracy: scores.filter((s) => s.verdictCorrect).length / (scores.length || 1),
+    meanCitationRecall: cited.reduce((sum, s) => sum + s.citationRecall, 0) / (cited.length || 1),
+    citedCases: cited.length,
+    p50LatencyMs: percentile(latencies, 0.5),
+    p95LatencyMs: percentile(latencies, 0.95),
   };
 }
 

@@ -1,7 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { pingDb } from "../src/db";
+import { buildServer } from "../src/server";
+import { getPool, pingDb } from "../src/db";
 import { reindexCorpus, rollbackIndex } from "../src/services/corpus-index";
 import { retrieve } from "../src/services/retrieval";
+import { runCrawlQueueOnce } from "../../worker/src/crawl";
+import { ai, embeddingModelId } from "../src/ai";
 
 /**
  * These tests exercise the Postgres path: the curated snapshot is written as a
@@ -87,4 +90,66 @@ describe.skipIf(!dbUp)("postgres index", () => {
     const rebuilt = await reindexCorpus();
     expect(rebuilt.indexVersion).toBeGreaterThan(rollback.to);
   }, 30_000);
+  it("serves the crawled version through retrieval and Knowledge, then restores the snapshot", async () => {
+    const app = await buildServer();
+    const headers = { "x-admin-token": "dev-admin-token" };
+    const host = "www.au.bank.in";
+    const sitemap = `https://${host}/sitemap.xml`;
+    const invalid = await app.inject({
+      method: "POST",
+      url: "/v1/admin/crawl/runs",
+      headers,
+      payload: { urls: ["https://example.com/private"] },
+    });
+    expect(invalid.statusCode).toBe(400);
+
+    const post = await app.inject({
+      method: "POST",
+      url: "/v1/admin/crawl/runs",
+      headers,
+      payload: {},
+    });
+    expect(post.statusCode).toBe(202);
+    const { runId } = post.json<{ runId: string }>();
+    const fetched: typeof fetch = async (url) => {
+      const path = new URL(String(url)).pathname;
+      if (path === "/robots.txt") return new Response("User-agent: *\nAllow: /");
+      if (path === "/sitemap.xml")
+        return new Response(`<urlset><url><loc>https://${host}/fixture</loc></url></urlset>`);
+      return new Response(
+        "<title>Fixture terms</title><main><h1 id='rate'>Quarterly credit</h1><p>Interest on green savings deposits is credited quarterly under the published terms.</p></main>",
+        { headers: { "content-type": "text/html" } },
+      );
+    };
+
+    try {
+      expect(
+        await runCrawlQueueOnce(getPool(), {
+          hosts: [host],
+          sitemaps: [sitemap],
+          maxPages: 10,
+          requestIntervalMs: 0,
+          embeddingModel: embeddingModelId,
+          embed: (inputs) => ai.embeddings.embed(inputs),
+          fetcher: fetched,
+        }),
+      ).toBe(true);
+      const run = await app.inject({ url: `/v1/admin/crawl/runs/${runId}`, headers });
+      expect(run.json()).toMatchObject({ status: "succeeded", pagesIndexed: 1 });
+      const hit = await retrieve("green savings deposits quarterly credit", "en");
+      expect(hit.source).toBe("db");
+      expect(hit.chunks[0]?.url).toBe(`https://${host}/fixture#rate`);
+      const sources = await app.inject({ url: "/v1/sources" });
+      expect(sources.json()).toMatchObject({
+        mode: "crawl",
+        pages: [{ title: "Fixture terms", chunks: 1 }],
+      });
+      const id = sources.json().pages[0].id;
+      const detail = await app.inject({ url: `/v1/sources/${id}` });
+      expect(detail.json()).toMatchObject({ chunks: [{ anchor: "rate" }] });
+    } finally {
+      await rollbackIndex();
+      await app.close();
+    }
+  });
 });

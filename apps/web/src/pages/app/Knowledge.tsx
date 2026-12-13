@@ -14,6 +14,8 @@ export function KnowledgePage(): ReactNode {
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const [section, setSection] = useState("All");
+  const [live, setLive] = useState(false);
+  const [pageIndex, setPageIndex] = useState(0);
 
   useEffect(() => {
     setQuery(new URLSearchParams(search).get("q") ?? "");
@@ -26,6 +28,7 @@ export function KnowledgePage(): ReactNode {
       .then((response) => {
         if (!alive) return;
         setPages(response.pages);
+        setLive(response.mode === "crawl");
         setOffline(false);
       })
       .catch(() => {
@@ -58,6 +61,11 @@ export function KnowledgePage(): ReactNode {
     });
   }, [pages, query, section]);
 
+  useEffect(() => setPageIndex(0), [query, section]);
+  const maxPage = Math.max(0, Math.ceil(rows.length / 50) - 1);
+  const currentPage = Math.min(pageIndex, maxPage);
+  const displayed = rows.slice(currentPage * 50, currentPage * 50 + 50);
+
   const totalChunks = pages.reduce((sum, page) => sum + page.chunks, 0);
 
   return (
@@ -80,7 +88,7 @@ export function KnowledgePage(): ReactNode {
           <>
             <span>{pages.length} pages</span>
             <span>{offline ? "Metadata snapshot" : `${totalChunks} passages`}</span>
-            <span>Snapshot, not a crawler</span>
+            <span>{live ? "Published crawl" : "Curated snapshot"}</span>
           </>
         }
       />
@@ -126,7 +134,7 @@ export function KnowledgePage(): ReactNode {
                 </td>
               </tr>
             ) : (
-              rows.map((page) => (
+              displayed.map((page) => (
                 <tr key={page.id}>
                   <td>
                     <Link className="dtable__title" to={`/app/knowledge/${page.id}`}>
@@ -156,10 +164,32 @@ export function KnowledgePage(): ReactNode {
         </table>
       </Card>
 
-      <p className="page-note">
-        <FileText size={13} /> A curated public snapshot, refreshed by hand. Figures are
-        illustrative and every page links back to au.bank.in for the live value.
-      </p>
+      {maxPage > 0 && (
+        <div className="chip-row" aria-label="Source pagination">
+          <button
+            type="button"
+            onClick={() => setPageIndex(currentPage - 1)}
+            disabled={currentPage === 0}
+          >
+            Previous
+          </button>
+          <span>
+            Page {currentPage + 1} of {maxPage + 1}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPageIndex(currentPage + 1)}
+            disabled={currentPage === maxPage}
+          >
+            Next
+          </button>
+        </div>
+      )}
+      {!live && (
+        <p className="page-note">
+          <FileText size={13} /> Figures in the curated snapshot are illustrative.
+        </p>
+      )}
     </div>
   );
 }

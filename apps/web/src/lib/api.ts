@@ -120,6 +120,7 @@ export async function chatOnce(
 }
 
 export async function getSources(): Promise<{
+  mode?: "snapshot" | "crawl";
   version: string;
   asOf: string;
   facts: number;

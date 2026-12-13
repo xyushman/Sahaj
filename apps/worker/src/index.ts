@@ -1,87 +1,66 @@
-import { config as loadEnv } from "dotenv";
-import { resolve } from "node:path";
-import Redis from "ioredis";
+import { ai, embeddingModelId } from "@sahaj/api/ai";
 import pg from "pg";
+import { runCrawlQueueOnce, type CrawlConfig } from "./crawl";
+import { AU_HOSTS, AU_SITEMAP, normalizeUrl } from "./discovery";
 
-loadEnv({ path: resolve(process.cwd(), ".env") });
-loadEnv({ path: resolve(process.cwd(), "../../.env") });
-
-const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://sahaj:sahaj@localhost:5432/sahaj";
-const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
-const HEARTBEAT_MS = Number(process.env.WORKER_HEARTBEAT_MS ?? 30_000);
-
-const { Pool } = pg;
-const pool = new Pool({ connectionString: DATABASE_URL, max: 2, connectionTimeoutMillis: 1_000 });
-pool.on("error", () => undefined);
-
-const redis = new Redis(REDIS_URL, {
-  lazyConnect: true,
-  maxRetriesPerRequest: 1,
-  connectTimeout: 1_000,
-  enableOfflineQueue: false,
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL ?? "postgres://sahaj:sahaj@localhost:5432/sahaj",
+  max: 2,
+  connectionTimeoutMillis: 2_000,
 });
-redis.on("error", () => undefined);
+pool.on("error", (error) => console.warn("[crawler] Postgres connection:", error.message));
 
-/**
- * Phase 1 worker skeleton.
- *
- * Phase 2 fills in the crawler pipeline behind `runCrawlQueueOnce()`:
- *   discover sitemap -> allowlist filter -> fetch/parse -> hash/diff ->
- *   chunk -> embed -> write index_version -> swap pointer atomically.
- *
- * Keeping the process alive now proves the compose stack, heartbeat, and
- * shutdown path without pretending the crawler exists.
- */
-async function heartbeat(): Promise<void> {
-  const checks = await Promise.allSettled([
-    pool.query("SELECT 1"),
-    redis.status === "wait" ? redis.connect().then(() => redis.ping()) : redis.ping(),
-  ]);
+const sitemaps = (process.env.CRAWL_SITEMAPS ?? AU_SITEMAP).split(",").map((value) => value.trim());
+if (sitemaps.some((url) => !normalizeUrl(url, AU_HOSTS)))
+  throw new Error("CRAWL_SITEMAPS must contain HTTPS AU Bank URLs");
+if (ai.embeddings.dimensions !== 1024)
+  throw new Error("The crawl index requires 1024-dimensional embeddings");
 
-  const [db, cache] = checks;
-  console.log(
-    JSON.stringify({
-      at: new Date().toISOString(),
-      worker: "sahaj-crawler",
-      db: db.status === "fulfilled" ? "ok" : "down",
-      redis: cache.status === "fulfilled" ? "ok" : "down",
-      pendingRuns: await countPendingRuns(),
-    }),
-  );
+function numberSetting(key: string, fallback: number, min: number): number {
+  const value = Number(process.env[key] ?? fallback);
+  if (!Number.isSafeInteger(value) || value < min)
+    throw new Error(`${key} must be an integer >= ${min}`);
+  return value;
 }
 
-async function countPendingRuns(): Promise<number | null> {
-  try {
-    const result = await pool.query<{ count: string }>(
-      "SELECT count(*)::text AS count FROM crawl_runs WHERE status = 'queued'",
-    );
-    return Number(result.rows[0]?.count ?? 0);
-  } catch {
-    return null;
-  }
+const config: CrawlConfig = {
+  hosts: AU_HOSTS,
+  sitemaps,
+  maxPages: numberSetting("CRAWL_MAX_PAGES", 5_000, 1),
+  requestIntervalMs: numberSetting("CRAWL_REQUEST_INTERVAL_MS", 500, 500),
+  embeddingModel: embeddingModelId,
+  embed: (texts) => ai.embeddings.embed(texts),
+};
+
+let stopping = false;
+let timer: NodeJS.Timeout | undefined;
+let wake: (() => void) | undefined;
+function stop() {
+  stopping = true;
+  clearTimeout(timer);
+  wake?.();
 }
+process.once("SIGINT", stop);
+process.once("SIGTERM", stop);
 
-const timer = setInterval(() => {
-  void heartbeat();
-}, HEARTBEAT_MS);
-
-async function shutdown(signal: string): Promise<void> {
-  console.log(JSON.stringify({ at: new Date().toISOString(), worker: "shutdown", signal }));
-  clearInterval(timer);
-  redis.disconnect();
-  await pool.end().catch(() => undefined);
-  process.exit(0);
+const pollMs = numberSetting("CRAWL_POLL_MS", 5_000, 100);
+const once = process.argv.includes("--once");
+console.log("[crawler] worker started");
+try {
+  do {
+    try {
+      await runCrawlQueueOnce(pool, config);
+    } catch (error) {
+      console.error("[crawler] queue error:", error);
+      if (once) process.exitCode = 1;
+    }
+    if (!once && !stopping) {
+      await new Promise<void>((resolve) => {
+        wake = resolve;
+        timer = setTimeout(resolve, pollMs);
+      });
+    }
+  } while (!once && !stopping);
+} finally {
+  await pool.end();
 }
-
-process.on("SIGINT", () => void shutdown("SIGINT"));
-process.on("SIGTERM", () => void shutdown("SIGTERM"));
-
-console.log(
-  JSON.stringify({
-    at: new Date().toISOString(),
-    worker: "sahaj-crawler",
-    state: "started",
-    heartbeatMs: HEARTBEAT_MS,
-  }),
-);
-void heartbeat();
