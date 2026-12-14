@@ -6,6 +6,7 @@ import { retrieve } from "../src/services/retrieval";
 import { verifyAnswer } from "../src/services/verifier";
 import { detectLang } from "../src/services/language";
 import { detectIntentByRules } from "../src/services/intent";
+import { normalizeQuery } from "../src/services/normalize";
 import type { Citation } from "@sahaj/types";
 
 afterAll(async () => {
@@ -18,6 +19,17 @@ describe("language detection", () => {
     expect(detectLang("बचत खाते में न्यूनतम बैलेंस कितना है?")).toBe("hi");
     expect(detectLang("savings account mein minimum balance kitna hai?")).toBe("hinglish");
     expect(detectLang("What is the minimum balance?")).toBe("en");
+  });
+});
+
+describe("multilingual query normalization", () => {
+  it("preserves Devanagari words and adds domain terms at word boundaries", () => {
+    const query = normalizeQuery("सावधि जमा की किस्त और ब्याज");
+    expect(query.tokens).toContain("किस्त");
+    expect(query.expandedTokens).toEqual(
+      expect.arrayContaining(["fixed", "deposit", "instalment", "interest"]),
+    );
+    expect(normalizeQuery("breakfast").expandedTokens).not.toContain("fastag");
   });
 });
 

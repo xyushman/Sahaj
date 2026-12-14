@@ -58,6 +58,7 @@ export interface AnswerOptions {
     normalize?: boolean;
     facts?: boolean;
     verifier?: boolean;
+    strictProvider?: boolean;
   };
 }
 
@@ -170,16 +171,20 @@ export async function answerQuestion(
     indexVersion,
     mode: options.evaluation?.retrieval,
     normalize: options.evaluation?.normalize,
+    strictProvider: options.evaluation?.strictProvider,
   });
   recordRetrievalSource(retrieval.source);
 
-  // L5 support gate: if the question names something the corpus has never
-  // heard of (a city, a product, an entity), a partial keyword match is not a
-  // citation. Fail closed instead of answering about a different product.
+  // One unfamiliar word can be ordinary conversational phrasing. A wholly
+  // unfamiliar topic or a specific branch with missing terms needs evidence.
+  const unknowns = retrieval.unknownTerms.length;
+  const branchSpecific = /\bbranch\b/iu.test(followUp.query);
+  const relevantTerms = normalizeQuery(followUp.query).expandedTokens.length;
   if (
-    lang === "en" &&
-    retrieval.unknownTerms.length > 0 &&
-    !SAFETY_QUERY.test(message.toLowerCase())
+    !retrieval.chunks.length ||
+    (lang === "en" &&
+      !SAFETY_QUERY.test(message) &&
+      ((branchSpecific && unknowns > 0) || unknowns >= Math.max(2, Math.ceil(relevantTerms * 0.5))))
   ) {
     return cannotFind(
       meta,
@@ -207,6 +212,7 @@ export async function answerQuestion(
       history: generationHistory,
     });
   } catch (error) {
+    if (options.evaluation?.strictProvider) throw error;
     const detail = error instanceof Error ? error.message : "unknown provider error";
     console.warn(`[answer] chat provider failed, using extractive fallback: ${detail}`);
     generated = await fallbackProvider.generate({

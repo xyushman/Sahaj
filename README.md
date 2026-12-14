@@ -250,12 +250,19 @@ pnpm bench              # evaluate the running API
 pnpm bench:offline      # validate dataset fields, uniqueness and coverage
 pnpm bench:ablations    # rebuild the demo index locally and run five ablations in Postgres
 pnpm bench:ci           # run the Postgres regression gate against the committed baseline
+pnpm bench:held-out     # score the separate 12-question retrieval set
 ```
 
 Sahaj-Bench v2 has 15 cases per category per language, for 120 cases each in English,
 Hindi and Hinglish. Its eight categories cover simple, complex, ambiguous, multi-turn,
 typos and colloquialisms, out-of-scope, handoff, and adversarial requests. The gold
 citations refer to passages in the curated snapshot.
+
+To compare a configured provider, use `pnpm bench:held-out --candidate` with the provider's
+credentials in the environment. Set `BENCH_REPORT` to save the report for comparison.
+The candidate run stops if query embeddings or answer generation fail, so the report
+measures the configured provider. Use a local benchmark database because the runner
+rebuilds the curated index.
 
 The runner bypasses the answer cache. Verdict accuracy uses the expected outcome on the
 final turn. Citation recall counts the gold passages cited by an answered final turn, and

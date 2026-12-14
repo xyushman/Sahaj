@@ -63,6 +63,13 @@ const QUERY_WORDS = new Set([
   "list",
   "show",
   "want",
+  "accept",
+  "apply",
+  "receive",
+  "required",
+  "crediting",
+  "happen",
+  "option",
   "need",
   "know",
 ]);
@@ -98,6 +105,7 @@ export async function retrieve(
     indexVersion?: number;
     mode?: RetrievalMode;
     normalize?: boolean;
+    strictProvider?: boolean;
   } = {},
 ): Promise<RetrievalResult> {
   const startedAt = Date.now();
@@ -121,11 +129,12 @@ export async function retrieve(
       !QUERY_WORDS.has(token) &&
       !corpusVocabulary.has(token),
   );
-  if (mode !== "lexical-only") await ensureCorpusVectors();
-  const queryVector = mode === "lexical-only" ? [] : await embedQuery(normalized.expandedText);
+  const queryVector =
+    mode === "lexical-only"
+      ? []
+      : await embedQuery(normalized.expandedText, options.strictProvider);
 
   const fromDb = await retrieveFromDb(
-    normalized.expandedText,
     normalized.expandedTokens,
     queryVector,
     limit,
@@ -146,6 +155,7 @@ export async function retrieve(
     };
   }
 
+  if (mode !== "lexical-only") await ensureCorpusVectors();
   const bm25Scores = mode === "vector-only" ? [] : scoreBm25(index, normalized.expandedTokens);
 
   const scored = index.docs.map((doc, i) => {
@@ -333,18 +343,18 @@ function scoreBm25(current: Bm25Index, queryTokens: string[]): number[] {
 }
 
 function tokenizeForIndex(text: string): string[] {
-  return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
-    .filter((token) => token.length > 1)
-    .map((token) => (token.length > 4 && token.endsWith("s") ? token.slice(0, -1) : token));
+  return tokenize(text);
 }
 
 /* ── Embeddings ─────────────────────────────────────────────────────────── */
 
-async function embedQuery(text: string): Promise<number[]> {
+async function embedQuery(text: string, strict = false): Promise<number[]> {
   try {
     const [vector] = await ai.embeddings.embed([text]);
+    if (!vector?.length && strict) throw new Error("Embedding provider returned no query vector");
     return vector ?? [];
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return [];
   }
 }
@@ -384,7 +394,6 @@ interface DbFactRow {
 }
 
 async function retrieveFromDb(
-  expandedText: string,
   expandedTokens: string[],
   queryVector: number[],
   limit: number,
@@ -406,7 +415,7 @@ async function retrieveFromDb(
     const indexVersion = state.rows[0]?.version;
     if (!indexVersion) return null;
     const live = state.rows[0]!.live;
-    const terms = live ? expandedTokens.join(" ") : expandedText;
+    const terms = expandedTokens.join(" ");
 
     const vectorLiteral = queryVector.length > 0 ? `[${queryVector.join(",")}]` : null;
 
@@ -420,14 +429,14 @@ async function retrieveFromDb(
          FROM chunks c
          JOIN pages p ON p.id = c.page_id
          LEFT JOIN crawl_index_pages ip ON ip.index_version = c.index_version AND ip.page_id = c.page_id
-         CROSS JOIN (SELECT CASE WHEN $3::boolean THEN
-           to_tsquery('simple', coalesce((SELECT string_agg(quote_literal(term) || ':*', ' | ')
-             FROM unnest(tsvector_to_array(to_tsvector('simple', $2))) term), ''))
-           ELSE plainto_tsquery('simple', $2) END AS q) input
+         CROSS JOIN (SELECT
+           to_tsquery('simple', coalesce((SELECT string_agg(quote_literal(term) ||
+             CASE WHEN length(term) >= 4 THEN ':*' ELSE '' END, ' | ')
+             FROM unnest(tsvector_to_array(to_tsvector('simple', $2))) term), '')) AS q) input
         WHERE c.index_version = $1 AND c.tsv @@ input.q
         ORDER BY rank DESC, c.corpus_id, c.id
         LIMIT 30`,
-            [indexVersion, terms, live],
+            [indexVersion, terms],
           );
 
     const vectorPromise = vectorLiteral
