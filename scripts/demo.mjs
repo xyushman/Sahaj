@@ -71,7 +71,10 @@ async function main() {
 
 async function boot() {
   if (!existsSync("pnpm-lock.yaml")) {
-    fail("Run this from the repository root.", "scripts/demo.mjs expects pnpm-lock.yaml beside it.");
+    fail(
+      "Run this from the repository root.",
+      "scripts/demo.mjs expects pnpm-lock.yaml beside it.",
+    );
   }
 
   /* 1. Docker services */
