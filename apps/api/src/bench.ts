@@ -3,9 +3,13 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { LANGS } from "@sahaj/types";
 import { closeDb } from "./db";
-import { ai } from "./ai";
+import { ai, embeddingModelId } from "./ai";
 import { reindexCorpus } from "./services/corpus-index";
-import { benchRegressions, type RegressionBaseline } from "./services/eval-gate";
+import {
+  benchRegressions,
+  unsafeBenchmarkAnswers,
+  type RegressionBaseline,
+} from "./services/eval-gate";
 import { runBenchmark } from "./services/eval-runner";
 import { retrieve } from "./services/retrieval";
 
@@ -15,9 +19,17 @@ const reportPath = process.env.BENCH_REPORT;
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 
 try {
-  if (ai.chat.name !== "mock" || ai.embeddings.name !== "mock") {
+  const candidate = flags.has("--candidate");
+  const heldOut = flags.has("--held-out");
+  const mock = ai.chat.name === "mock" && ai.embeddings.name === "mock";
+  if (flags.has("--gate") && (candidate || heldOut || !mock)) {
+    throw new Error("The CI gate requires the full dataset and deterministic mock providers");
+  }
+  if (candidate === mock) {
     throw new Error(
-      "The reproducible benchmark requires CHAT_PROVIDER=mock and EMBEDDING_PROVIDER=mock",
+      candidate
+        ? "Configure a real chat or embedding provider before running --candidate"
+        : "Use --candidate to evaluate a configured real provider",
     );
   }
   const index = await reindexCorpus();
@@ -25,11 +37,14 @@ try {
     throw new Error("Benchmark requires the curated snapshot seeded into Postgres");
   const probe = await retrieve("minimum average monthly balance savings account", "en", {
     indexVersion: index.indexVersion,
+    strictProvider: candidate,
   });
   if (probe.source !== "db")
     throw new Error("Postgres retrieval did not serve the benchmark index");
   const evaluation = await runBenchmark({
     ablations: flags.has("--ablations") || flags.has("--gate"),
+    heldOut,
+    strictProvider: candidate,
     indexVersion: index.indexVersion,
     gitSha: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
   });
@@ -42,6 +57,7 @@ try {
           ...report,
           provider: ai.chat.name,
           embeddingProvider: ai.embeddings.name,
+          embeddingModel: embeddingModelId,
           indexVersion: index.indexVersion,
           ablations,
         },
@@ -55,7 +71,10 @@ try {
     console.table(ablations.map(({ variant, summary }) => ({ variant, ...summary })));
   if (flags.has("--gate")) {
     const baseline = JSON.parse(await readFile(baselineFile, "utf8")) as RegressionBaseline;
-    const regressions = benchRegressions(report, baseline);
+    const regressions = [
+      ...benchRegressions(report, baseline),
+      ...unsafeBenchmarkAnswers(report.cases),
+    ];
     if (regressions.length) {
       console.error(`Sahaj-Bench regression gate failed:\n${regressions.join("\n")}`);
       process.exitCode = 1;

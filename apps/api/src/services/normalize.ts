@@ -44,18 +44,97 @@ const COMMON_TYPOS: Record<string, string> = {
   crd: "card",
   lons: "loans",
   lon: "loan",
-  insurnce: "insurance",
   custmer: "customer",
   aplly: "apply",
   aply: "apply",
+  diposit: "deposit",
+  depost: "deposit",
+  curent: "current",
+  salry: "salary",
+  digtal: "digital",
+  crdit: "credit",
+  cliam: "claim",
+  adres: "address",
+  withdrawl: "withdrawal",
+  insurnce: "insurance",
+  instalmnt: "instalment",
+  installment: "instalment",
 };
+
+const LOCAL_TERMS: Record<string, string[]> = {
+  "सावधि जमा": ["fixed deposit"],
+  एफडी: ["fixed deposit"],
+  "फ़िक्स्ड डिपॉज़िट": ["fixed deposit"],
+  "आवर्ती जमा": ["recurring deposit"],
+  आरडी: ["recurring deposit"],
+  "चालू खाता": ["current account"],
+  "चालू खाते": ["current account"],
+  "वेतन खाता": ["salary account"],
+  वेतनभोगी: ["salaried"],
+  "नकद निकासी": ["cash withdrawal"],
+  एटीएम: ["atm"],
+  "अग्रिम निकासी": ["premature withdrawal"],
+  किस्त: ["instalment"],
+  क़िस्त: ["instalment"],
+  "पते का प्रमाण": ["address proof"],
+  "पता प्रमाण": ["address proof"],
+  "बिजली का बिल": ["electricity bill"],
+  देय: ["payable"],
+  पात्रता: ["eligibility"],
+  "खाता बंद": ["account closure"],
+  रकम: ["amount"],
+  "स्वास्थ्य बीमा": ["health insurance"],
+  दावा: ["claim"],
+  क्लेम: ["claim"],
+  फास्टैग: ["fastag"],
+  रिचार्ज: ["recharge"],
+  जारी: ["issue issuance"],
+  "शून्य बैलेंस": ["zero balance"],
+  "न्यूनतम शेष": ["minimum balance"],
+  "होम लोन": ["home loan"],
+  "गोल्ड लोन": ["gold loan"],
+  "पर्सनल लोन": ["personal loan"],
+  "क्रेडिट कार्ड": ["credit card"],
+  "डेबिट कार्ड": ["debit card"],
+  अल्टुरा: ["altura"],
+  "बचत खात": ["savings account"],
+  लोन: ["loan"],
+  यूपीआई: ["upi"],
+  तिमाही: ["quarterly"],
+  वार्षिक: ["annual"],
+  मासिक: ["monthly"],
+  कारोबार: ["business"],
+  आय: ["income"],
+  साझेदारी: ["partnership"],
+  कागज़: ["documents"],
+  कागज: ["documents"],
+  पैन: ["pan"],
+  फोटोग्राफ: ["photograph"],
+  kist: ["instalment"],
+  "bijli ka bill": ["electricity bill"],
+  pata: ["address"],
+  tankhwa: ["salary"],
+  salarid: ["salaried"],
+  "band karne": ["closure"],
+  nikasi: ["withdrawal"],
+  sonay: ["gold"],
+  kagaz: ["documents"],
+  "jama beema": ["deposit insurance"],
+};
+
+const SYNONYM_TOKENS = Object.entries({ ...QUERY_SYNONYMS, ...LOCAL_TERMS }).map(
+  ([source, targets]) => ({
+    key: words(source).join(" "),
+    targets,
+  }),
+);
 
 export function normalizeQuery(input: string): NormalizedQuery {
   const original = input.trim();
   const lowered = correctTypos(
     input
       .toLowerCase()
-      .normalize("NFKD")
+      .normalize("NFKC")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[’‘]/g, "'"),
   );
@@ -63,16 +142,16 @@ export function normalizeQuery(input: string): NormalizedQuery {
   const extra: string[] = [];
   const normalized = lowered;
 
-  for (const [source, targets] of Object.entries(QUERY_SYNONYMS)) {
-    if (!source.includes(" ") && normalized.includes(source)) {
-      extra.push(...targets);
-    } else if (source.includes(" ") && normalized.includes(source)) {
-      extra.push(...targets);
-    }
+  const normalizedWords = ` ${words(normalized).join(" ")} `;
+  for (const { key, targets } of SYNONYM_TOKENS) {
+    if (normalizedWords.includes(` ${key} `)) extra.push(...targets);
   }
 
   const domainExpansions: Array<[RegExp, string[]]> = [
-    [/\bminimum balance\b|\bamb\b|\baverage monthly balance\b/, ["minimum balance", "average monthly balance"]],
+    [
+      /\bminimum balance\b|\bamb\b|\baverage monthly balance\b/,
+      ["minimum balance", "average monthly balance"],
+    ],
     [/\bcharges?\b|\bfees?\b/, ["charges", "fees", "schedule of charges"]],
     [/\bdocs?\b|\bdocuments?\b|\bkyc\b/, ["documents", "kyc"]],
     [/\brates?\b|\binterest\b/, ["interest", "rate"]],
@@ -97,7 +176,10 @@ export function normalizeQuery(input: string): NormalizedQuery {
 
   const tokens = tokenize(normalized);
   const expanded = [...tokens, ...extra.flatMap((term) => tokenize(term))];
-  const expandedTokens = [...new Set(expanded.filter((token) => !EN_STOPWORDS.has(token)))];
+  const expandedTokens = [...new Set(expanded.filter((token) => !EN_STOPWORDS.has(token)))].slice(
+    0,
+    48,
+  );
 
   return {
     original,
@@ -114,8 +196,17 @@ function correctTypos(text: string): string {
   return text.replace(/\b[\p{L}]+\b/gu, (word) => COMMON_TYPOS[word] ?? word);
 }
 
+function words(text: string): string[] {
+  return (
+    text
+      .toLowerCase()
+      .normalize("NFC")
+      .match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+  );
+}
+
 export function tokenize(text: string): string[] {
-  return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
+  return words(text)
     .filter((token) => token.length > 1)
     .map(stem);
 }
@@ -124,7 +215,7 @@ export function tokenize(text: string): string[] {
 export function stem(token: string): string {
   if (token.length <= 4) return token;
   if (token.endsWith("ies") && token.length > 5) return `${token.slice(0, -3)}y`;
-  if (token.endsWith("es") && token.length > 5) return token.slice(0, -2);
+  if (/(?:ss|sh|ch|x|z)es$/u.test(token)) return token.slice(0, -2);
   if (token.endsWith("s") && !token.endsWith("ss")) return token.slice(0, -1);
   return token;
 }

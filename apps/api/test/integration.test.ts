@@ -152,4 +152,126 @@ describe.skipIf(!dbUp)("postgres index", () => {
       await app.close();
     }
   });
+  it("stages crawled facts, prevents conflicted answers, and audits reviewed values", async () => {
+    const app = await buildServer();
+    const headers = { "x-admin-token": "dev-admin-token" };
+    const host = "www.au.bank.in";
+    const origin = `https://${host}`;
+    const pages = new Map([
+      [
+        "/review/fee-a",
+        "<title>Debit Card</title><main><h2 id='fees'>Charges</h2><p>The annual fee is ₹100.</p></main>",
+      ],
+      [
+        "/review/fee-b",
+        "<title>Debit Card</title><main><h2 id='fees'>Charges</h2><p>The annual fee is ₹200.</p></main>",
+      ],
+      [
+        "/review/eligibility",
+        "<title>Home Loan</title><main><h2 id='eligibility'>Eligibility</h2><p>The minimum age is 21 years. Effective from 2020-01-01.</p></main>",
+      ],
+      [
+        "/review/fee-archive",
+        "<title>Debit Card</title><main><h2>Archive</h2><p>The annual fee is ₹300. Effective from 2000-01-01. Valid until 2020-01-01.</p></main>",
+      ],
+    ]);
+    const fetcher: typeof fetch = async (input) => {
+      const path = new URL(String(input)).pathname;
+      if (path === "/robots.txt") return new Response("User-agent: *\nAllow: /");
+      if (path === "/sitemap.xml")
+        return new Response(
+          `<urlset>${[...pages.keys()].map((url) => `<url><loc>${origin}${url}</loc></url>`).join("")}</urlset>`,
+        );
+      return new Response(pages.get(path), { headers: { "content-type": "text/html" } });
+    };
+    const start = await app.inject({
+      method: "POST",
+      url: "/v1/admin/crawl/runs",
+      headers,
+      payload: {},
+    });
+    expect(start.statusCode).toBe(202);
+    const { runId } = start.json<{ runId: string }>();
+
+    const search = async () =>
+      (await app.inject({ url: "/v1/search?q=annual%20fee&limit=10" }))
+        .json<{
+          results: Array<{ url: string }>;
+        }>()
+        .results.map(({ url }) => url);
+
+    try {
+      expect(
+        await runCrawlQueueOnce(getPool(), {
+          hosts: [host],
+          sitemaps: [`${origin}/sitemap.xml`],
+          maxPages: 10,
+          requestIntervalMs: 0,
+          embeddingModel: embeddingModelId,
+          fetcher,
+          embed: (items) => ai.embeddings.embed(items),
+        }),
+      ).toBe(true);
+      const run = await app.inject({ url: `/v1/admin/crawl/runs/${runId}`, headers });
+      expect(run.json()).toMatchObject({ status: "succeeded", pagesIndexed: 4 });
+      const conflicts = (await app.inject({ url: "/v1/admin/conflicts", headers })).json<{
+        conflicts: Array<{ id: string; facts: Array<{ id: string; value: string; url: string }> }>;
+      }>().conflicts;
+      expect(conflicts).toHaveLength(1);
+      const conflict = conflicts[0]!;
+      expect(conflict.facts.map(({ value }) => value)).toEqual(["₹100", "₹200"]);
+      expect(conflict.facts[0]?.url).toBe(`${origin}/review/fee-a#fees`);
+      expect(await search()).not.toContain(`${origin}/review/fee-a#fees`);
+
+      const wrongRoute = await app.inject({
+        method: "PATCH",
+        url: `/v1/admin/facts/${conflict.facts[0]!.id}`,
+        headers,
+        payload: { status: "ok", note: "Attempt an individual approval" },
+      });
+      expect(wrongRoute.statusCode).toBe(409);
+      const resolution = await app.inject({
+        method: "PATCH",
+        url: `/v1/admin/conflicts/${conflict.id}`,
+        headers,
+        payload: {
+          status: "resolved",
+          acceptedFactId: conflict.facts[0]!.id,
+          note: "Confirmed against the official schedule",
+        },
+      });
+      expect(resolution.statusCode).toBe(200);
+      expect(await search()).toContain(`${origin}/review/fee-a#fees`);
+      expect(await search()).not.toContain(`${origin}/review/fee-b#fees`);
+
+      const pending = (await app.inject({ url: "/v1/admin/facts", headers })).json<{
+        facts: Array<{ id: string; attribute: string; effectiveFrom: string }>;
+      }>().facts;
+      const eligibility = pending.find(({ attribute }) => attribute === "eligibility_min_age");
+      expect(eligibility?.effectiveFrom).toBe("2020-01-01");
+      const approved = await app.inject({
+        method: "PATCH",
+        url: `/v1/admin/facts/${eligibility!.id}`,
+        headers,
+        payload: { status: "ok", note: "Confirmed eligibility on the source page" },
+      });
+      expect(approved.statusCode).toBe(200);
+
+      const sources = (await app.inject({ url: "/v1/sources" })).json<{
+        facts: number;
+        pages: Array<{ id: string; url: string }>;
+      }>();
+      expect(sources.facts).toBe(2);
+      const page = sources.pages.find(({ url }) => url === `${origin}/review/fee-a`);
+      const detail = await app.inject({ url: `/v1/sources/${page!.id}` });
+      expect(detail.json()).toMatchObject({ facts: [{ attribute: "annual_fee", value: "₹100" }] });
+      const audit = await getPool().query("SELECT action FROM audit_log WHERE entity_id = $1", [
+        conflict.id,
+      ]);
+      expect(audit.rows).toContainEqual({ action: "content-conflict.review" });
+    } finally {
+      await rollbackIndex();
+      await app.close();
+    }
+  });
 });

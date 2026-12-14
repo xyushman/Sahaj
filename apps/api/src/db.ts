@@ -47,6 +47,24 @@ export async function getIndexVersion(): Promise<number> {
   }
 }
 
+export async function getIndexContext(): Promise<{
+  version: number;
+  factRevision: number;
+  published: boolean;
+}> {
+  try {
+    const result = await query<{ version: number; factRevision: number; published: boolean }>(
+      `SELECT active_index_version AS version, fact_review_revision AS "factRevision", EXISTS (
+        SELECT 1 FROM crawl_runs r WHERE r.status = 'succeeded' AND r.index_version = s.active_index_version
+      ) AS published FROM index_state s WHERE id = 1`,
+    );
+    if (result.rows[0]) return result.rows[0];
+  } catch {
+    // Retain the curated fallback while Postgres is unavailable.
+  }
+  return { version: 1, factRevision: 0, published: false };
+}
+
 export async function closeDb(): Promise<void> {
   if (pool) {
     await pool.end();

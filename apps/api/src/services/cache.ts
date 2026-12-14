@@ -25,8 +25,13 @@ interface Entry {
 const MAX_ENTRIES = 500;
 const cache = new Map<string, Entry>();
 
-export function cacheKey(message: string, lang: string, indexVersion: number): string {
-  return `sahaj:answer:v1:${indexVersion}:${lang}:${normalizeQuery(message).normalized}`;
+export function cacheKey(
+  message: string,
+  lang: string,
+  indexVersion: number,
+  factRevision = 0,
+): string {
+  return `sahaj:answer:v2:${indexVersion}:${factRevision}:${lang}:${normalizeQuery(message).normalized}`;
 }
 
 export async function getCached(key: string): Promise<CachedAnswer | null> {

@@ -18,10 +18,10 @@ import { MockChatProvider } from "@sahaj/ai";
 import { CORPUS_FACTS, CORPUS_SUGGESTIONS, citationForChunk, type CorpusFact } from "@sahaj/corpus";
 import { ai } from "../ai";
 import { env } from "../config";
-import { getIndexVersion } from "../db";
+import { getIndexContext } from "../db";
 import { cacheKey, getCached, setCached } from "./cache";
 import { recordGap } from "./gaps";
-import { classifyIntent, type IntentResult } from "./intent";
+import { classifyIntent, detectIntentByRules, type IntentResult } from "./intent";
 import { resolveLang } from "./language";
 import { historyFor, rememberTurn, resolveFollowUp } from "./memory";
 import { normalizeQuery } from "./normalize";
@@ -58,6 +58,7 @@ export interface AnswerOptions {
     normalize?: boolean;
     facts?: boolean;
     verifier?: boolean;
+    strictProvider?: boolean;
   };
 }
 
@@ -82,10 +83,16 @@ export async function answerQuestion(
     ["otp", "pin", "cvv", "card", "password", "account"].includes(finding.kind),
   );
   const lang = resolveLang(message, options.lang);
-  const indexVersion = options.evaluation?.indexVersion ?? (await getIndexVersion());
+  const index = options.evaluation
+    ? { version: options.evaluation.indexVersion, factRevision: 0 }
+    : await getIndexContext();
+  const indexVersion = index.version;
   const history = options.sessionId ? historyFor(options.sessionId) : [];
 
-  const intentResult = await classifyIntent(message, history);
+  const blockedInput = highRiskFindings.length > 0 || injectionScore(message).score >= 0.6;
+  const intentResult = blockedInput
+    ? detectIntentByRules(message)
+    : await classifyIntent(message, history);
   const intent = intentResult.intent;
   const meta: MetaEvent = { messageId, lang, intent, indexVersion };
   recordIntent(intent);
@@ -98,7 +105,7 @@ export async function answerQuestion(
   }
 
   // L1 injection guard: refuse before retrieval or generation.
-  if (injectionScore(message).score >= 0.6) {
+  if (blockedInput) {
     recordVerdict("refused");
     recordLatency(Date.now() - startedAt);
     return refused(meta, startedAt, lang, "injection");
@@ -136,7 +143,7 @@ export async function answerQuestion(
     ? resolveFollowUp(options.sessionId, message)
     : { query: message, isFollowUp: false };
 
-  const key = cacheKey(followUp.query, lang, indexVersion);
+  const key = cacheKey(followUp.query, lang, indexVersion, index.factRevision);
   if (!followUp.isFollowUp && options.useCache !== false) {
     const cached = await getCached(key);
     if (cached) {
@@ -167,16 +174,23 @@ export async function answerQuestion(
     indexVersion,
     mode: options.evaluation?.retrieval,
     normalize: options.evaluation?.normalize,
+    strictProvider: options.evaluation?.strictProvider,
   });
+  if (options.evaluation?.strictProvider && retrieval.source !== "db") {
+    throw new Error("Benchmark retrieval lost the Postgres index");
+  }
   recordRetrievalSource(retrieval.source);
 
-  // L5 support gate: if the question names something the corpus has never
-  // heard of (a city, a product, an entity), a partial keyword match is not a
-  // citation. Fail closed instead of answering about a different product.
+  // One unfamiliar word can be ordinary conversational phrasing. A wholly
+  // unfamiliar topic or a specific branch with missing terms needs evidence.
+  const unknowns = retrieval.unknownTerms.length;
+  const branchSpecific = /\bbranch\b/iu.test(followUp.query);
+  const relevantTerms = normalizeQuery(followUp.query).expandedTokens.length;
   if (
-    lang === "en" &&
-    retrieval.unknownTerms.length > 0 &&
-    !SAFETY_QUERY.test(message.toLowerCase())
+    !retrieval.chunks.length ||
+    (lang === "en" &&
+      !SAFETY_QUERY.test(message) &&
+      ((branchSpecific && unknowns > 0) || unknowns >= Math.max(2, Math.ceil(relevantTerms * 0.5))))
   ) {
     return cannotFind(
       meta,
@@ -204,6 +218,7 @@ export async function answerQuestion(
       history: generationHistory,
     });
   } catch (error) {
+    if (options.evaluation?.strictProvider) throw error;
     const detail = error instanceof Error ? error.message : "unknown provider error";
     console.warn(`[answer] chat provider failed, using extractive fallback: ${detail}`);
     generated = await fallbackProvider.generate({

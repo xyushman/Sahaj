@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import type { ContentArchive } from "./archive";
+import { indexCrawledFacts } from "./fact-registry";
 import type { Pool, PoolClient } from "pg";
 import {
   allowedByRules,
@@ -20,6 +22,7 @@ export type CrawlConfig = {
   embeddingModel: string;
   embed: (texts: string[]) => Promise<number[][]>;
   fetcher?: typeof fetch;
+  archive?: ContentArchive;
 };
 
 interface Run {
@@ -35,9 +38,15 @@ interface PreviousPage {
   can_reuse: boolean;
 }
 
-const MAX_PAGE_BYTES = 20 * 1024 * 1024;
+export const MAX_PAGE_BYTES = 20 * 1024 * 1024;
 
-export async function runCrawlQueueOnce(pool: Pool, config: CrawlConfig): Promise<boolean> {
+export async function runCrawlQueueOnce(
+  pool: Pool,
+  config: CrawlConfig,
+  runId?: string,
+): Promise<boolean> {
+  if (Boolean(config.archive) !== Boolean(runId))
+    throw new Error("Archive imports require a specific run ID");
   const client = await pool.connect();
   let held = false;
   try {
@@ -56,8 +65,11 @@ export async function runCrawlQueueOnce(pool: Pool, config: CrawlConfig): Promis
     const claim = await client.query<Run>(
       `UPDATE crawl_runs SET status = 'running', started_at = now(),
         index_version = nextval('index_version_sequence')::integer
-       WHERE id = (SELECT id FROM crawl_runs WHERE status = 'queued' ORDER BY created_at, id LIMIT 1)
+       WHERE id = (SELECT id FROM crawl_runs WHERE status = 'queued'
+         AND (($1::uuid IS NULL AND source = 'live') OR ($1 = id AND source = 'archive'))
+         ORDER BY created_at, id LIMIT 1)
        RETURNING id, mode, index_version, requested_urls`,
+      [runId ?? null],
     );
     const run = claim.rows[0];
     if (!run) return false;
@@ -99,11 +111,11 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
     const delay = lastRequest + config.requestIntervalMs - Date.now();
     if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
     lastRequest = Date.now();
-    return (config.fetcher ?? fetch)(input, init);
+    return (config.archive?.fetcher ?? config.fetcher ?? fetch)(input, init);
   };
 
   const robots = new Map<string, (url: string) => boolean>();
-  for (const host of config.hosts) {
+  for (const host of config.archive ? [] : config.hosts) {
     try {
       const resource = await fetchPublic(`https://${host}/robots.txt`, {
         hosts: config.hosts,
@@ -121,17 +133,23 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
   }
 
   const { rows: rules } = await client.query<UrlRule>("SELECT kind, pattern FROM url_rules");
+  const archivedUrls = config.archive
+    ? new Set(config.archive.candidates.map(({ url }) => url))
+    : null;
   const permitted = (url: string) =>
-    (robots.get(new URL(url).hostname)?.(url) ?? false) && allowedByRules(url, rules);
-  const discovery = run.requested_urls
-    ? {
-        pages: run.requested_urls.flatMap((raw) => {
-          const url = normalizeUrl(raw, config.hosts);
-          return url && permitted(url) ? [{ url, lastmod: null }] : [];
-        }),
-        truncated: false,
-      }
-    : await discover(config.sitemaps, config.hosts, permitted, config.maxPages, fetcher);
+    allowedByRules(url, rules) &&
+    (archivedUrls?.has(url) ?? robots.get(new URL(url).hostname)?.(url) ?? false);
+  const discovery = config.archive
+    ? { pages: config.archive.candidates.filter(({ url }) => permitted(url)), truncated: false }
+    : run.requested_urls
+      ? {
+          pages: run.requested_urls.flatMap((raw) => {
+            const url = normalizeUrl(raw, config.hosts);
+            return url && permitted(url) ? [{ url, lastmod: null }] : [];
+          }),
+          truncated: false,
+        }
+      : await discover(config.sitemaps, config.hosts, permitted, config.maxPages, fetcher);
   if (discovery.truncated)
     throw new Error("Sitemap exceeds CRAWL_MAX_PAGES. Raise the limit before publishing.");
   if (!discovery.pages.length) throw new Error("No allowlisted pages discovered");
@@ -260,7 +278,7 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
   if (run.requested_urls) {
     await retainOtherPages(client, run, base.active, [...new Set([...pending.keys(), ...done])]);
   } else {
-    for (const url of prior.keys()) {
+    for (const url of config.archive ? [] : prior.keys()) {
       if (!done.has(url) && !pending.has(url))
         await finding(client, run.id, url, "not_in_sitemap", null);
     }
@@ -346,8 +364,8 @@ async function stagePage(client: PoolClient, input: StagedPage): Promise<string>
     const versionId = versions[0]!.id;
     await client.query(
       `INSERT INTO crawl_index_pages (index_version, page_id, page_version_id, title, content_type, language,
-        sitemap_lastmod, linked, duplicate_of)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        sitemap_lastmod, linked, duplicate_of, verified_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, coalesce($10::timestamptz, now()))`,
       [
         run.index_version,
         pageId,
@@ -358,6 +376,7 @@ async function stagePage(client: PoolClient, input: StagedPage): Promise<string>
         candidate.lastmod,
         candidate.linked ?? false,
         duplicate ?? null,
+        config.archive?.capturedAt ?? null,
       ],
     );
     if (duplicate) {
@@ -434,6 +453,16 @@ async function retainOtherPages(
 async function publish(client: PoolClient, run: Run, baseVersion: number): Promise<void> {
   await client.query("BEGIN");
   try {
+    // Hold the same pointer lock as fact review so an approval cannot be
+    // skipped by a concurrent publication of a new generation.
+    const active = await client.query<{ active_index_version: number }>(
+      "SELECT active_index_version FROM index_state WHERE id = 1 FOR UPDATE",
+    );
+    if (active.rows[0]?.active_index_version !== baseVersion) {
+      throw new Error("Index activation blocked: base pointer changed");
+    }
+    await indexCrawledFacts(client, run.index_version, baseVersion);
+
     const pointer = await client.query(
       `UPDATE index_state SET active_index_version = $1, previous_index_version = NULLIF($2, 0),
          updated_at = now(), updated_by = 'worker.crawl'

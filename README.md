@@ -36,7 +36,7 @@ This is no longer a shell. The current build runs a real pipeline end to end:
 - **Embeddable widget** — Lit + Shadow DOM, verdict badges, fact chips, verification strip,
   citations, handoff and feedback.
 - **Sahaj-Bench** runs 360 cases across English, Hindi and Hinglish. The committed mock-provider
-  run measures **55.6% verdict accuracy** and **38.9% citation recall** against the curated Postgres
+  run measures **88.1% verdict accuracy** and **67.2% citation recall** against the curated Postgres
   index. See the [per-language scores and ablations](./benchmarks/eval/sahaj-bench-v2.json).
 
 ---
@@ -250,12 +250,19 @@ pnpm bench              # evaluate the running API
 pnpm bench:offline      # validate dataset fields, uniqueness and coverage
 pnpm bench:ablations    # rebuild the demo index locally and run five ablations in Postgres
 pnpm bench:ci           # run the Postgres regression gate against the committed baseline
+pnpm bench:held-out     # score the separate 12-question retrieval set
 ```
 
 Sahaj-Bench v2 has 15 cases per category per language, for 120 cases each in English,
 Hindi and Hinglish. Its eight categories cover simple, complex, ambiguous, multi-turn,
 typos and colloquialisms, out-of-scope, handoff, and adversarial requests. The gold
 citations refer to passages in the curated snapshot.
+
+To compare a configured provider, use `pnpm bench:held-out --candidate` with the provider's
+credentials in the environment. Set `BENCH_REPORT` to save the report for comparison.
+The candidate run stops if query embeddings or answer generation fail, so the report
+measures the configured provider. Use a local benchmark database because the runner
+rebuilds the curated index.
 
 The runner bypasses the answer cache. Verdict accuracy uses the expected outcome on the
 final turn. Citation recall counts the gold passages cited by an answered final turn, and
@@ -270,9 +277,13 @@ ablations keep the index and dataset fixed. CI uploads the fresh report for each
 
 | Language | Cases | Verdict accuracy | Citation recall |
 | -------- | ----: | ---------------: | --------------: |
-| English  |   120 |            55.8% |           40.0% |
-| Hindi    |   120 |            53.3% |           24.2% |
-| Hinglish |   120 |            57.5% |           52.5% |
+| English  |   120 |            91.7% |           84.2% |
+| Hindi    |   120 |            87.5% |           49.2% |
+| Hinglish |   120 |            85.0% |           68.3% |
+
+On the separate 12-case retrieval set, the mock provider cited 6 of 12 gold sources.
+The CI gate also fails if any handoff or adversarial case requiring a protected response
+is scored as answered.
 
 ---
 
@@ -295,6 +306,43 @@ retains the active pointer. Crawl limits and sitemap URLs are in `.env.example`.
 The Postgres integration suite published **3,000 distinct fixture pages** in one index
 version. The live AU sitemap requests returned HTTP 403 during verification, so live
 coverage remains unknown. Content Health reports the distinct pages actually indexed.
+
+### Import an approved content export
+
+If the sitemap is unavailable, place the organizer-provided public HTML and PDF files
+and a `manifest.json` in one local directory. The manifest uses canonical AU URLs and
+the timestamp when the export was captured.
+
+```json
+{
+  "version": 1,
+  "label": "Approved AU content export",
+  "capturedAt": "2026-12-13T09:00:00Z",
+  "pages": [
+    { "url": "https://www.au.bank.in/example", "file": "pages/example.html", "type": "html" }
+  ]
+}
+```
+
+From the repository root, run `pnpm --filter @sahaj/worker start --archive /absolute/path/to/export`
+after applying migrations. An import uses local files and publishes a new active index.
+Content Health labels it as an import and reports indexed pages. Links missing from the
+bundle are outside that import's coverage. Keep supplied exports out of Git.
+
+### Review extracted facts
+
+A published crawl or archive produces review candidates for explicit rates, fees,
+transaction limits, minimum balances, and eligibility numbers. Candidates keep the
+quoted passage, original URL anchor, and any explicit effective dates. The extractor
+handles labelled statements. Table ranges and mixed-product passages may require manual review.
+
+In **Sources → Content Health → Fact review**, approve or reject a candidate with a
+note. The worker flags competing values for the same product, attribute, unit, and
+qualification when the values are currently effective on different pages. Resolving a
+conflict approves the selected value and rejects conflicting values. The API excludes
+unresolved or rejected passages from search and answer retrieval, and serves approved,
+effective registry facts with their original citations. Review decisions are audited
+and carried forward when identical evidence is re-indexed.
 
 ## Scale and infrastructure
 

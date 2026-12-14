@@ -1,3 +1,4 @@
+import { registerFactReviewRoutes } from "./facts";
 import { registerCrawlRoutes } from "./crawl";
 import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
@@ -17,7 +18,7 @@ import { AppError } from "../lib/errors";
 import { reindexCorpus, rollbackIndex } from "../services/corpus-index";
 import { getLastBenchmark, isBenchmarkRunning, runBenchmark } from "../services/eval-runner";
 import { listGaps } from "../services/gaps";
-import { activeCrawl, listLiveSources } from "../services/live-sources";
+import { activeCrawl, listLiveSources, liveFactCount } from "../services/live-sources";
 import { metricsSnapshot } from "../services/metrics";
 import { classifyIntent } from "../services/intent";
 import { normalizeQuery } from "../services/normalize";
@@ -34,6 +35,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
   });
 
   registerCrawlRoutes(app);
+  registerFactReviewRoutes(app);
 
   app.get("/v1/admin/overview", async () => {
     const indexVersion = await getIndexVersion();
@@ -60,7 +62,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
               asOfLabel: crawl.finished.toISOString().slice(0, 10),
               pages: live.length,
               chunks: live.reduce((total, page) => total + page.chunks, 0),
-              facts: 0,
+              facts: await liveFactCount(crawl.version),
             }
           : {
               version: CORPUS_VERSION,

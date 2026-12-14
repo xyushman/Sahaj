@@ -1,5 +1,7 @@
 import { ai, embeddingModelId } from "@sahaj/api/ai";
 import pg from "pg";
+import { parseArgs } from "node:util";
+import { importContentArchive, openContentArchive } from "./archive";
 import { runCrawlQueueOnce, type CrawlConfig } from "./crawl";
 import { AU_HOSTS, AU_SITEMAP, normalizeUrl } from "./discovery";
 
@@ -44,23 +46,33 @@ process.once("SIGINT", stop);
 process.once("SIGTERM", stop);
 
 const pollMs = numberSetting("CRAWL_POLL_MS", 5_000, 100);
-const once = process.argv.includes("--once");
-console.log("[crawler] worker started");
+const { values } = parseArgs({
+  options: { once: { type: "boolean" }, archive: { type: "string" } },
+});
+const once = values.once;
 try {
-  do {
-    try {
-      await runCrawlQueueOnce(pool, config);
-    } catch (error) {
-      console.error("[crawler] queue error:", error);
-      if (once) process.exitCode = 1;
-    }
-    if (!once && !stopping) {
-      await new Promise<void>((resolve) => {
-        wake = resolve;
-        timer = setTimeout(resolve, pollMs);
-      });
-    }
-  } while (!once && !stopping);
+  if (values.archive) {
+    const archive = await openContentArchive(values.archive, config.maxPages);
+    const result = await importContentArchive(pool, config, archive);
+    console.log(JSON.stringify(result));
+    if (result.status !== "succeeded") process.exitCode = 1;
+  } else {
+    console.log("[crawler] worker started");
+    do {
+      try {
+        await runCrawlQueueOnce(pool, config);
+      } catch (error) {
+        console.error("[crawler] queue error:", error);
+        if (once) process.exitCode = 1;
+      }
+      if (!once && !stopping) {
+        await new Promise<void>((resolve) => {
+          wake = resolve;
+          timer = setTimeout(resolve, pollMs);
+        });
+      }
+    } while (!once && !stopping);
+  }
 } finally {
   await pool.end();
 }
