@@ -192,6 +192,22 @@ RERANK_PROVIDER=none      # none | mock | bedrock
 If a real provider is selected without a key, the API logs a warning and falls back to `mock`
 instead of breaking local dev.
 
+### Prove the adapters without a key
+
+`pnpm prove:provider` starts a local OpenAI-compatible server, points the API at it, and checks the
+real adapter path end to end:
+
+- request shape and bearer auth on `/chat/completions`;
+- SSE parsing across CRLF line endings, keep-alive comments, a `data:` frame split mid-JSON across
+  TCP writes, empty deltas and a malformed payload;
+- the first verified segment reaching the client before generation finished;
+- streamed tokens reassembling to the verified segment, with no retraction;
+- the non-streaming path asking for JSON mode and parsing the whole document;
+- the embedding adapter behind a reindex (1024-d vectors) and at query time.
+
+It restores the curated index when it finishes. No network and no key: the base URL is `127.0.0.1`.
+What it does **not** prove is a hosted endpoint, or Gemini's own wire format.
+
 ### Unsloth kit
 
 `ai/` contains the full local-training path:
@@ -581,6 +597,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm load`                   | SSE load probe against `/v1/chat`            |
 | `pnpm qa:wide`                | Wide-screen layout QA over CDP               |
 | `pnpm prove:crawl`            | Crawl → publish → cite proof on a fixture    |
+| `pnpm prove:provider`         | Chat + embedding adapters against a local OpenAI-compatible fixture |
 
 Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7**.
 
