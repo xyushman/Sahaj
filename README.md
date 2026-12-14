@@ -310,8 +310,32 @@ embeddings. Crawl generations are staged before activation. A failed or truncate
 retains the active pointer. Crawl limits and sitemap URLs are in `.env.example`.
 
 The Postgres integration suite published **3,000 distinct fixture pages** in one index
-version. The live AU sitemap requests returned HTTP 403 during verification, so live
-coverage remains unknown. Content Health reports the distinct pages actually indexed.
+version. Content Health reports the distinct pages actually indexed.
+
+### Can this crawl AU today?
+
+`pnpm crawl:plan` answers that without touching the database. It fetches `robots.txt` and
+every configured sitemap, prints what it would index, writes nothing, and exits `2` when the
+answer is no.
+
+```json
+{
+  "sitemaps": [{ "url": "https://www.au.bank.in/sitemap-index.xml", "status": 403, "note": "HTTP 403" }],
+  "robots": { "url": "https://www.au.bank.in/robots.txt", "status": 429, "allowsRoot": false, "allowsAll": false },
+  "totalPages": 0,
+  "ready": false
+}
+```
+
+Measured on 14 Dec 2026: `robots.txt` is public and permissive (`User-agent: *` / `Allow: /`,
+with `/sample-homepage` disallowed), so the crawler is rule-compliant. Both
+`/sitemap-index.xml` and `/sitemap.xml` return **403** to a plain HTTPS client that identifies
+itself, and repeated automated fetches of `robots.txt` earned a **429**. The block is edge bot
+protection, not a robots denial — which means the only correct move for this build is to stop
+and use an approved export rather than imitate a browser.
+
+Live coverage is therefore unknown and stated as unknown. The 19-page curated snapshot is
+what every answer, citation and benchmark number in this repository is measured on.
 
 ### Import an approved content export
 

@@ -14,6 +14,7 @@
     "dev:widget": "turbo run dev --filter=@sahaj/widget",
     "dev:admin": "turbo run dev --filter=@sahaj/admin",
     "dev:worker": "turbo run dev --filter=@sahaj/worker",
+    "crawl:plan": "pnpm --filter @sahaj/worker plan",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "vitest run",

@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import { importContentArchive, openContentArchive } from "./archive";
 import { runCrawlQueueOnce, type CrawlConfig } from "./crawl";
 import { AU_HOSTS, AU_SITEMAP, normalizeUrl } from "./discovery";
+import { planCrawl } from "./plan";
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL ?? "postgres://sahaj:sahaj@localhost:5432/sahaj",
@@ -47,11 +48,15 @@ process.once("SIGTERM", stop);
 
 const pollMs = numberSetting("CRAWL_POLL_MS", 5_000, 100);
 const { values } = parseArgs({
-  options: { once: { type: "boolean" }, archive: { type: "string" } },
+  options: { once: { type: "boolean" }, archive: { type: "string" }, plan: { type: "boolean" } },
 });
 const once = values.once;
 try {
-  if (values.archive) {
+  if (values.plan) {
+    const plan = await planCrawl(sitemaps, { maxPages: config.maxPages });
+    console.log(JSON.stringify(plan, null, 2));
+    if (!plan.ready) process.exitCode = 2;
+  } else if (values.archive) {
     const archive = await openContentArchive(values.archive, config.maxPages);
     const result = await importContentArchive(pool, config, archive);
     console.log(JSON.stringify(result));
