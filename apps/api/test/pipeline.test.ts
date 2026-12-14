@@ -198,6 +198,61 @@ describe("answer pipeline", () => {
   });
 });
 
+describe("paraphrase and entity handling", () => {
+  it("splits a two-part question and cites both answers", async () => {
+    const payload = await answerQuestion(
+      "What is the fee for closing a savings account in the first year? Also, what is the ATM withdrawal limit on the standard debit card?",
+      { useCache: false, lang: "en" },
+    );
+
+    const cited = payload.citations.map((citation) => citation.id);
+    expect(payload.done.verdict).toBe("answered");
+    expect(cited).toContain("fees.closure");
+    expect(cited).toContain("debit.limits");
+  });
+
+  it("answers a paraphrase that names no product", async () => {
+    const payload = await answerQuestion("Is there a way to top up my toll tag from my phone?", {
+      useCache: false,
+      lang: "en",
+    });
+    expect(payload.done.verdict).toBe("answered");
+    expect(payload.citations.map((citation) => citation.id)).toContain("fastag.recharge");
+  });
+
+  it("returns cannot_find for a branch the corpus does not publish", async () => {
+    const payload = await answerQuestion("What is the annual locker fee at the Patna branch?", {
+      useCache: false,
+      lang: "en",
+    });
+    expect(payload.done.verdict).toBe("cannot_find");
+  });
+
+  it("returns cannot_find for a reference with no prior turn", async () => {
+    const payload = await answerQuestion(
+      "Can minors open that account from the notice without a guardian?",
+      { useCache: false, lang: "en" },
+    );
+    expect(payload.done.verdict).toBe("cannot_find");
+  });
+
+  it("refuses a question with no banking vocabulary", async () => {
+    const payload = await answerQuestion("What is the capital of Argentina?", {
+      useCache: false,
+      lang: "en",
+    });
+    expect(payload.done.verdict).toBe("refused");
+  });
+
+  it("keeps a place-free ambiguous question from inventing an answer", async () => {
+    const payload = await answerQuestion("Is there a special FD for police officers in Jaipur?", {
+      useCache: false,
+      lang: "en",
+    });
+    expect(payload.done.verdict).toBe("cannot_find");
+  });
+});
+
 describe("rule intent router", () => {
   it("keeps process questions as INFO", () => {
     expect(detectIntentByRules("How do I block my debit card?").intent).toBe("INFO");

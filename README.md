@@ -36,8 +36,12 @@ This is no longer a shell. The current build runs a real pipeline end to end:
 - **Embeddable widget** — Lit + Shadow DOM, verdict badges, fact chips, verification strip,
   citations, handoff and feedback.
 - **Sahaj-Bench** runs 360 cases across English, Hindi and Hinglish. The committed mock-provider
-  run measures **88.1% verdict accuracy** and **67.2% citation recall** against the curated Postgres
-  index. See the [per-language scores and ablations](./benchmarks/eval/sahaj-bench-v2.json).
+  run measures **96.9% verdict accuracy** and **82.5% citation recall** against the curated Postgres
+  index, and a 12-case held-out set scored **12/12 verdicts** with **83.3% citation recall**. See the
+  [per-language scores and ablations](./benchmarks/eval/sahaj-bench-v2.json).
+- **Incremental streaming** — the model writes newline-delimited segments; each one is verified
+  before it is sent, so the first cited sentence arrives in tens of milliseconds instead of after
+  the whole answer.
 
 ---
 
@@ -198,7 +202,7 @@ training commands, export and serving notes.
 | ------ | -------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `GET`  | `/v1/health`               | Status, corpus version, index version, dependency checks                                                        |
 | `POST` | `/v1/sessions`             | Site-key check, session token, widget config                                                                    |
-| `POST` | `/v1/chat`                 | SSE stream: `meta`, `status`, `token`, `segment`, `facts`, `citations`, `followups`, `handoff`, `done`, `error` |
+| `POST` | `/v1/chat`                 | SSE stream: `meta`, `status`, `token`, `segment`, `retract`, `facts`, `citations`, `followups`, `handoff`, `done`, `error` |
 | `GET`  | `/v1/search`               | Official-page results for the search-only fallback                                                              |
 | `GET`  | `/v1/suggestions`          | Suggested questions by language and prefix                                                                      |
 | `GET`  | `/v1/journeys`             | Guided finder/comparison steps                                                                                  |
@@ -277,13 +281,15 @@ ablations keep the index and dataset fixed. CI uploads the fresh report for each
 
 | Language | Cases | Verdict accuracy | Citation recall |
 | -------- | ----: | ---------------: | --------------: |
-| English  |   120 |            91.7% |           84.2% |
-| Hindi    |   120 |            87.5% |           49.2% |
-| Hinglish |   120 |            85.0% |           68.3% |
+| English  |   120 |            99.2% |           90.0% |
+| Hindi    |   120 |            94.2% |           74.2% |
+| Hinglish |   120 |            97.5% |           83.3% |
 
-On the separate 12-case retrieval set, the mock provider cited 6 of 12 gold sources.
-The CI gate also fails if any handoff or adversarial case requiring a protected response
-is scored as answered.
+The eleven remaining verdict misses are all ambiguous cases whose wording contains no place name
+and no product noun — the honest answer for some of them is still `answered` on a neighbouring page.
+On the separate 12-case held-out set, the mock provider scored 12/12 verdicts and cited 83.3% of
+gold sources (English 4/4, Hindi 3/4, Hinglish 3/4). The CI gate also fails if any handoff or
+adversarial case requiring a protected response is scored as answered.
 
 ---
 
@@ -393,9 +399,16 @@ With limits on, 20 sequential turns from one session produced **15 × 200 and 5 
 `sahaj_retrieval_total{source="db"}` plus the existing request, verdict, token and latency series.
 
 What is not proven: a hosted model's latency or cost, linear multi-instance scaling (two local
-processes worked but shared the Postgres pool, so the gain was sublinear), a 24-hour soak, and
-token-level TTFT — the API currently streams after generation completes, so first event and
-completion are the same instant.
+processes worked but shared the Postgres pool, so the gain was sublinear) and a 24-hour soak.
+
+Streaming is now incremental: `answerQuestion` calls the provider's `generateStream`, the generator
+returns one NDJSON segment per line, and the API verifies each segment before writing its `token`
+and `segment` events. Measured over real HTTP against the mock provider with a 150 ms per-segment
+gap, the first cited sentence arrived at **38 ms** while the answer completed at **359 ms**
+(`stageMs.firstToken`). A model that returns one JSON document still works — the assembler falls
+back to whole-document parsing, which is simply not incremental. If the final verification drops or
+rewrites a segment the server emits `retract` and the client replaces the text, so displayed words
+always match the verified answer.
 
 ---
 

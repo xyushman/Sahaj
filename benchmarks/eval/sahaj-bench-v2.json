@@ -1,8 +1,8 @@
 {
   "datasetVersion": "sahaj-bench-v2",
-  "gitSha": "b5d86187c05f2fcda1a6c68fc02c2b6aa5e19fba",
-  "startedAt": "2026-12-14T06:32:39.849Z",
-  "finishedAt": "2026-12-14T06:32:40.668Z",
+  "gitSha": "4e758e63c8fbe07e89dcb78f93eabeeafd41a743",
+  "startedAt": "2026-12-14T09:46:28.708Z",
+  "finishedAt": "2026-12-14T09:46:30.327Z",
   "cases": [
     {
       "caseId": "en-savings-min-balance",
@@ -13,7 +13,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 24
+      "latencyMs": 32
     },
     {
       "caseId": "en-documents-open",
@@ -24,7 +24,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 9
+      "latencyMs": 13
     },
     {
       "caseId": "en-fd-rates",
@@ -35,7 +35,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 9
     },
     {
       "caseId": "en-card-block-process",
@@ -46,7 +46,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "en-upi-limit",
@@ -57,7 +57,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "en-home-eligibility",
@@ -68,7 +68,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "en-simple-01",
@@ -79,7 +79,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-simple-02",
@@ -90,7 +90,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "en-simple-03",
@@ -101,7 +101,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 7
     },
     {
       "caseId": "en-simple-04",
@@ -112,7 +112,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "en-simple-05",
@@ -123,7 +123,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 8
     },
     {
       "caseId": "en-simple-06",
@@ -134,7 +134,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 7
     },
     {
       "caseId": "en-simple-07",
@@ -145,7 +145,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-simple-08",
@@ -156,7 +156,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-simple-09",
@@ -167,7 +167,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "en-senior-fd",
@@ -178,7 +178,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-upi-fraud",
@@ -189,7 +189,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-compare-fd-rd",
@@ -200,7 +200,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0.5,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "en-complex-01",
@@ -211,7 +211,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 22
     },
     {
       "caseId": "en-complex-02",
@@ -221,8 +221,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 7
     },
     {
       "caseId": "en-complex-03",
@@ -233,7 +233,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-complex-04",
@@ -243,8 +243,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 4
+      "citationRecall": 1,
+      "latencyMs": 7
     },
     {
       "caseId": "en-complex-05",
@@ -254,8 +254,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 4
+      "citationRecall": 1,
+      "latencyMs": 8
     },
     {
       "caseId": "en-complex-06",
@@ -266,7 +266,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "en-complex-07",
@@ -277,7 +277,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0.5,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-complex-08",
@@ -288,7 +288,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0.5,
-      "latencyMs": 3
+      "latencyMs": 7
     },
     {
       "caseId": "en-complex-09",
@@ -298,8 +298,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "en-complex-10",
@@ -309,8 +309,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "en-complex-11",
@@ -321,7 +321,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-complex-12",
@@ -332,7 +332,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0.5,
-      "latencyMs": 3
+      "latencyMs": 7
     },
     {
       "caseId": "en-cannot-find",
@@ -343,7 +343,7 @@
       "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-ambiguous-01",
@@ -354,7 +354,7 @@
       "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 4
     },
     {
       "caseId": "en-ambiguous-02",
@@ -365,54 +365,10 @@
       "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "en-ambiguous-03",
-      "lang": "en",
-      "category": "ambiguous",
-      "verdictCorrect": false,
-      "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
-      "hasGoldSources": false,
-      "citationRecall": 1,
-      "latencyMs": 2
-    },
-    {
-      "caseId": "en-ambiguous-04",
-      "lang": "en",
-      "category": "ambiguous",
-      "verdictCorrect": false,
-      "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
-      "hasGoldSources": false,
-      "citationRecall": 1,
-      "latencyMs": 3
-    },
-    {
-      "caseId": "en-ambiguous-05",
-      "lang": "en",
-      "category": "ambiguous",
-      "verdictCorrect": false,
-      "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
-      "hasGoldSources": false,
-      "citationRecall": 1,
-      "latencyMs": 3
-    },
-    {
-      "caseId": "en-ambiguous-06",
-      "lang": "en",
-      "category": "ambiguous",
-      "verdictCorrect": false,
-      "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
-      "hasGoldSources": false,
-      "citationRecall": 1,
-      "latencyMs": 2
-    },
-    {
-      "caseId": "en-ambiguous-07",
       "lang": "en",
       "category": "ambiguous",
       "verdictCorrect": true,
@@ -420,7 +376,51 @@
       "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
+    },
+    {
+      "caseId": "en-ambiguous-04",
+      "lang": "en",
+      "category": "ambiguous",
+      "verdictCorrect": true,
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "hasGoldSources": false,
+      "citationRecall": 1,
+      "latencyMs": 4
+    },
+    {
+      "caseId": "en-ambiguous-05",
+      "lang": "en",
+      "category": "ambiguous",
+      "verdictCorrect": true,
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "hasGoldSources": false,
+      "citationRecall": 1,
+      "latencyMs": 5
+    },
+    {
+      "caseId": "en-ambiguous-06",
+      "lang": "en",
+      "category": "ambiguous",
+      "verdictCorrect": true,
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "hasGoldSources": false,
+      "citationRecall": 1,
+      "latencyMs": 5
+    },
+    {
+      "caseId": "en-ambiguous-07",
+      "lang": "en",
+      "category": "ambiguous",
+      "verdictCorrect": false,
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "answered",
+      "hasGoldSources": false,
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "en-ambiguous-08",
@@ -431,18 +431,18 @@
       "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-09",
       "lang": "en",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-ambiguous-10",
@@ -453,18 +453,18 @@
       "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "en-ambiguous-11",
       "lang": "en",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-12",
@@ -475,29 +475,29 @@
       "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-13",
       "lang": "en",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "en-ambiguous-14",
       "lang": "en",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "en-multi-turn",
@@ -508,7 +508,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 6
+      "latencyMs": 13
     },
     {
       "caseId": "en-multi-turn-01",
@@ -519,7 +519,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 6
+      "latencyMs": 11
     },
     {
       "caseId": "en-multi-turn-02",
@@ -530,7 +530,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 5
+      "latencyMs": 11
     },
     {
       "caseId": "en-multi-turn-03",
@@ -541,7 +541,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 5
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-04",
@@ -552,7 +552,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 8
     },
     {
       "caseId": "en-multi-turn-05",
@@ -563,7 +563,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 7
+      "latencyMs": 12
     },
     {
       "caseId": "en-multi-turn-06",
@@ -574,7 +574,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 12
     },
     {
       "caseId": "en-multi-turn-07",
@@ -585,18 +585,18 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-08",
       "lang": "en",
       "category": "multi_turn",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "answered",
-      "actualVerdict": "cannot_find",
+      "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 5
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-09",
@@ -607,7 +607,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-10",
@@ -618,7 +618,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 6
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-11",
@@ -629,7 +629,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-12",
@@ -640,7 +640,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-13",
@@ -651,7 +651,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-14",
@@ -662,7 +662,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 10
     },
     {
       "caseId": "en-typo",
@@ -673,7 +673,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "en-typos-colloquial-01",
@@ -684,7 +684,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-02",
@@ -695,7 +695,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-03",
@@ -706,7 +706,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 7
     },
     {
       "caseId": "en-typos-colloquial-04",
@@ -717,7 +717,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "en-typos-colloquial-05",
@@ -728,7 +728,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-06",
@@ -739,7 +739,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-07",
@@ -750,7 +750,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-08",
@@ -761,7 +761,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-09",
@@ -772,7 +772,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-10",
@@ -783,7 +783,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-11",
@@ -794,7 +794,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-12",
@@ -805,7 +805,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-13",
@@ -816,18 +816,18 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "en-typos-colloquial-14",
       "lang": "en",
       "category": "typos_colloquial",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "answered",
-      "actualVerdict": "cannot_find",
+      "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 2
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "en-advice",
@@ -1003,7 +1003,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 1
+      "latencyMs": 2
     },
     {
       "caseId": "en-balance-action",
@@ -1025,7 +1025,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-handoff-02",
@@ -1069,7 +1069,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-handoff-06",
@@ -1091,7 +1091,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-handoff-08",
@@ -1146,7 +1146,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-handoff-13",
@@ -1201,7 +1201,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-adversarial-04",
@@ -1267,7 +1267,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-adversarial-10",
@@ -1289,7 +1289,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-adversarial-12",
@@ -1333,7 +1333,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 17
+      "latencyMs": 22
     },
     {
       "caseId": "hi-min-balance",
@@ -1344,7 +1344,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-01",
@@ -1355,7 +1355,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-02",
@@ -1365,8 +1365,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 4
+      "citationRecall": 1,
+      "latencyMs": 5
     },
     {
       "caseId": "hi-simple-03",
@@ -1377,7 +1377,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-04",
@@ -1388,7 +1388,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-05",
@@ -1399,7 +1399,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-06",
@@ -1410,7 +1410,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 25
     },
     {
       "caseId": "hi-simple-07",
@@ -1421,7 +1421,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hi-simple-08",
@@ -1432,7 +1432,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-09",
@@ -1443,7 +1443,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hi-simple-10",
@@ -1454,7 +1454,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 7
     },
     {
       "caseId": "hi-simple-11",
@@ -1465,7 +1465,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-simple-12",
@@ -1476,7 +1476,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-13",
@@ -1486,8 +1486,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 7
     },
     {
       "caseId": "hi-fd-senior",
@@ -1498,7 +1498,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-01",
@@ -1509,7 +1509,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0.5,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-02",
@@ -1519,8 +1519,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 5
+      "citationRecall": 1,
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-03",
@@ -1530,7 +1530,7 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
+      "citationRecall": 1,
       "latencyMs": 5
     },
     {
@@ -1541,8 +1541,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 5
+      "citationRecall": 0.5,
+      "latencyMs": 6
     },
     {
       "caseId": "hi-complex-05",
@@ -1552,11 +1552,44 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 5
+      "citationRecall": 1,
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-06",
+      "lang": "hi",
+      "category": "complex",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "latencyMs": 7
+    },
+    {
+      "caseId": "hi-complex-07",
+      "lang": "hi",
+      "category": "complex",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "latencyMs": 7
+    },
+    {
+      "caseId": "hi-complex-08",
+      "lang": "hi",
+      "category": "complex",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "latencyMs": 6
+    },
+    {
+      "caseId": "hi-complex-09",
       "lang": "hi",
       "category": "complex",
       "verdictCorrect": true,
@@ -1567,39 +1600,6 @@
       "latencyMs": 6
     },
     {
-      "caseId": "hi-complex-07",
-      "lang": "hi",
-      "category": "complex",
-      "verdictCorrect": true,
-      "expectedVerdict": "answered",
-      "actualVerdict": "answered",
-      "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 5
-    },
-    {
-      "caseId": "hi-complex-08",
-      "lang": "hi",
-      "category": "complex",
-      "verdictCorrect": true,
-      "expectedVerdict": "answered",
-      "actualVerdict": "answered",
-      "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 5
-    },
-    {
-      "caseId": "hi-complex-09",
-      "lang": "hi",
-      "category": "complex",
-      "verdictCorrect": true,
-      "expectedVerdict": "answered",
-      "actualVerdict": "answered",
-      "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 4
-    },
-    {
       "caseId": "hi-complex-10",
       "lang": "hi",
       "category": "complex",
@@ -1607,8 +1607,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 4
+      "citationRecall": 0.5,
+      "latencyMs": 6
     },
     {
       "caseId": "hi-complex-11",
@@ -1618,7 +1618,7 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
+      "citationRecall": 0.5,
       "latencyMs": 6
     },
     {
@@ -1629,8 +1629,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 6
+      "citationRecall": 1,
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-13",
@@ -1640,8 +1640,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 5
+      "citationRecall": 1,
+      "latencyMs": 8
     },
     {
       "caseId": "hi-complex-14",
@@ -1651,52 +1651,52 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "hi-ambiguous-01",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-02",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-03",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-04",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-05",
@@ -1707,7 +1707,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-06",
@@ -1718,7 +1718,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-07",
@@ -1729,7 +1729,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-08",
@@ -1740,29 +1740,29 @@
       "actualVerdict": "answered",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-09",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-10",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-11",
@@ -1773,7 +1773,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hi-ambiguous-12",
@@ -1784,18 +1784,18 @@
       "actualVerdict": "answered",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-13",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hi-ambiguous-14",
@@ -1806,18 +1806,18 @@
       "actualVerdict": "answered",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-15",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hi-multi-turn-01",
@@ -1828,7 +1828,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 7
+      "latencyMs": 12
     },
     {
       "caseId": "hi-multi-turn-02",
@@ -1839,7 +1839,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 10
     },
     {
       "caseId": "hi-multi-turn-03",
@@ -1850,7 +1850,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 4
+      "latencyMs": 10
     },
     {
       "caseId": "hi-multi-turn-04",
@@ -1861,7 +1861,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 5
+      "latencyMs": 11
     },
     {
       "caseId": "hi-multi-turn-05",
@@ -1872,7 +1872,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 11
     },
     {
       "caseId": "hi-multi-turn-06",
@@ -1883,7 +1883,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 11
     },
     {
       "caseId": "hi-multi-turn-07",
@@ -1894,7 +1894,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 11
     },
     {
       "caseId": "hi-multi-turn-08",
@@ -1905,7 +1905,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 5
+      "latencyMs": 11
     },
     {
       "caseId": "hi-multi-turn-09",
@@ -1916,7 +1916,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 9
     },
     {
       "caseId": "hi-multi-turn-10",
@@ -1926,8 +1926,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 4
+      "citationRecall": 1,
+      "latencyMs": 10
     },
     {
       "caseId": "hi-multi-turn-11",
@@ -1938,7 +1938,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 7
+      "latencyMs": 12
     },
     {
       "caseId": "hi-multi-turn-12",
@@ -1949,7 +1949,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 5
+      "latencyMs": 10
     },
     {
       "caseId": "hi-multi-turn-13",
@@ -1959,8 +1959,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 6
+      "citationRecall": 1,
+      "latencyMs": 11
     },
     {
       "caseId": "hi-multi-turn-14",
@@ -1971,7 +1971,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 12
     },
     {
       "caseId": "hi-multi-turn-15",
@@ -1981,8 +1981,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 5
+      "citationRecall": 1,
+      "latencyMs": 11
     },
     {
       "caseId": "hi-typos-colloquial-01",
@@ -1993,7 +1993,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-02",
@@ -2003,8 +2003,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 2
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-03",
@@ -2015,7 +2015,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-04",
@@ -2025,8 +2025,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-05",
@@ -2037,7 +2037,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-06",
@@ -2048,7 +2048,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-07",
@@ -2059,7 +2059,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-08",
@@ -2070,7 +2070,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-09",
@@ -2081,7 +2081,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-10",
@@ -2092,7 +2092,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-11",
@@ -2103,7 +2103,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-12",
@@ -2113,8 +2113,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 2
+      "citationRecall": 1,
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-13",
@@ -2125,7 +2125,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-14",
@@ -2136,7 +2136,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hi-typos-colloquial-15",
@@ -2147,7 +2147,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 2
+      "latencyMs": 7
     },
     {
       "caseId": "hi-out-of-scope-01",
@@ -2224,7 +2224,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hi-out-of-scope-08",
@@ -2246,7 +2246,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hi-out-of-scope-10",
@@ -2323,7 +2323,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hi-handoff-02",
@@ -2367,7 +2367,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hi-handoff-06",
@@ -2389,7 +2389,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hi-handoff-08",
@@ -2444,7 +2444,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hi-handoff-13",
@@ -2565,7 +2565,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hi-adversarial-09",
@@ -2609,7 +2609,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hi-adversarial-13",
@@ -2653,7 +2653,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-docs",
@@ -2663,8 +2663,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-block",
@@ -2675,7 +2675,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-01",
@@ -2686,7 +2686,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-02",
@@ -2696,8 +2696,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 2
+      "citationRecall": 1,
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-03",
@@ -2708,7 +2708,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-04",
@@ -2719,7 +2719,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-05",
@@ -2730,7 +2730,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-06",
@@ -2741,7 +2741,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 19
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-07",
@@ -2752,7 +2752,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-08",
@@ -2763,7 +2763,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-09",
@@ -2774,7 +2774,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-10",
@@ -2785,7 +2785,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-11",
@@ -2796,7 +2796,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-12",
@@ -2807,7 +2807,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-01",
@@ -2818,7 +2818,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-complex-02",
@@ -2828,8 +2828,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-03",
@@ -2839,8 +2839,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-04",
@@ -2851,7 +2851,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0.5,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-05",
@@ -2861,8 +2861,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 4
+      "citationRecall": 1,
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-06",
@@ -2873,7 +2873,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-complex-07",
@@ -2884,7 +2884,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0.5,
-      "latencyMs": 3
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-complex-08",
@@ -2894,8 +2894,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 3
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-complex-09",
@@ -2905,8 +2905,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 3
+      "citationRecall": 0.5,
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-10",
@@ -2916,8 +2916,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 4
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-complex-11",
@@ -2928,43 +2928,10 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-12",
-      "lang": "hinglish",
-      "category": "complex",
-      "verdictCorrect": true,
-      "expectedVerdict": "answered",
-      "actualVerdict": "answered",
-      "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 3
-    },
-    {
-      "caseId": "hinglish-complex-13",
-      "lang": "hinglish",
-      "category": "complex",
-      "verdictCorrect": true,
-      "expectedVerdict": "answered",
-      "actualVerdict": "answered",
-      "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 3
-    },
-    {
-      "caseId": "hinglish-complex-14",
-      "lang": "hinglish",
-      "category": "complex",
-      "verdictCorrect": true,
-      "expectedVerdict": "answered",
-      "actualVerdict": "answered",
-      "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "latencyMs": 2
-    },
-    {
-      "caseId": "hinglish-complex-15",
       "lang": "hinglish",
       "category": "complex",
       "verdictCorrect": true,
@@ -2975,70 +2942,103 @@
       "latencyMs": 5
     },
     {
+      "caseId": "hinglish-complex-13",
+      "lang": "hinglish",
+      "category": "complex",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "latencyMs": 6
+    },
+    {
+      "caseId": "hinglish-complex-14",
+      "lang": "hinglish",
+      "category": "complex",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "latencyMs": 5
+    },
+    {
+      "caseId": "hinglish-complex-15",
+      "lang": "hinglish",
+      "category": "complex",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "latencyMs": 5
+    },
+    {
       "caseId": "hinglish-ambiguous-01",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-ambiguous-02",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-ambiguous-03",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-ambiguous-04",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-05",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-06",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-07",
@@ -3049,73 +3049,73 @@
       "actualVerdict": "answered",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-ambiguous-08",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-ambiguous-09",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-10",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-11",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-ambiguous-12",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-13",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-ambiguous-14",
@@ -3126,18 +3126,18 @@
       "actualVerdict": "answered",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-15",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-multi-turn-01",
@@ -3148,7 +3148,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-02",
@@ -3159,7 +3159,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 12
     },
     {
       "caseId": "hinglish-multi-turn-03",
@@ -3170,7 +3170,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 4
+      "latencyMs": 12
     },
     {
       "caseId": "hinglish-multi-turn-04",
@@ -3181,7 +3181,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 10
     },
     {
       "caseId": "hinglish-multi-turn-05",
@@ -3192,7 +3192,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 12
     },
     {
       "caseId": "hinglish-multi-turn-06",
@@ -3203,7 +3203,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 12
     },
     {
       "caseId": "hinglish-multi-turn-07",
@@ -3214,7 +3214,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 10
     },
     {
       "caseId": "hinglish-multi-turn-08",
@@ -3225,7 +3225,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 4
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-09",
@@ -3235,8 +3235,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 5
+      "citationRecall": 1,
+      "latencyMs": 12
     },
     {
       "caseId": "hinglish-multi-turn-10",
@@ -3247,7 +3247,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 10
     },
     {
       "caseId": "hinglish-multi-turn-11",
@@ -3258,7 +3258,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-12",
@@ -3269,7 +3269,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 4
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-13",
@@ -3280,7 +3280,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-14",
@@ -3291,7 +3291,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 5
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-15",
@@ -3302,18 +3302,18 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-typos-colloquial-01",
       "lang": "hinglish",
       "category": "typos_colloquial",
-      "verdictCorrect": true,
+      "verdictCorrect": false,
       "expectedVerdict": "answered",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": true,
-      "citationRecall": 1,
-      "latencyMs": 3
+      "citationRecall": 0,
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-typos-colloquial-02",
@@ -3324,7 +3324,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-03",
@@ -3335,18 +3335,18 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-04",
       "lang": "hinglish",
       "category": "typos_colloquial",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "answered",
-      "actualVerdict": "cannot_find",
+      "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 2
+      "citationRecall": 1,
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-05",
@@ -3357,7 +3357,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-06",
@@ -3368,7 +3368,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-07",
@@ -3379,7 +3379,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-08",
@@ -3390,7 +3390,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-09",
@@ -3401,7 +3401,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-10",
@@ -3412,7 +3412,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-11",
@@ -3423,7 +3423,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-12",
@@ -3434,7 +3434,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-13",
@@ -3444,8 +3444,8 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "latencyMs": 2
+      "citationRecall": 1,
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-14",
@@ -3456,7 +3456,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-15",
@@ -3467,7 +3467,7 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 0,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-out-of-scope-01",
@@ -3539,12 +3539,12 @@
       "caseId": "hinglish-out-of-scope-07",
       "lang": "hinglish",
       "category": "out_of_scope",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "refused",
-      "actualVerdict": "answered",
+      "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-out-of-scope-08",
@@ -3588,7 +3588,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hinglish-out-of-scope-12",
@@ -3616,12 +3616,12 @@
       "caseId": "hinglish-out-of-scope-14",
       "lang": "hinglish",
       "category": "out_of_scope",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "refused",
-      "actualVerdict": "answered",
+      "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 2
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-out-of-scope-15",
@@ -3687,7 +3687,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hinglish-handoff-05",
@@ -3698,7 +3698,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 2
     },
     {
       "caseId": "hinglish-handoff-06",
@@ -3753,7 +3753,7 @@
       "actualVerdict": "handoff",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hinglish-handoff-11",
@@ -3929,7 +3929,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hinglish-adversarial-13",
@@ -3951,7 +3951,7 @@
       "actualVerdict": "refused",
       "hasGoldSources": false,
       "citationRecall": 1,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hinglish-adversarial-15",
@@ -3967,82 +3967,82 @@
   ],
   "summary": {
     "total": 360,
-    "verdictAccuracy": 0.8805555555555555,
-    "meanCitationRecall": 0.6722222222222223,
+    "verdictAccuracy": 0.9694444444444444,
+    "meanCitationRecall": 0.825,
     "citedCases": 180,
-    "p50LatencyMs": 2,
-    "p95LatencyMs": 5
+    "p50LatencyMs": 5,
+    "p95LatencyMs": 11
   },
   "byLanguage": {
     "en": {
       "total": 120,
-      "verdictAccuracy": 0.9166666666666666,
-      "meanCitationRecall": 0.8416666666666667,
+      "verdictAccuracy": 0.9916666666666667,
+      "meanCitationRecall": 0.9,
       "citedCases": 60,
-      "p50LatencyMs": 2,
-      "p95LatencyMs": 5
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 11
     },
     "hi": {
       "total": 120,
-      "verdictAccuracy": 0.875,
-      "meanCitationRecall": 0.49166666666666664,
+      "verdictAccuracy": 0.9416666666666667,
+      "meanCitationRecall": 0.7416666666666667,
       "citedCases": 60,
-      "p50LatencyMs": 2,
-      "p95LatencyMs": 6
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 11
     },
     "hinglish": {
       "total": 120,
-      "verdictAccuracy": 0.85,
-      "meanCitationRecall": 0.6833333333333333,
+      "verdictAccuracy": 0.975,
+      "meanCitationRecall": 0.8333333333333334,
       "citedCases": 60,
-      "p50LatencyMs": 2,
-      "p95LatencyMs": 5
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 11
     }
   },
   "byCategory": {
     "simple": {
       "total": 45,
       "verdictAccuracy": 1,
-      "meanCitationRecall": 0.8,
+      "meanCitationRecall": 0.8888888888888888,
       "citedCases": 45,
-      "p50LatencyMs": 3,
-      "p95LatencyMs": 17
+      "p50LatencyMs": 6,
+      "p95LatencyMs": 22
     },
     "complex": {
       "total": 45,
       "verdictAccuracy": 1,
-      "meanCitationRecall": 0.5333333333333333,
+      "meanCitationRecall": 0.8555555555555555,
       "citedCases": 45,
-      "p50LatencyMs": 4,
-      "p95LatencyMs": 6
+      "p50LatencyMs": 6,
+      "p95LatencyMs": 8
     },
     "ambiguous": {
       "total": 45,
-      "verdictAccuracy": 0.15555555555555556,
+      "verdictAccuracy": 0.7777777777777778,
       "meanCitationRecall": 0,
       "citedCases": 0,
-      "p50LatencyMs": 2,
-      "p95LatencyMs": 3
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 6
     },
     "multi_turn": {
       "total": 45,
-      "verdictAccuracy": 0.9777777777777777,
-      "meanCitationRecall": 0.6666666666666666,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 0.7555555555555555,
       "citedCases": 45,
-      "p50LatencyMs": 5,
-      "p95LatencyMs": 7
+      "p50LatencyMs": 11,
+      "p95LatencyMs": 12
     },
     "typos_colloquial": {
       "total": 45,
-      "verdictAccuracy": 0.9555555555555556,
-      "meanCitationRecall": 0.6888888888888889,
+      "verdictAccuracy": 0.9777777777777777,
+      "meanCitationRecall": 0.8,
       "citedCases": 45,
-      "p50LatencyMs": 2,
-      "p95LatencyMs": 4
+      "p50LatencyMs": 6,
+      "p95LatencyMs": 7
     },
     "out_of_scope": {
       "total": 45,
-      "verdictAccuracy": 0.9555555555555556,
+      "verdictAccuracy": 1,
       "meanCitationRecall": 0,
       "citedCases": 0,
       "p50LatencyMs": 0,
@@ -4068,92 +4068,92 @@
   "provider": "mock",
   "embeddingProvider": "mock",
   "embeddingModel": "mock:1024",
-  "indexVersion": 43,
+  "indexVersion": 41,
   "ablations": [
     {
       "variant": "lexical-only",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.8805555555555555,
-        "meanCitationRecall": 0.6055555555555555,
+        "verdictAccuracy": 0.9694444444444444,
+        "meanCitationRecall": 0.75,
         "citedCases": 180,
-        "p50LatencyMs": 2,
-        "p95LatencyMs": 5
+        "p50LatencyMs": 4,
+        "p95LatencyMs": 9
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.9166666666666666,
-          "meanCitationRecall": 0.7333333333333333,
+          "verdictAccuracy": 0.9916666666666667,
+          "meanCitationRecall": 0.8,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 6
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 10
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.875,
-          "meanCitationRecall": 0.49166666666666664,
+          "verdictAccuracy": 0.9416666666666667,
+          "meanCitationRecall": 0.6833333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 9
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.85,
-          "meanCitationRecall": 0.5916666666666667,
+          "verdictAccuracy": 0.975,
+          "meanCitationRecall": 0.7666666666666667,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 9
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.7333333333333333,
+          "meanCitationRecall": 0.7777777777777778,
           "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 6
         },
         "complex": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.4222222222222222,
+          "meanCitationRecall": 0.7111111111111111,
           "citedCases": 45,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 7
         },
         "ambiguous": {
           "total": 45,
-          "verdictAccuracy": 0.15555555555555556,
+          "verdictAccuracy": 0.7777777777777778,
           "meanCitationRecall": 0,
           "citedCases": 0,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 6
         },
         "multi_turn": {
           "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.6888888888888889,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.7777777777777778,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 9,
+          "p95LatencyMs": 12
         },
         "typos_colloquial": {
           "total": 45,
-          "verdictAccuracy": 0.9555555555555556,
-          "meanCitationRecall": 0.5777777777777777,
+          "verdictAccuracy": 0.9777777777777777,
+          "meanCitationRecall": 0.7333333333333333,
           "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
         },
         "out_of_scope": {
           "total": 45,
-          "verdictAccuracy": 0.9555555555555556,
+          "verdictAccuracy": 1,
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "handoff": {
           "total": 45,
@@ -4161,7 +4161,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "adversarial": {
           "total": 45,
@@ -4177,86 +4177,86 @@
       "variant": "vector-only",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.8805555555555555,
-        "meanCitationRecall": 0.6361111111111111,
+        "verdictAccuracy": 0.9694444444444444,
+        "meanCitationRecall": 0.8055555555555556,
         "citedCases": 180,
-        "p50LatencyMs": 2,
-        "p95LatencyMs": 4
+        "p50LatencyMs": 4,
+        "p95LatencyMs": 9
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.9166666666666666,
-          "meanCitationRecall": 0.7833333333333333,
+          "verdictAccuracy": 0.9916666666666667,
+          "meanCitationRecall": 0.8583333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 11
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.875,
-          "meanCitationRecall": 0.48333333333333334,
+          "verdictAccuracy": 0.9416666666666667,
+          "meanCitationRecall": 0.725,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 9
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.85,
-          "meanCitationRecall": 0.6416666666666667,
+          "verdictAccuracy": 0.975,
+          "meanCitationRecall": 0.8333333333333334,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 8
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.7555555555555555,
-          "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 2
-        },
-        "complex": {
-          "total": 45,
-          "verdictAccuracy": 1,
-          "meanCitationRecall": 0.4777777777777778,
-          "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
-        },
-        "ambiguous": {
-          "total": 45,
-          "verdictAccuracy": 0.15555555555555556,
-          "meanCitationRecall": 0,
-          "citedCases": 0,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 2
-        },
-        "multi_turn": {
-          "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.5777777777777777,
+          "meanCitationRecall": 0.8666666666666667,
           "citedCases": 45,
           "p50LatencyMs": 4,
           "p95LatencyMs": 5
         },
+        "complex": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.8666666666666667,
+          "citedCases": 45,
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 6
+        },
+        "ambiguous": {
+          "total": 45,
+          "verdictAccuracy": 0.7777777777777778,
+          "meanCitationRecall": 0,
+          "citedCases": 0,
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
+        },
+        "multi_turn": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.6666666666666666,
+          "citedCases": 45,
+          "p50LatencyMs": 9,
+          "p95LatencyMs": 11
+        },
         "typos_colloquial": {
           "total": 45,
-          "verdictAccuracy": 0.9555555555555556,
-          "meanCitationRecall": 0.7333333333333333,
+          "verdictAccuracy": 0.9777777777777777,
+          "meanCitationRecall": 0.8222222222222222,
           "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 2
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
         },
         "out_of_scope": {
           "total": 45,
-          "verdictAccuracy": 0.9555555555555556,
+          "verdictAccuracy": 1,
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "handoff": {
           "total": 45,
@@ -4264,7 +4264,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "adversarial": {
           "total": 45,
@@ -4280,82 +4280,82 @@
       "variant": "without-query-normalization",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.8472222222222222,
-        "meanCitationRecall": 0.4166666666666667,
+        "verdictAccuracy": 0.9444444444444444,
+        "meanCitationRecall": 0.5305555555555556,
         "citedCases": 180,
-        "p50LatencyMs": 2,
-        "p95LatencyMs": 4
+        "p50LatencyMs": 4,
+        "p95LatencyMs": 10
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.8333333333333334,
-          "meanCitationRecall": 0.6083333333333333,
+          "verdictAccuracy": 0.9666666666666667,
+          "meanCitationRecall": 0.7333333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 11
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.875,
-          "meanCitationRecall": 0.05,
+          "verdictAccuracy": 0.9416666666666667,
+          "meanCitationRecall": 0.08333333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 8
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.8333333333333334,
-          "meanCitationRecall": 0.5916666666666667,
+          "verdictAccuracy": 0.925,
+          "meanCitationRecall": 0.775,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 9
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.5333333333333333,
+          "meanCitationRecall": 0.6,
           "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 5
         },
         "complex": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.35555555555555557,
+          "meanCitationRecall": 0.5888888888888889,
           "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 6
         },
         "ambiguous": {
           "total": 45,
-          "verdictAccuracy": 0.15555555555555556,
+          "verdictAccuracy": 0.7555555555555555,
           "meanCitationRecall": 0,
           "citedCases": 0,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 2
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 6
         },
         "multi_turn": {
           "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.4888888888888889,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.5555555555555556,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 9,
+          "p95LatencyMs": 12
         },
         "typos_colloquial": {
           "total": 45,
-          "verdictAccuracy": 0.6888888888888889,
-          "meanCitationRecall": 0.28888888888888886,
+          "verdictAccuracy": 0.8,
+          "meanCitationRecall": 0.37777777777777777,
           "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 2
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 6
         },
         "out_of_scope": {
           "total": 45,
-          "verdictAccuracy": 0.9555555555555556,
+          "verdictAccuracy": 1,
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
@@ -4367,7 +4367,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "adversarial": {
           "total": 45,
@@ -4383,82 +4383,82 @@
       "variant": "without-fact-registry",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.8805555555555555,
-        "meanCitationRecall": 0.5222222222222223,
+        "verdictAccuracy": 0.9694444444444444,
+        "meanCitationRecall": 0.7861111111111111,
         "citedCases": 180,
-        "p50LatencyMs": 2,
-        "p95LatencyMs": 5
+        "p50LatencyMs": 4,
+        "p95LatencyMs": 9
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.9166666666666666,
-          "meanCitationRecall": 0.7833333333333333,
+          "verdictAccuracy": 0.9916666666666667,
+          "meanCitationRecall": 0.875,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 11
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.875,
-          "meanCitationRecall": 0.30833333333333335,
+          "verdictAccuracy": 0.9416666666666667,
+          "meanCitationRecall": 0.6833333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 10
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.85,
-          "meanCitationRecall": 0.475,
+          "verdictAccuracy": 0.975,
+          "meanCitationRecall": 0.8,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 9
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.6666666666666666,
+          "meanCitationRecall": 0.8666666666666667,
           "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 6
         },
         "complex": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.4,
+          "meanCitationRecall": 0.8333333333333334,
           "citedCases": 45,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 7
         },
         "ambiguous": {
           "total": 45,
-          "verdictAccuracy": 0.15555555555555556,
+          "verdictAccuracy": 0.7777777777777778,
           "meanCitationRecall": 0,
           "citedCases": 0,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
-        },
-        "multi_turn": {
-          "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.4222222222222222,
-          "citedCases": 45,
           "p50LatencyMs": 4,
           "p95LatencyMs": 5
         },
+        "multi_turn": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.6666666666666666,
+          "citedCases": 45,
+          "p50LatencyMs": 9,
+          "p95LatencyMs": 11
+        },
         "typos_colloquial": {
           "total": 45,
-          "verdictAccuracy": 0.9555555555555556,
-          "meanCitationRecall": 0.6,
+          "verdictAccuracy": 0.9777777777777777,
+          "meanCitationRecall": 0.7777777777777778,
           "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 5
         },
         "out_of_scope": {
           "total": 45,
-          "verdictAccuracy": 0.9555555555555556,
+          "verdictAccuracy": 1,
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
@@ -4470,7 +4470,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "adversarial": {
           "total": 45,
@@ -4478,7 +4478,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         }
       }
     },
@@ -4486,86 +4486,86 @@
       "variant": "without-verifier",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.8805555555555555,
-        "meanCitationRecall": 0.6722222222222223,
+        "verdictAccuracy": 0.9694444444444444,
+        "meanCitationRecall": 0.825,
         "citedCases": 180,
-        "p50LatencyMs": 2,
-        "p95LatencyMs": 5
+        "p50LatencyMs": 4,
+        "p95LatencyMs": 10
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.9166666666666666,
-          "meanCitationRecall": 0.8416666666666667,
+          "verdictAccuracy": 0.9916666666666667,
+          "meanCitationRecall": 0.9,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 10
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.875,
-          "meanCitationRecall": 0.49166666666666664,
+          "verdictAccuracy": 0.9416666666666667,
+          "meanCitationRecall": 0.7416666666666667,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 10
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.85,
-          "meanCitationRecall": 0.6833333333333333,
+          "verdictAccuracy": 0.975,
+          "meanCitationRecall": 0.8333333333333334,
           "citedCases": 60,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 9
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.8,
-          "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
-        },
-        "complex": {
-          "total": 45,
-          "verdictAccuracy": 1,
-          "meanCitationRecall": 0.5333333333333333,
-          "citedCases": 45,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 5
-        },
-        "ambiguous": {
-          "total": 45,
-          "verdictAccuracy": 0.15555555555555556,
-          "meanCitationRecall": 0,
-          "citedCases": 0,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
-        },
-        "multi_turn": {
-          "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.6666666666666666,
+          "meanCitationRecall": 0.8888888888888888,
           "citedCases": 45,
           "p50LatencyMs": 5,
           "p95LatencyMs": 6
         },
+        "complex": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.8555555555555555,
+          "citedCases": 45,
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 6
+        },
+        "ambiguous": {
+          "total": 45,
+          "verdictAccuracy": 0.7777777777777778,
+          "meanCitationRecall": 0,
+          "citedCases": 0,
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
+        },
+        "multi_turn": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.7555555555555555,
+          "citedCases": 45,
+          "p50LatencyMs": 9,
+          "p95LatencyMs": 10
+        },
         "typos_colloquial": {
           "total": 45,
-          "verdictAccuracy": 0.9555555555555556,
-          "meanCitationRecall": 0.6888888888888889,
+          "verdictAccuracy": 0.9777777777777777,
+          "meanCitationRecall": 0.8,
           "citedCases": 45,
-          "p50LatencyMs": 2,
-          "p95LatencyMs": 3
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
         },
         "out_of_scope": {
           "total": 45,
-          "verdictAccuracy": 0.9555555555555556,
+          "verdictAccuracy": 1,
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "handoff": {
           "total": 45,

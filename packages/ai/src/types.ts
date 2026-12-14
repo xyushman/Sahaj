@@ -23,6 +23,11 @@ export interface GenerationRequest {
   /** Facts rendered as "product / attribute: value [chunk_id]". Numbers must come from here. */
   facts?: string[];
   history?: ConversationTurn[];
+  /**
+   * How many retrieved chunks the answer should cover. Set by the caller when a
+   * request asks several things at once, so each part gets its own citation.
+   */
+  coverage?: number;
 }
 
 export interface GeneratedSegment {

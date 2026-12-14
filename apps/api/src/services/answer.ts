@@ -24,6 +24,7 @@ import { recordGap } from "./gaps";
 import { classifyIntent, detectIntentByRules, type IntentResult } from "./intent";
 import { resolveLang } from "./language";
 import { historyFor, rememberTurn, resolveFollowUp } from "./memory";
+import { isPlaceToken } from "./places";
 import { normalizeQuery } from "./normalize";
 import {
   recordCacheHit,
@@ -193,16 +194,63 @@ export async function answerQuestion(
   }
   recordRetrievalSource(retrieval.source);
 
-  // One unfamiliar word can be ordinary conversational phrasing. A wholly
-  // unfamiliar topic or a specific branch with missing terms needs evidence.
+  // One unfamiliar word can be ordinary conversational phrasing. Two unknown
+  // content words, or one unknown word in a branch-specific question, mean the
+  // request names something this index does not cover. The unknown-term check
+  // is language-aware, so it now applies to Hindi and Hinglish as well.
   const unknowns = retrieval.unknownTerms.length;
-  const branchSpecific = /\bbranch\b/iu.test(followUp.query);
-  const relevantTerms = normalizeQuery(followUp.query).expandedTokens.length;
+  const branchSpecific = /\b(branch|shakha|शाखा)\b/iu.test(followUp.query);
+  // Places are the one class of unknown word that really does mean "this index
+  // cannot answer": the corpus publishes no branch directory. Ordinary words a
+  // small corpus happens to lack (बुज़ुर्ग, toll tag) are paraphrases and must
+  // still retrieve.
+  const unknownSet = new Set(retrieval.unknownTerms);
+  const capitalizedUnknowns = [
+    ...new Set(rawMessage.match(/\b\p{Lu}[\p{L}]{2,}\b/gu) ?? []),
+  ]
+    .map((word) => word.toLowerCase())
+    .filter((word) => unknownSet.has(word));
+  const entityUnknowns = [
+    ...new Set([...retrieval.unknownTerms.filter(isPlaceToken), ...capitalizedUnknowns]),
+  ];
+  // "that account", "this card", "the notice" only mean something with a prior
+  // turn. Without one there is nothing to ground, whatever the retrieval found.
+  const unresolvedReference =
+    history.length === 0 &&
+    (/\b(that|these|those)\b|\bthis\b(?!\s+(?:page|website|site))/iu.test(followUp.query) ||
+      /\b(?:the|that)\s+(notice|pamphlet|envelope|promotion|poster|advert|advertisement|letter|message|offer)\b/iu.test(
+        followUp.query,
+      ));
+  const offTopic =
+    !SAFETY_QUERY.test(message) &&
+    !branchSpecific &&
+    unknowns >= 2 &&
+    retrieval.recognizedTerms.length === 0;
+
+  if (unresolvedReference) {
+    return cannotFind(
+      meta,
+      startedAt,
+      lang,
+      followUp.query,
+      retrieval,
+      "unresolved_reference",
+      !!options.evaluation,
+    );
+  }
+
+  if (offTopic) {
+    // Nothing in the question maps to AU's published vocabulary: this is not a
+    // banking question, so answer as out of scope rather than "not found".
+    recordVerdict("refused");
+    recordLatency(Date.now() - startedAt);
+    return refused(meta, startedAt, lang, "out_of_scope");
+  }
+
   if (
     !retrieval.chunks.length ||
-    (lang === "en" &&
-      !SAFETY_QUERY.test(message) &&
-      ((branchSpecific && unknowns > 0) || unknowns >= Math.max(2, Math.ceil(relevantTerms * 0.5))))
+    (!SAFETY_QUERY.test(message) &&
+      (entityUnknowns.length > 0 || (branchSpecific && unknowns > 0)))
   ) {
     return cannotFind(
       meta,
@@ -224,6 +272,9 @@ export async function answerQuestion(
     chunks: retrieval.chunks,
     facts: promptFacts,
     history: generationHistory,
+    ...(retrieval.parts.length > 1
+      ? { coverage: Math.min(4, retrieval.parts.length * 2) }
+      : {}),
   };
 
   // One context drives both the streaming checks and the final verification, so

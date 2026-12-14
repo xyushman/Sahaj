@@ -72,7 +72,8 @@ function englishSegments(req: GenerationRequest): GenerationResult["segments"] {
   const seen = new Set<string>();
 
   const comparison = /\b(compare|comparison|versus|vs|difference|differ)\b/i.test(req.message);
-  for (const chunk of req.chunks.slice(0, comparison ? 3 : 2)) {
+  const budget = Math.max(2, Math.min(req.coverage ?? (comparison ? 3 : 2), req.chunks.length));
+  for (const chunk of req.chunks.slice(0, budget)) {
     if (seen.has(chunk.id)) continue;
     const sentences = bestSentences(chunk, req.message, 2);
     if (sentences.length === 0) continue;
@@ -98,32 +99,37 @@ function englishSegments(req: GenerationRequest): GenerationResult["segments"] {
 }
 
 function localizedSegments(req: GenerationRequest): GenerationResult["segments"] {
-  const primary = req.chunks[0];
-  if (!primary) return [];
+  const budget = Math.max(1, Math.min(req.coverage ?? 2, req.chunks.length));
+  const chunks = req.chunks.slice(0, budget);
+  const segments: GenerationResult["segments"] = [];
+  const seen = new Set<string>();
 
-  const summary = primary.localized?.[req.lang] ?? primary.localized?.hinglish;
-  const primaryFacts = (req.facts ?? []).filter((fact) => factCitation(fact) === primary.id);
-  const factLine = factSentence(primaryFacts, req.lang);
-  const sourceLine =
-    req.lang === "hinglish"
-      ? `AU Bank ke official page “${primary.title}” par yehi details di gayi hain.`
-      : `AU बैंक के आधिकारिक पेज “${primary.title}” पर यही जानकारी दी गई है।`;
-  const noteLine =
-    req.lang === "hinglish"
-      ? "Ye general information hai, personalised advice nahi."
-      : "यह सामान्य जानकारी है, व्यक्तिगत वित्तीय सलाह नहीं।";
+  chunks.forEach((chunk, index) => {
+    const summary = chunk.localized?.[req.lang] ?? chunk.localized?.hinglish ?? "";
+    const chunkFacts = (req.facts ?? []).filter((fact) => factCitation(fact) === chunk.id);
+    const factLine = factSentence(chunkFacts, req.lang);
+    const sourceLine =
+      req.lang === "hinglish"
+        ? `AU Bank ke official page “${chunk.title}” par yehi details di gayi hain.`
+        : `AU बैंक के आधिकारिक पेज “${chunk.title}” पर यही जानकारी दी गई है।`;
+    const noteLine =
+      index === 0
+        ? req.lang === "hinglish"
+          ? "Ye general information hai, personalised advice nahi."
+          : "यह सामान्य जानकारी है, व्यक्तिगत वित्तीय सलाह नहीं।"
+        : "";
 
-  const segments: GenerationResult["segments"] = [
-    {
-      text: clean([summary, factLine, sourceLine, noteLine].filter(Boolean).join(" ")),
-      citations: [primary.id],
-    },
-  ];
+    const text = clean([summary, factLine, sourceLine, noteLine].filter(Boolean).join(" "));
+    if (text.length === 0) return;
 
-  // Facts attached to other retrieved chunks are valid only with their own
-  // citation, so they become separate, independently verifiable segments.
+    segments.push({ text, citations: [chunk.id] });
+    seen.add(chunk.id);
+  });
+
+  // Facts attached to chunks outside the covered set are valid only with their
+  // own citation, so they become separate, independently verifiable segments.
   for (const segment of factSegments(req)) {
-    if (segment.citations[0] !== primary.id) segments.push(segment);
+    if (!seen.has(segment.citations[0] ?? "")) segments.push(segment);
   }
 
   return segments;

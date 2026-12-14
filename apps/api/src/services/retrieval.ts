@@ -16,7 +16,7 @@ import {
 import { ai, embeddingModelId } from "../ai";
 import { query as dbQuery } from "../db";
 import { PUBLIC_FACT, PUBLIC_PASSAGE } from "./fact-policy";
-import { normalizeQuery, tokenize } from "./normalize";
+import { normalizeQuery, tokenize, LOCAL_STOPWORDS, LOCAL_TERM_WORDS } from "./normalize";
 
 export type RetrievalMode = "hybrid" | "lexical-only" | "vector-only";
 
@@ -27,6 +27,10 @@ export interface RetrievalResult {
   bestScore: number;
   /** Content words that appear nowhere in the corpus. */
   unknownTerms: string[];
+  /** Content words the corpus does recognise, used to separate off-topic from uncovered. */
+  recognizedTerms: string[];
+  /** Sub-questions when the request asked for more than one thing. */
+  parts: string[];
   source: "corpus" | "db";
   tookMs: number;
 }
@@ -107,8 +111,17 @@ export async function retrieve(
     mode?: RetrievalMode;
     normalize?: boolean;
     strictProvider?: boolean;
+    /** Internal: prevents recursive splitting inside mergeSubQueries. */
+    split?: boolean;
   } = {},
 ): Promise<RetrievalResult> {
+  if (options.split !== false) {
+    const parts = splitSubQueries(rawQuery);
+    if (parts.length > 1) {
+      return retrieveSubQueries(parts, lang, options);
+    }
+  }
+
   const startedAt = Date.now();
   const limit = options.limit ?? 6;
   const minScore = options.minScore ?? 0.12;
@@ -123,10 +136,20 @@ export async function retrieve(
         normalized: rawQuery.toLowerCase(),
       };
   const mode = options.mode ?? "hybrid";
+  const known = normalized.expandedTokens.filter(
+    (token) =>
+      token.length > 2 &&
+      !LOCAL_STOPWORDS.has(token) &&
+      !EN_STOPWORDS.has(token) &&
+      !QUERY_WORDS.has(token) &&
+      (corpusVocabulary.has(token) || LOCAL_TERM_WORDS.has(token)),
+  );
   const unknownTerms = normalized.tokens.filter(
     (token) =>
       token.length > 2 &&
       !EN_STOPWORDS.has(token) &&
+      !LOCAL_STOPWORDS.has(token) &&
+      !LOCAL_TERM_WORDS.has(token) &&
       !QUERY_WORDS.has(token) &&
       !corpusVocabulary.has(token),
   );
@@ -151,6 +174,8 @@ export async function retrieve(
           : factsForChunks(fromDb.chunks.map((chunk) => chunk.id)),
       bestScore: fromDb.chunks[0]?.score ?? 0,
       unknownTerms: fromDb.live ? [] : unknownTerms,
+      recognizedTerms: fromDb.live ? [] : known,
+      parts: [],
       source: "db",
       tookMs: Date.now() - startedAt,
     };
@@ -236,9 +261,147 @@ export async function retrieve(
     facts: factsForChunks(chunks.map((chunk) => chunk.id)),
     bestScore: chunks[0]?.score ?? 0,
     unknownTerms,
+    recognizedTerms: known,
+    parts: [],
     source: "corpus",
     tookMs: Date.now() - startedAt,
   };
+}
+
+/* ── Multi-part questions ───────────────────────────────────────────────── */
+
+/**
+ * Joiners that separate two independent questions. Deliberately explicit:
+ * splitting on a bare "and" would cut "between 1 and 2 years" in half.
+ */
+const SUB_QUERY_SPLITTERS: RegExp[] = [
+  /\?+\s+(?=[\p{L}\p{N}])/gu,
+  /\s*[,;]\s*(?:and\s+|aur\s+|और\s+)?also[,:]?\s+/giu,
+  /\s+\band\s+also\s+/giu,
+  /\s+\badditionally[,]?\s+/giu,
+  /\s+साथ\s+में\s+बताइए[,]?\s*/gu,
+  /\s+साथ\s+ही\s+/gu,
+  /\s+और\s+बताइए[,]?\s*/gu,
+  /\s+तथा\s+/gu,
+  /\s+saath\s+mein\s+batai?ye[,]?\s*/giu,
+  /\s+aur\s+batai?ye[,]?\s*/giu,
+  /\s+aur\s+batao[,]?\s*/giu,
+];
+const SPLIT_PREFIX = /^(?:also|and|aur|और|additionally|plus)\b[,:]?\s*/iu;
+const MAX_PARTS = 3;
+
+/**
+ * A question that asks two things at once retrieves badly as one string: the
+ * second half loses to the first half's neighbouring chunks. Splitting on
+ * explicit joiners and merging per-part rankings keeps both answers citable.
+ */
+export function splitSubQueries(rawQuery: string): string[] {
+  let parts = [rawQuery];
+  for (const splitter of SUB_QUERY_SPLITTERS) {
+    parts = parts.flatMap((part) => part.split(splitter));
+  }
+
+  const cleaned = parts
+    .map((part) => part.replace(SPLIT_PREFIX, "").replace(/^[,;.\s]+/, "").trim())
+    .filter((part) => part.length >= 8 && contentWordCount(part) >= 2);
+
+  if (cleaned.length < 2) return [rawQuery];
+  return cleaned.slice(0, MAX_PARTS);
+}
+
+function contentWordCount(text: string): number {
+  return tokenize(text).filter((token) => token.length > 2 && !EN_STOPWORDS.has(token)).length;
+}
+
+async function retrieveSubQueries(
+  parts: string[],
+  lang: Lang,
+  options: {
+    limit?: number;
+    minScore?: number;
+    indexVersion?: number;
+    mode?: RetrievalMode;
+    normalize?: boolean;
+    strictProvider?: boolean;
+  },
+): Promise<RetrievalResult> {
+  const startedAt = Date.now();
+  const limit = options.limit ?? 6;
+  const results = await Promise.all(
+    parts.map((part) => retrieve(part, lang, { ...options, split: false })),
+  );
+
+  const merged = new Map<
+    string,
+    { chunk: RetrievedChunk; score: number; hits: number; bestRank: number }
+  >();
+
+  for (const result of results) {
+    result.chunks.forEach((chunk, rank) => {
+      // Each part's own top chunk earns a bonus, so a two-part question can
+      // surface both answers instead of two neighbours of the first one.
+      const coverage = rank === 0 ? 0.1 : rank === 1 ? 0.04 : 0;
+      const entry = merged.get(chunk.id);
+      if (!entry) {
+        merged.set(chunk.id, {
+          chunk,
+          score: chunk.score + coverage,
+          hits: 1,
+          bestRank: rank,
+        });
+        return;
+      }
+      entry.hits += 1;
+      entry.score = Math.max(entry.score, chunk.score + coverage) + 0.03;
+      entry.bestRank = Math.min(entry.bestRank, rank);
+    });
+  }
+
+  const ordered = [...merged.values()]
+    .sort((a, b) => b.score - a.score || a.bestRank - b.bestRank)
+    .slice(0, limit);
+
+  const chunks = ordered.map((entry) => ({
+    ...entry.chunk,
+    score: round(Math.min(1, entry.score)),
+  }));
+  const ids = new Set(chunks.map((chunk) => chunk.id));
+  const citations = new Map<string, Citation>();
+  for (const result of results) {
+    for (const [id, citation] of result.citations) {
+      if (ids.has(id) && !citations.has(id)) citations.set(id, citation);
+    }
+  }
+
+  const fromDb = results.every((result) => result.source === "db");
+  const factsById = new Map<string, CorpusFact>();
+  for (const result of results) {
+    for (const fact of result.facts) {
+      if (ids.has(fact.chunkId)) factsById.set(fact.id, fact);
+    }
+  }
+
+  return {
+    chunks,
+    citations,
+    facts: fromDb
+      ? [...factsById.values()]
+      : factsForChunks(chunks.map((chunk) => chunk.id)),
+    bestScore: chunks[0]?.score ?? 0,
+    unknownTerms: intersectUnknown(results),
+    recognizedTerms: [...new Set(results.flatMap((result) => result.recognizedTerms))],
+    parts,
+    source: fromDb ? "db" : "corpus",
+    tookMs: Date.now() - startedAt,
+  };
+}
+
+function intersectUnknown(results: RetrievalResult[]): string[] {
+  const [first, ...rest] = results;
+  if (!first) return [];
+  return first.unknownTerms.filter((term) =>
+    rest.every((result) => result.unknownTerms.includes(term)),
+  );
 }
 
 export function searchOfficial(rawQuery: string, limit: number, lang: Lang = "en"): SearchResult[] {
@@ -401,7 +564,10 @@ async function retrieveFromDb(
   selectedVersion?: number,
   mode: RetrievalMode = "hybrid",
 ): Promise<
-  | (Omit<RetrievalResult, "facts" | "bestScore" | "source" | "tookMs" | "unknownTerms"> & {
+  | (Omit<
+      RetrievalResult,
+      "facts" | "bestScore" | "source" | "tookMs" | "unknownTerms" | "recognizedTerms" | "parts"
+    > & {
       facts: CorpusFact[];
       live: boolean;
     })
@@ -501,6 +667,7 @@ async function retrieveFromDb(
         pageType: row.content_type,
       };
       citations.set(citation.id, citation);
+      const corpusPage = pageForChunk(id);
       chunks.push({
         id,
         title: citation.title,
@@ -508,6 +675,14 @@ async function retrieveFromDb(
         text: row.text,
         score: round(Math.min(1, 0.4 + (entry.score / (maxFused || 1)) * 0.6)),
         pageType: row.content_type,
+        ...(corpusPage
+          ? {
+              localized: {
+                hi: localizedSummary(corpusPage, "hi"),
+                hinglish: localizedSummary(corpusPage, "hinglish"),
+              },
+            }
+          : {}),
       });
     }
 
