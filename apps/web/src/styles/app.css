@@ -647,6 +647,14 @@
   color: var(--red);
 }
 
+.card-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+}
+
 .inline-note {
   display: flex;
   align-items: flex-start;
@@ -714,7 +722,8 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 10.5px;
+  max-width: 82ch;
+  font-size: 12px;
   line-height: 1.55;
   color: var(--faint);
 }

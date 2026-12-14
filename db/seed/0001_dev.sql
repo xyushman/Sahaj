@@ -7,7 +7,7 @@ VALUES (
   '{
     "version": 1,
     "apiVersion": "v1",
-    "brand": {"primary": "#6B2C91", "logo": "https://www.au.bank.in/favicon.ico", "name": "Sahaj"},
+    "brand": {"primary": "#D21F26", "logo": "https://www.au.bank.in/favicon.ico", "name": "Sahaj"},
     "placement": {"position": "bottom-right", "offset": {"x": 20, "y": 20}, "launcher": "bubble"},
     "languages": ["en", "hi", "hinglish"],
     "voice": {"input": true, "output": false},

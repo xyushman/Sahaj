@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight, BookOpen, Terminal } from "lucide-react";
-import { API_BASE } from "../../lib/api";
+import { ADMIN_URL, API_BASE, WIDGET_URL } from "../../lib/api";
 import { Card, CopyButton, PageHead, StatusPill } from "../../components/app/parts";
 
 const ENDPOINTS: Array<[string, string, string]> = [
@@ -135,12 +135,19 @@ export function DevelopersPage(): ReactNode {
             the turn becomes a cannot-find instead of a shorter guess.
           </p>
         </Card>
-        <Card title="Typed twice">
+        <Card title="Live surfaces">
           <p className="card-copy">
-            Request, stream event and response payloads are Zod schemas in{" "}
-            <span className="mono">@sahaj/types</span>. The API validates at the boundary; the
-            client parses the same shapes.
+            The same API backs an embeddable widget and an operations console. Both run as separate
+            dev servers and are part of this build, not mock-ups.
           </p>
+          <div className="card-links">
+            <a className="text-link" href={WIDGET_URL} target="_blank" rel="noreferrer">
+              Widget playground <ArrowUpRight size={12} />
+            </a>
+            <a className="text-link" href={ADMIN_URL} target="_blank" rel="noreferrer">
+              Operations console <ArrowUpRight size={12} />
+            </a>
+          </div>
         </Card>
         <Card title="Keys">
           <p className="card-copy">

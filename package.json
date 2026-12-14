@@ -16,6 +16,7 @@
     "dev:worker": "turbo run dev --filter=@sahaj/worker",
     "crawl:plan": "pnpm --filter @sahaj/worker plan",
     "prove:crawl": "node scripts/prove-crawl.mjs",
+    "qa:wide": "node scripts/qa-wide.mjs",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "vitest run",

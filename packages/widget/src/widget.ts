@@ -88,16 +88,16 @@ export class SahajWidget extends LitElement {
 
   static styles = css`
     :host {
-      --brand: #6b2c91;
+      --brand: #d21f26;
       --brand-ink: #ffffff;
-      --ink: #1c1b1f;
-      --muted: #6f6878;
-      --line: #ece7f1;
+      --ink: #14171c;
+      --muted: #5f6773;
+      --line: #e5e7eb;
       --surface: #ffffff;
-      --surface-2: #faf8fc;
-      --good: #1c7c54;
-      --warn: #b45309;
-      --danger: #b3261e;
+      --surface-2: #f6f7f9;
+      --good: #157347;
+      --warn: #946200;
+      --danger: #ad151b;
       position: fixed;
       right: 20px;
       bottom: 20px;
@@ -123,12 +123,12 @@ export class SahajWidget extends LitElement {
       border: 0;
       border-radius: 999px;
       padding: 14px 20px;
-      background: linear-gradient(135deg, var(--brand), #8d3fc0);
+      background: var(--brand);
       color: var(--brand-ink);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 14px 40px rgba(69, 22, 96, 0.35);
+      box-shadow: 0 14px 40px rgba(173, 21, 27, 0.28);
       transition:
         transform 160ms ease,
         box-shadow 160ms ease;
@@ -136,7 +136,7 @@ export class SahajWidget extends LitElement {
 
     .launcher:hover {
       transform: translateY(-2px);
-      box-shadow: 0 18px 48px rgba(69, 22, 96, 0.42);
+      box-shadow: 0 18px 48px rgba(173, 21, 27, 0.34);
     }
 
     .launcher:focus-visible,
@@ -144,7 +144,7 @@ export class SahajWidget extends LitElement {
     .send:focus-visible,
     .chip:focus-visible,
     .citation:focus-visible {
-      outline: 2px solid #c49ae0;
+      outline: 2px solid #d21f26;
       outline-offset: 2px;
     }
 
@@ -182,7 +182,7 @@ export class SahajWidget extends LitElement {
       align-items: center;
       gap: 12px;
       padding: 14px 14px 14px 18px;
-      background: linear-gradient(135deg, var(--brand), #7d35a8);
+      background: linear-gradient(135deg, var(--brand), #ad151b);
       color: var(--brand-ink);
     }
 
@@ -227,7 +227,7 @@ export class SahajWidget extends LitElement {
     }
 
     select option {
-      color: #1c1b1f;
+      color: #14171c;
       background: #ffffff;
     }
 
@@ -252,7 +252,7 @@ export class SahajWidget extends LitElement {
       overflow-y: auto;
       padding: 18px 16px 8px;
       background:
-        radial-gradient(circle at 100% 0%, rgba(107, 44, 145, 0.05), transparent 45%),
+        radial-gradient(circle at 100% 0%, rgba(210, 31, 38, 0.04), transparent 45%),
         var(--surface);
       scroll-behavior: smooth;
     }
@@ -325,7 +325,7 @@ export class SahajWidget extends LitElement {
     .skeleton span {
       height: 8px;
       border-radius: 99px;
-      background: linear-gradient(90deg, #eee6f4, #f9f5fc, #eee6f4);
+      background: linear-gradient(90deg, #eef0f3, #f8f9fa, #eef0f3);
       background-size: 200% 100%;
       animation: shimmer 1.3s ease-in-out infinite;
     }
@@ -379,9 +379,9 @@ export class SahajWidget extends LitElement {
     .verdict--refused,
     .verdict--handoff,
     .verdict--error {
-      color: #6a5378;
-      background: #f4eff8;
-      border-color: #e4d8ee;
+      color: #5f6773;
+      background: #f6f7f9;
+      border-color: #e5e7eb;
     }
 
     .assistantmeta em {
@@ -403,22 +403,22 @@ export class SahajWidget extends LitElement {
       align-items: baseline;
       gap: 6px;
       padding: 5px 9px;
-      border: 1px solid #e3d5ef;
+      border: 1px solid #e5e7eb;
       border-radius: 8px;
-      background: #fbf7fe;
+      background: #fafbfc;
     }
 
     .factchip span {
       font-size: 9px;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: #8b7899;
+      color: #8b929d;
     }
 
     .factchip strong {
       font-size: 11.5px;
       font-weight: 700;
-      color: #4b2265;
+      color: #14171c;
     }
 
     .verifybar {
@@ -512,7 +512,7 @@ export class SahajWidget extends LitElement {
     }
 
     .citation:hover {
-      border-color: #cfb6e0;
+      border-color: #d2d6dc;
       transform: translateY(-1px);
     }
 
@@ -522,7 +522,7 @@ export class SahajWidget extends LitElement {
       gap: 6px;
       font-size: 12.5px;
       font-weight: 600;
-      color: #3d2352;
+      color: #14171c;
     }
 
     .badge {
@@ -531,8 +531,8 @@ export class SahajWidget extends LitElement {
       letter-spacing: 0.05em;
       padding: 1px 5px;
       border-radius: 5px;
-      background: #f1e7f8;
-      color: #6b2c91;
+      background: #fdf3f3;
+      color: #ad151b;
       text-transform: uppercase;
     }
 
@@ -554,7 +554,7 @@ export class SahajWidget extends LitElement {
     .citation-meta {
       margin-top: 6px;
       font-size: 10.5px;
-      color: #8b8295;
+      color: #8b929d;
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
@@ -567,16 +567,16 @@ export class SahajWidget extends LitElement {
       margin: 0 0 12px 0;
       padding: 9px 12px;
       border-radius: 10px;
-      background: #f4ecfb;
-      color: #5b2480;
-      border: 1px solid #e2d0f0;
+      background: #f6f7f9;
+      color: #363d47;
+      border: 1px solid #e5e7eb;
       font-size: 12.5px;
       font-weight: 600;
       text-decoration: none;
     }
 
     .handoff:hover {
-      background: #ede0f8;
+      background: #f6f7f9;
     }
 
     .followups {
@@ -587,9 +587,9 @@ export class SahajWidget extends LitElement {
     }
 
     .chip {
-      border: 1px solid #e2d6ec;
+      border: 1px solid #e5e7eb;
       background: #ffffff;
-      color: #4c2a66;
+      color: #14171c;
       border-radius: 999px;
       padding: 6px 11px;
       font: inherit;
@@ -598,7 +598,7 @@ export class SahajWidget extends LitElement {
     }
 
     .chip:hover {
-      background: #f7f0fc;
+      background: #f8f9fa;
     }
 
     .feedback {
@@ -621,8 +621,8 @@ export class SahajWidget extends LitElement {
     }
 
     .feedback button.active {
-      border-color: #cfb6e0;
-      background: #f6effb;
+      border-color: #d2d6dc;
+      background: #fafbfc;
     }
 
     .welcome {
@@ -633,7 +633,7 @@ export class SahajWidget extends LitElement {
       margin: 4px 0 6px;
       font-size: 19px;
       letter-spacing: -0.01em;
-      color: #2a1538;
+      color: #14171c;
     }
 
     .welcome p {
@@ -655,7 +655,7 @@ export class SahajWidget extends LitElement {
       align-items: flex-start;
       gap: 8px;
       font-size: 11.5px;
-      color: #4d3c5b;
+      color: #363d47;
     }
 
     .trustlist svg {
@@ -669,7 +669,7 @@ export class SahajWidget extends LitElement {
     .sources-note {
       margin: -6px 0 12px 2px;
       font-size: 10px;
-      color: #8b8295;
+      color: #8b929d;
     }
 
     .welcome .chip {
@@ -699,7 +699,7 @@ export class SahajWidget extends LitElement {
     textarea {
       flex: 1;
       resize: none;
-      border: 1px solid #ddd3e6;
+      border: 1px solid #d2d6dc;
       border-radius: 12px;
       padding: 10px 12px;
       font: inherit;
@@ -708,13 +708,13 @@ export class SahajWidget extends LitElement {
       max-height: 96px;
       min-height: 42px;
       color: var(--ink);
-      background: #fdfcfe;
+      background: #ffffff;
     }
 
     textarea:focus {
       outline: none;
-      border-color: #a777c6;
-      box-shadow: 0 0 0 3px rgba(167, 119, 198, 0.16);
+      border-color: #d21f26;
+      box-shadow: 0 0 0 3px rgba(210, 31, 38, 0.16);
     }
 
     .send {
@@ -743,7 +743,7 @@ export class SahajWidget extends LitElement {
     .hint {
       margin-top: 6px;
       font-size: 10.5px;
-      color: #8b8295;
+      color: #8b929d;
       display: flex;
       justify-content: space-between;
       gap: 10px;

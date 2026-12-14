@@ -87,7 +87,7 @@ export const DEMO_WIDGET_CONFIG: WidgetConfig = {
   version: 1,
   apiVersion: "v1",
   brand: {
-    primary: "#6B2C91",
+    primary: "#D21F26",
     logo: "https://www.au.bank.in/favicon.ico",
     name: "Sahaj",
   },

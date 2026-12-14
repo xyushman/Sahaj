@@ -14,6 +14,13 @@ import type {
 
 export const API_BASE = import.meta.env.VITE_API_BASE ?? "";
 
+/**
+ * The two other surfaces of the same build. Both are separate dev servers, so
+ * they open in a new tab rather than inside the product router.
+ */
+export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL ?? "http://localhost:5174";
+export const WIDGET_URL = import.meta.env.VITE_WIDGET_URL ?? "http://localhost:5175";
+
 export interface SessionInfo {
   sessionId: string;
   token: string;

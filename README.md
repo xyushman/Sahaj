@@ -486,6 +486,45 @@ always match the verified answer.
 
 ---
 
+## Wide-screen QA
+
+The in-app browser is fixed at one viewport, so wide layouts are checked by driving a real Chrome
+over the DevTools Protocol at exact widths. The harness measures what actually breaks on a wide
+monitor, writes screenshots, and exits non-zero on a hard failure:
+
+```bash
+pnpm qa:wide              # 1440 and 1920
+pnpm qa:wide 1280 1440    # explicit widths
+```
+
+It checks ten surfaces per width — the landing page, every workspace page, the operations console
+and the widget playground — for horizontal overflow, unreadable line length, content that fills too
+little of a wide screen, content under a fixed header, grid column counts, and console or network
+errors. It also opens the widget's shadow DOM, clicks the launcher, and asserts the panel mounts at
+a usable size in the product red.
+
+Measured on 14 Dec 2026, both widths, zero problems
+([report and screenshots](./benchmarks/qa/wide-report.json)):
+
+| Check                          | 1440                            | 1920                            |
+| ------------------------------ | ------------------------------- | ------------------------------- |
+| Horizontal overflow            | 0 px on all 10 pages            | 0 px on all 10 pages            |
+| Longest text line              | 692 px (evaluations note)       | 707 px (landing hero)           |
+| Console / network errors       | 0                               | 0                               |
+| Widget launcher                | opens, 388×620, `rgb(210,31,38)` | opens, 388×620, `rgb(210,31,38)` |
+
+The run found three real UI issues: a 10.5 px footnote stretched to 1,093 px on the evaluations
+page, a widget playground that filled 38% of a 1920 screen, and a widget and operations console
+carrying a separate violet palette. All three are fixed: the footnote is 12 px and capped at 82ch,
+the playground is a two-column product page, and both secondary surfaces now use the product's one
+red. The widget's brand colour is published through the same versioned config path the console uses.
+The harness itself had two bugs worth naming, because both made earlier runs lie: it measured a
+section box instead of the first rendered text when checking the header, and a spawned Chrome kept
+Node's event loop alive so a finished run could never exit. Both are fixed in
+[`scripts/qa-wide.mjs`](./scripts/qa-wide.mjs).
+
+---
+
 ## Motion and promo
 
 The product film is _Receipts, not promises._ Direction, visual system and beat sheet live in
@@ -522,6 +561,8 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm db:up` / `db:down`      | Compose Postgres (pgvector) + Redis + PgBouncer on :6432 |
 | `pnpm db:migrate` / `db:seed` | Apply SQL migrations / dev seed              |
 | `pnpm load`                   | SSE load probe against `/v1/chat`            |
+| `pnpm qa:wide`                | Wide-screen layout QA over CDP               |
+| `pnpm prove:crawl`            | Crawl → publish → cite proof on a fixture    |
 
 Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7**.
 

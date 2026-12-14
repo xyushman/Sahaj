@@ -14,6 +14,7 @@
   --mint: #78e0b0;
   --saffron: #f5b45a;
   --rose: #f2879b;
+  --brand: #d21f26;
   --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -35,8 +36,8 @@ body {
 
 body {
   background:
-    radial-gradient(900px 500px at 82% -10%, rgba(124, 92, 255, 0.16), transparent 60%),
-    radial-gradient(700px 420px at 10% 110%, rgba(120, 224, 176, 0.07), transparent 60%), var(--bg);
+    radial-gradient(900px 500px at 82% -10%, rgba(210, 31, 38, 0.09), transparent 60%),
+    radial-gradient(700px 420px at 10% 110%, rgba(255, 255, 255, 0.03), transparent 60%), var(--bg);
 }
 
 button,
@@ -56,7 +57,7 @@ a {
 }
 
 ::selection {
-  background: rgba(167, 139, 250, 0.4);
+  background: rgba(210, 31, 38, 0.35);
 }
 
 .admin {
@@ -91,10 +92,10 @@ a {
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  color: #0c0716;
-  background: conic-gradient(from 210deg, var(--mint), var(--saffron), var(--violet), var(--mint));
-  box-shadow: 0 0 24px rgba(167, 139, 250, 0.35);
+  border-radius: 7px;
+  color: #ffffff;
+  background: var(--brand, #d21f26);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 .side__brand strong {
@@ -161,13 +162,13 @@ a {
 }
 
 .navitem.is-active {
-  background: linear-gradient(90deg, rgba(124, 92, 255, 0.2), rgba(124, 92, 255, 0.05));
-  box-shadow: inset 2px 0 0 var(--violet);
+  background: linear-gradient(90deg, rgba(210, 31, 38, 0.18), rgba(210, 31, 38, 0.04));
+  box-shadow: inset 2px 0 0 var(--brand, #d21f26);
 }
 
 .navitem.is-active svg,
 .navitem.is-active strong {
-  color: #d9ccff;
+  color: #ffd9d7;
 }
 
 .side__status {
@@ -319,9 +320,9 @@ a {
 
 .solid {
   border: 1px solid transparent;
-  background: linear-gradient(135deg, #8b6bff, #6b4bff);
+  background: var(--brand, #d21f26);
   color: #fff;
-  box-shadow: 0 8px 24px rgba(107, 75, 255, 0.28);
+  box-shadow: 0 8px 24px rgba(210, 31, 38, 0.22);
 }
 
 .solid:hover {
@@ -389,24 +390,8 @@ a {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 2px;
-  opacity: 0.8;
-}
-
-.kpi--mint::after {
-  background: linear-gradient(90deg, transparent, var(--mint));
-}
-
-.kpi--violet::after {
-  background: linear-gradient(90deg, transparent, var(--violet));
-}
-
-.kpi--saffron::after {
-  background: linear-gradient(90deg, transparent, var(--saffron));
-}
-
-.kpi--rose::after {
-  background: linear-gradient(90deg, transparent, var(--rose));
+  height: 1px;
+  background: var(--line-strong);
 }
 
 .kpi__top {

@@ -41,7 +41,7 @@ export interface StreamHandlers {
 const FALLBACK_CONFIG: WidgetConfig = {
   version: 1,
   apiVersion: "v1",
-  brand: { primary: "#6B2C91", logo: "", name: "Sahaj" },
+  brand: { primary: "#D21F26", logo: "", name: "Sahaj" },
   placement: { position: "bottom-right", offset: { x: 20, y: 20 }, launcher: "bubble" },
   languages: ["en", "hi", "hinglish"],
   voice: { input: false, output: false },

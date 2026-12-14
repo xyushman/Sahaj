@@ -20,7 +20,6 @@ import {
   Route,
   Search,
   ShieldCheck,
-  Sparkles,
   Telescope,
   TriangleAlert,
   X,
@@ -124,7 +123,11 @@ export function App(): ReactElement {
       <aside className="side">
         <a className="side__brand" href={WEB_URL} target="_blank" rel="noreferrer">
           <span className="brandmark" aria-hidden="true">
-            <Sparkles size={15} />
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M8.4 3.9H4.1v16.2h4.3" />
+              <path d="M15.6 3.9h4.3v16.2h-4.3" />
+              <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
+            </svg>
           </span>
           <span>
             <strong>sahaj</strong>

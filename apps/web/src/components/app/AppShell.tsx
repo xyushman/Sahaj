@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { ADMIN_URL } from "../../lib/api";
 import { Link, useRouter } from "../../lib/router";
 import { useWorkspace } from "../../lib/workspace";
 import { LogoMark } from "../Logo";
@@ -133,6 +134,14 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
           <Link className="app-sidebar__site" to="/">
             Public site <ArrowUpRight size={12} />
           </Link>
+          <a
+            className="app-sidebar__site"
+            href={ADMIN_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Operations console <ArrowUpRight size={12} />
+          </a>
         </div>
       </aside>
 
