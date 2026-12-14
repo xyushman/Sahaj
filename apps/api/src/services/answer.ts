@@ -18,7 +18,7 @@ import { MockChatProvider } from "@sahaj/ai";
 import { CORPUS_FACTS, CORPUS_SUGGESTIONS, citationForChunk, type CorpusFact } from "@sahaj/corpus";
 import { ai } from "../ai";
 import { env } from "../config";
-import { getIndexVersion } from "../db";
+import { getIndexContext } from "../db";
 import { cacheKey, getCached, setCached } from "./cache";
 import { recordGap } from "./gaps";
 import { classifyIntent, detectIntentByRules, type IntentResult } from "./intent";
@@ -83,7 +83,10 @@ export async function answerQuestion(
     ["otp", "pin", "cvv", "card", "password", "account"].includes(finding.kind),
   );
   const lang = resolveLang(message, options.lang);
-  const indexVersion = options.evaluation?.indexVersion ?? (await getIndexVersion());
+  const index = options.evaluation
+    ? { version: options.evaluation.indexVersion, factRevision: 0 }
+    : await getIndexContext();
+  const indexVersion = index.version;
   const history = options.sessionId ? historyFor(options.sessionId) : [];
 
   const blockedInput = highRiskFindings.length > 0 || injectionScore(message).score >= 0.6;
@@ -140,7 +143,7 @@ export async function answerQuestion(
     ? resolveFollowUp(options.sessionId, message)
     : { query: message, isFollowUp: false };
 
-  const key = cacheKey(followUp.query, lang, indexVersion);
+  const key = cacheKey(followUp.query, lang, indexVersion, index.factRevision);
   if (!followUp.isFollowUp && options.useCache !== false) {
     const cached = await getCached(key);
     if (cached) {
@@ -173,6 +176,9 @@ export async function answerQuestion(
     normalize: options.evaluation?.normalize,
     strictProvider: options.evaluation?.strictProvider,
   });
+  if (options.evaluation?.strictProvider && retrieval.source !== "db") {
+    throw new Error("Benchmark retrieval lost the Postgres index");
+  }
   recordRetrievalSource(retrieval.source);
 
   // One unfamiliar word can be ordinary conversational phrasing. A wholly

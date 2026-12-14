@@ -82,3 +82,10 @@ Res `{ "results":[{ "title","url","snippet","score" }], "indexVersion":42 }`
 ## Contract tests
 - OpenAPI 3.1 spec is generated from Zod (`zod-to-openapi`) → published at `/v1/docs`.
 - CI runs Schemathesis against staging; widget has a mocked-API Storybook using the same Zod types (`packages/types`).
+
+### Crawled Fact Registry review
+
+- `GET /v1/admin/facts?status=needs_review&limit=50` lists candidates in the active version with a source URL, evidence, and effective dates.
+- `PATCH /v1/admin/facts/{id}` takes `{status: "ok" | "rejected", note}`. An individual approval is blocked while a conflict is open.
+- `GET /v1/admin/conflicts` defaults to open and acknowledged conflicts in the active version. A conflict includes its candidate facts.
+- `PATCH /v1/admin/conflicts/{id}` takes `{status: "acknowledged" | "false_positive", note}` or `{status: "resolved", note, acceptedFactId}`. A resolution publishes the selected value and rejects contradictory candidates.

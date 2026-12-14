@@ -1,3 +1,4 @@
+import { PUBLIC_FACT } from "./fact-policy";
 import { query } from "../db";
 
 export async function activeCrawl() {
@@ -50,6 +51,26 @@ export async function liveSourceChunks(indexVersion: number, id: string) {
       `SELECT c.corpus_id AS id, coalesce(c.heading_path, '') AS heading, coalesce(c.anchor, '') AS anchor, c.text
        FROM chunks c JOIN pages p ON p.id = c.page_id
       WHERE c.index_version = $1 AND p.corpus_id = $2 ORDER BY c.ord`,
+      [indexVersion, id],
+    )
+  ).rows;
+}
+
+export async function liveFactCount(indexVersion: number) {
+  const result = await query<{ count: number }>(
+    `SELECT count(*)::int AS count FROM facts f WHERE f.index_version = $1 AND ${PUBLIC_FACT}`,
+    [indexVersion],
+  );
+  return result.rows[0]!.count;
+}
+
+export async function liveSourceFacts(indexVersion: number, id: string) {
+  return (
+    await query(
+      `SELECT f.corpus_id AS id, f.product, f.attribute, f.value_text AS value, f.qualifier
+     FROM facts f JOIN pages p ON p.id = f.page_id
+     WHERE f.index_version = $1 AND p.corpus_id = $2 AND ${PUBLIC_FACT}
+     ORDER BY f.product, f.attribute, f.id`,
       [indexVersion, id],
     )
   ).rows;

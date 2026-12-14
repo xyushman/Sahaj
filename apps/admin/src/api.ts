@@ -218,3 +218,49 @@ export function retryCrawl(id: string) {
     method: "POST",
   });
 }
+
+export interface FactCandidate {
+  id: string;
+  product: string;
+  attribute: string;
+  value: string;
+  qualifier: string | null;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  evidence: string;
+  url: string;
+  hasConflict?: boolean;
+}
+
+export interface ContentConflict {
+  id: string;
+  product: string;
+  attribute: string;
+  qualifier: string | null;
+  status: "open" | "acknowledged";
+  facts: FactCandidate[];
+}
+
+export function getFactReview() {
+  return Promise.all([
+    request<{ facts: FactCandidate[] }>("/v1/admin/facts?limit=100"),
+    request<{ conflicts: ContentConflict[] }>("/v1/admin/conflicts?limit=100"),
+  ]);
+}
+export function reviewFact(id: string, status: "ok" | "rejected", note: string) {
+  return request(`/v1/admin/facts/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status, note }),
+  });
+}
+export function reviewConflict(
+  id: string,
+  payload:
+    | { status: "resolved"; note: string; acceptedFactId: string }
+    | { status: "acknowledged" | "false_positive"; note: string },
+) {
+  return request(`/v1/admin/conflicts/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}

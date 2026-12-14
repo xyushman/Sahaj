@@ -15,6 +15,7 @@ import {
 } from "@sahaj/corpus";
 import { ai, embeddingModelId } from "../ai";
 import { query as dbQuery } from "../db";
+import { PUBLIC_FACT, PUBLIC_PASSAGE } from "./fact-policy";
 import { normalizeQuery, tokenize } from "./normalize";
 
 export type RetrievalMode = "hybrid" | "lexical-only" | "vector-only";
@@ -145,7 +146,7 @@ export async function retrieve(
     return {
       ...fromDb,
       facts:
-        fromDb.facts.length > 0
+        fromDb.live || fromDb.facts.length > 0
           ? fromDb.facts
           : factsForChunks(fromDb.chunks.map((chunk) => chunk.id)),
       bestScore: fromDb.chunks[0]?.score ?? 0,
@@ -433,7 +434,7 @@ async function retrieveFromDb(
            to_tsquery('simple', coalesce((SELECT string_agg(quote_literal(term) ||
              CASE WHEN length(term) >= 4 THEN ':*' ELSE '' END, ' | ')
              FROM unnest(tsvector_to_array(to_tsvector('simple', $2))) term), '')) AS q) input
-        WHERE c.index_version = $1 AND c.tsv @@ input.q
+        WHERE c.index_version = $1 AND c.tsv @@ input.q AND ${PUBLIC_PASSAGE}
         ORDER BY rank DESC, c.corpus_id, c.id
         LIMIT 30`,
             [indexVersion, terms],
@@ -447,7 +448,7 @@ async function retrieveFromDb(
              FROM chunks c
              JOIN pages p ON p.id = c.page_id
              LEFT JOIN crawl_index_pages ip ON ip.index_version = c.index_version AND ip.page_id = c.page_id
-            WHERE c.index_version = $1 AND c.embedding IS NOT NULL
+            WHERE c.index_version = $1 AND c.embedding IS NOT NULL AND ${PUBLIC_PASSAGE}
               AND (NOT $3::boolean OR (c.embedding_model = $4 AND c.embedding <=> $2::vector <= 0.88))
             ORDER BY c.embedding <=> $2::vector, c.corpus_id, c.id
             LIMIT 30`,
@@ -541,8 +542,8 @@ async function loadDbFacts(indexVersion: number, corpusChunkIds: string[]): Prom
          FROM facts f
          JOIN pages p ON p.id = f.page_id
          JOIN chunks c ON c.id = f.chunk_id
-        WHERE f.index_version = $1 AND c.corpus_id = ANY($2::text[])
-        ORDER BY f.confidence DESC`,
+        WHERE f.index_version = $1 AND c.corpus_id = ANY($2::text[]) AND ${PUBLIC_FACT}
+        ORDER BY array_position($2::text[], c.corpus_id), f.confidence DESC, f.corpus_id, f.id`,
       [indexVersion, corpusChunkIds],
     );
 

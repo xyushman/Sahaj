@@ -325,6 +325,21 @@ after applying migrations. An import uses local files and publishes a new active
 Content Health labels it as an import and reports indexed pages. Links missing from the
 bundle are outside that import's coverage. Keep supplied exports out of Git.
 
+### Review extracted facts
+
+A published crawl or archive produces review candidates for explicit rates, fees,
+transaction limits, minimum balances, and eligibility numbers. Candidates keep the
+quoted passage, original URL anchor, and any explicit effective dates. The extractor
+handles labelled statements. Table ranges and mixed-product passages may require manual review.
+
+In **Sources → Content Health → Fact review**, approve or reject a candidate with a
+note. The worker flags competing values for the same product, attribute, unit, and
+qualification when the values are currently effective on different pages. Resolving a
+conflict approves the selected value and rejects conflicting values. The API excludes
+unresolved or rejected passages from search and answer retrieval, and serves approved,
+effective registry facts with their original citations. Review decisions are audited
+and carried forward when identical evidence is re-indexed.
+
 ## Scale and infrastructure
 
 The curated snapshot is not only an in-process index. With Postgres and Redis up, `POST

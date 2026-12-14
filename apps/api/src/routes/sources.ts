@@ -1,7 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import { CORPUS_AS_OF, CORPUS_VERSION, CORPUS_PAGES, CORPUS_FACTS } from "@sahaj/corpus";
 import { AppError } from "../lib/errors";
-import { activeCrawl, listLiveSources, liveSourceChunks } from "../services/live-sources";
+import {
+  activeCrawl,
+  listLiveSources,
+  liveFactCount,
+  liveSourceChunks,
+  liveSourceFacts,
+} from "../services/live-sources";
 
 export async function sourceRoutes(app: FastifyInstance): Promise<void> {
   app.get("/v1/sources", async (_req, reply) => {
@@ -11,7 +17,7 @@ export async function sourceRoutes(app: FastifyInstance): Promise<void> {
       return {
         version: `index-v${crawl.version}`,
         asOf: crawl.finished,
-        facts: 0,
+        facts: await liveFactCount(crawl.version),
         mode: "crawl",
         source: crawl.source,
         pages: await listLiveSources(crawl.version),
@@ -47,7 +53,7 @@ export async function sourceRoutes(app: FastifyInstance): Promise<void> {
         version: `index-v${crawl.version}`,
         asOf: crawl.finished,
         chunks: await liveSourceChunks(crawl.version, page.id),
-        facts: [],
+        facts: await liveSourceFacts(crawl.version, page.id),
       };
     }
     const page = CORPUS_PAGES.find((candidate) => candidate.id === req.params.id);

@@ -6,16 +6,34 @@ import {
   type SearchResult,
 } from "@sahaj/types";
 import { CORPUS_SUGGESTIONS } from "@sahaj/corpus";
-import { getIndexVersion } from "../db";
+import { getIndexContext } from "../db";
 import { parseOrThrow } from "../lib/validate";
-import { searchOfficial } from "../services/retrieval";
+import { retrieve, searchOfficial } from "../services/retrieval";
 import { detectLang } from "../services/language";
 
 export async function searchRoutes(app: FastifyInstance): Promise<void> {
   app.get("/v1/search", async (req) => {
     const query = parseOrThrow(SearchQuerySchema, req.query);
-    const indexVersion = await getIndexVersion();
+    const { version: indexVersion, published } = await getIndexContext();
     const lang = detectLang(query.q);
+
+    if (published) {
+      const result = await retrieve(query.q, lang, {
+        indexVersion,
+        limit: query.limit,
+        mode: "lexical-only",
+      });
+      const results =
+        result.source === "db"
+          ? result.chunks.flatMap(({ id, score }) => {
+              const citation = result.citations.get(id);
+              return citation
+                ? [{ title: citation.title, url: citation.url, snippet: citation.snippet, score }]
+                : [];
+            })
+          : [];
+      return SearchResponseSchema.parse({ results, indexVersion });
+    }
 
     let results = searchOfficial(query.q, query.limit, lang);
     if (results.length === 0) {

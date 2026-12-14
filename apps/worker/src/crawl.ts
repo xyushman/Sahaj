@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { ContentArchive } from "./archive";
+import { indexCrawledFacts } from "./fact-registry";
 import type { Pool, PoolClient } from "pg";
 import {
   allowedByRules,
@@ -452,6 +453,16 @@ async function retainOtherPages(
 async function publish(client: PoolClient, run: Run, baseVersion: number): Promise<void> {
   await client.query("BEGIN");
   try {
+    // Hold the same pointer lock as fact review so an approval cannot be
+    // skipped by a concurrent publication of a new generation.
+    const active = await client.query<{ active_index_version: number }>(
+      "SELECT active_index_version FROM index_state WHERE id = 1 FOR UPDATE",
+    );
+    if (active.rows[0]?.active_index_version !== baseVersion) {
+      throw new Error("Index activation blocked: base pointer changed");
+    }
+    await indexCrawledFacts(client, run.index_version, baseVersion);
+
     const pointer = await client.query(
       `UPDATE index_state SET active_index_version = $1, previous_index_version = NULLIF($2, 0),
          updated_at = now(), updated_by = 'worker.crawl'
