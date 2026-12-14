@@ -10,7 +10,7 @@ export function getPool(): PgPool {
   if (!pool) {
     pool = new Pool({
       connectionString: env.DATABASE_URL,
-      max: 8,
+      max: env.DATABASE_POOL_MAX,
       connectionTimeoutMillis: 800,
       idleTimeoutMillis: 10_000,
     });

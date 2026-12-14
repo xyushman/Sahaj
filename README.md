@@ -409,21 +409,32 @@ Degradation was tested by stopping the dependencies under a running API:
 
 Both recover without a restart once the container is back.
 
-Measured on 13 Dec 2026, one API process, mock provider, real SSE
-([full method and caveats](./benchmarks/load/README.md)):
+Measured on 14 Dec 2026, mock provider, real SSE, chat-phase throughput
+([full method, connection counts and caveats](./benchmarks/load/README.md)):
 
-| Run                          | Requests | Errors | p95 first event | Throughput  |
-| ---------------------------- | -------- | ------ | --------------- | ----------- |
-| 500 concurrent, no ramp      | 500      | 0      | 968 ms          | 285 turns/s |
-| Two nodes, 500 concurrent    | 500      | 0      | 862 ms          | 327 turns/s |
-| 500 VUs × 2 turns, 15 s ramp | 1,000    | 0      | 9 ms            | 66 turns/s  |
+| Run                                | Requests | Errors | p50 / p95 first event | Chat-phase throughput |
+| ---------------------------------- | -------- | ------ | --------------------- | --------------------: |
+| 500 concurrent, one process        | 500      | 0      | 346 / 697 ms          |           228 turns/s |
+| 500 concurrent, two processes      | 500      | 0      | 534 / 1,063 ms        |           320 turns/s |
+| 500 concurrent, one process, pooled | 500     | 0      | 342 / 541 ms          |           215 turns/s |
+
+Two processes on one machine reach 1.4× the one-process rate, not 2×. The machine saturates near
+270 chat turns/s (measured with two load generators on a single node), so this is a ceiling
+reading, not a scaling claim: a second machine and a distributed generator are what would settle
+that. PgBouncer is throughput-neutral here — what it buys is a cap. During the 500-concurrent runs
+two direct processes held **16** Postgres connections and the two pooled processes held **23**,
+all of them PgBouncer's; at eight instances the direct layout asks for 64 and keeps climbing, the
+pooled one stays under its 25-connection pool. First event is a real first segment: 346 ms against
+1,254 ms to completion.
 
 With limits on, 20 sequential turns from one session produced **15 × 200 and 5 × 429**, and the
 `rl:session:*` / `rl:ip:*` keys were present in Redis. Metrics expose
 `sahaj_retrieval_total{source="db"}` plus the existing request, verdict, token and latency series.
 
-What is not proven: a hosted model's latency or cost, linear multi-instance scaling (two local
-processes worked but shared the Postgres pool, so the gain was sublinear) and a 24-hour soak.
+What is not proven: a hosted model's latency or cost, linear multi-instance scaling (two processes
+on one machine reached 1.4×, and the machine saturated before the second process did — that is a
+ceiling reading, not a scaling curve) and a 24-hour soak. Connection pooling was ruled out as the
+cause: giving one process 2.5× more Postgres connections did not change throughput.
 
 Streaming is now incremental: `answerQuestion` calls the provider's `generateStream`, the generator
 returns one NDJSON segment per line, and the API verifies each segment before writing its `token`
@@ -469,7 +480,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm bench`                  | Load and score the Sahaj-Bench set           |
 | `pnpm ai:data`                | Regenerate Unsloth router/grounded datasets  |
 | `pnpm deck`                   | Rebuild the idea-phase PPTX                  |
-| `pnpm db:up` / `db:down`      | Compose Postgres (pgvector) + Redis          |
+| `pnpm db:up` / `db:down`      | Compose Postgres (pgvector) + Redis + PgBouncer on :6432 |
 | `pnpm db:migrate` / `db:seed` | Apply SQL migrations / dev seed              |
 | `pnpm load`                   | SSE load probe against `/v1/chat`            |
 

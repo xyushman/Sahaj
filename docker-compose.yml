@@ -28,5 +28,35 @@ services:
       timeout: 3s
       retries: 20
 
+  # Transaction-mode pooler in front of Postgres. Every API process holds a small
+  # client pool; PgBouncer multiplexes them onto a fixed number of server
+  # connections, which is what makes multi-instance scaling additive instead of
+  # each replica multiplying the connection count. Unnamed prepared statements
+  # and pgvector queries are both compatible with transaction pooling.
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.23.1-p2
+    container_name: sahaj-pgbouncer
+    environment:
+      DB_USER: sahaj
+      DB_PASSWORD: sahaj
+      DB_HOST: postgres
+      DB_NAME: sahaj
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "1000"
+      DEFAULT_POOL_SIZE: "25"
+      RESERVE_POOL_SIZE: "5"
+      AUTH_TYPE: scram-sha-256
+      IGNORE_STARTUP_PARAMETERS: extra_float_digits
+    ports:
+      - "6432:5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U sahaj -d sahaj"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
 volumes:
   sahaj_pgdata:

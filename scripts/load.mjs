@@ -40,6 +40,7 @@ const QUESTIONS = [
 
 const results = [];
 const errors = new Map();
+const chatWindow = { start: Infinity, end: 0 };
 const startedAt = new Date();
 const startedMs = Date.now();
 
@@ -67,6 +68,10 @@ const report = summarize(results, {
   startedAt: startedAt.toISOString(),
   finishedAt: finishedAt.toISOString(),
   durationMs: Date.now() - startedMs,
+  // Session creation is one extra request per virtual user. Reporting the chat
+  // window separately keeps "turns per second" about answer capacity rather
+  // than about how fast 500 sessions can be minted.
+  chatWindowMs: chatWindow.end > 0 ? chatWindow.end - chatWindow.start : 0,
   errors: Object.fromEntries(errors),
 });
 
@@ -103,6 +108,8 @@ async function runVU(index) {
     } catch (error) {
       results.push({ vu: index, turn, error: message(error) });
       bump(message(error));
+    } finally {
+      chatWindow.end = Math.max(chatWindow.end, Date.now());
     }
     if (TURN_GAP_MS > 0 && turn < TURNS - 1) await sleep(TURN_GAP_MS);
   }
@@ -121,6 +128,7 @@ async function createSession(base) {
 
 async function runTurn(vu, turn, base, session, question) {
   const started = performance.now();
+  chatWindow.start = Math.min(chatWindow.start, Date.now());
   const res = await fetch(`${base}/v1/chat`, {
     method: "POST",
     headers: {
@@ -204,6 +212,7 @@ function summarize(rows, meta) {
     .filter(isNumber)
     .sort(asc);
   const wall = Math.max(1, meta.durationMs) / 1000;
+  const chatWall = meta.chatWindowMs > 0 ? meta.chatWindowMs / 1000 : null;
 
   return {
     ...meta,
@@ -215,6 +224,7 @@ function summarize(rows, meta) {
       verdicts,
       citedTurns: ok.filter((row) => row.citations > 0).length,
       throughputRps: round(ok.length / wall, 2),
+      chatTurnsPerSec: chatWall ? round(ok.length / chatWall, 2) : null,
     },
     latencyMs: {
       firstEvent: stats(first),
@@ -247,7 +257,8 @@ function printSummary(report, out) {
   log("");
   log(`requests     ${totals.requests}`);
   log(`ok / errors  ${totals.ok} / ${totals.errors} (${(totals.errorRate * 100).toFixed(2)}%)`);
-  log(`throughput   ${totals.throughputRps} turns/s`);
+  log(`throughput   ${totals.throughputRps} turns/s wall (includes session setup)`);
+  log(`chat phase   ${totals.chatTurnsPerSec ?? "n/a"} turns/s (${report.chatWindowMs} ms window)`);
   log(`verdicts     ${JSON.stringify(totals.verdicts)}`);
   log(
     `first event  p50 ${ms(latencyMs.firstEvent?.p50)} · p95 ${ms(latencyMs.firstEvent?.p95)} · p99 ${ms(latencyMs.firstEvent?.p99)}`,

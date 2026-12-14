@@ -1,0 +1,48 @@
+{
+  "base": "http://localhost:8082",
+  "targets": [
+    "http://localhost:8082"
+  ],
+  "vus": 500,
+  "turns": 1,
+  "rampMs": 0,
+  "startedAt": "2026-12-14T09:56:55.350Z",
+  "finishedAt": "2026-12-14T09:56:58.268Z",
+  "durationMs": 2919,
+  "chatWindowMs": 2193,
+  "errors": {},
+  "totals": {
+    "requests": 500,
+    "ok": 500,
+    "errors": 0,
+    "errorRate": 0,
+    "verdicts": {
+      "handoff": 83,
+      "answered": 417
+    },
+    "citedTurns": 0,
+    "throughputRps": 171.29,
+    "chatTurnsPerSec": 228
+  },
+  "latencyMs": {
+    "firstEvent": {
+      "samples": 500,
+      "min": 213.53,
+      "p50": 346.12,
+      "p95": 697.25,
+      "p99": 699.93,
+      "max": 706.95,
+      "mean": 386
+    },
+    "done": {
+      "samples": 500,
+      "min": 214.25,
+      "p50": 1253.69,
+      "p95": 1867.95,
+      "p99": 1886.25,
+      "max": 1894.75,
+      "mean": 1187.34
+    }
+  },
+  "failures": []
+}

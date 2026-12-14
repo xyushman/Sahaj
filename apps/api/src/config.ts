@@ -20,6 +20,8 @@ const EnvSchema = z.object({
   LOG_LEVEL: z.string().default("info"),
 
   DATABASE_URL: z.string().default("postgres://sahaj:sahaj@localhost:5432/sahaj"),
+  /** Per-process client pool. Keep it small when a pooler fronts Postgres. */
+  DATABASE_POOL_MAX: z.coerce.number().int().positive().max(100).default(8),
   REDIS_URL: z.string().default("redis://localhost:6379"),
 
   SAHAJ_DEV_ALLOW_ANY_KEY: booleanish(true),
