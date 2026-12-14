@@ -39,21 +39,143 @@ export interface VerifyInput {
 const MIN_CONFIDENCE = 0.46;
 const MIN_SUPPORT = 0.12;
 
-/**
- * L6 verifier. It is intentionally pessimistic:
- *  - every surviving segment cites a chunk that was actually retrieved;
- *  - every number in the text must exist in a cited chunk or in a typed fact;
- *  - a sentence with an unsupported number is removed, not "softened";
- *  - if too little survives, the caller shows cannot_find instead of guessing.
- */
-export function verifyAnswer(input: VerifyInput): VerifiedAnswer {
-  const chunkById = new Map(input.chunks.map((chunk) => [chunk.id, chunk]));
+/** Shared, read-only retrieval context for per-segment checks. */
+export interface SegmentContext {
+  lang: Lang;
+  strict: boolean;
+  chunkById: Map<string, RetrievedChunk>;
+  factByChunk: Map<string, CorpusFact[]>;
+}
+
+export interface SegmentOutcome {
+  /** False when the verifier removed the segment entirely. */
+  kept: boolean;
+  /** Text after unsupported sentences were stripped. */
+  text: string;
+  citationIds: string[];
+  issues: VerifyIssue[];
+  totalCitations: number;
+  validCitations: number;
+  numericClaims: number;
+  supportedClaims: number;
+}
+
+export function createSegmentContext(
+  input: Omit<VerifyInput, "generated">,
+): SegmentContext {
   const factByChunk = new Map<string, CorpusFact[]>();
   for (const fact of input.facts) {
     const list = factByChunk.get(fact.chunkId) ?? [];
     list.push(fact);
     factByChunk.set(fact.chunkId, list);
   }
+
+  return {
+    lang: input.lang,
+    strict: input.strict !== false,
+    chunkById: new Map(input.chunks.map((chunk) => [chunk.id, chunk])),
+    factByChunk,
+  };
+}
+
+/**
+ * L6 verifier, per segment. It is intentionally pessimistic:
+ *  - every surviving segment cites a chunk that was actually retrieved;
+ *  - every number in the text must exist in a cited chunk or in a typed fact;
+ *  - a sentence with an unsupported number is removed, not "softened".
+ *
+ * The streaming path calls this as each segment arrives, so the text a reader
+ * sees has already passed the same checks the final answer is held to.
+ */
+export function checkSegment(
+  segment: GeneratedSegment,
+  index: number,
+  ctx: SegmentContext,
+): SegmentOutcome {
+  const issues: VerifyIssue[] = [];
+  const rawCitationIds = segment.citations.filter(Boolean);
+  const citationIds = [...new Set(rawCitationIds)].filter((id) => ctx.chunkById.has(id));
+
+  if (rawCitationIds.some((id) => !ctx.chunkById.has(id))) {
+    issues.push({
+      kind: "unknown_citation",
+      segmentIndex: index,
+      detail: `Dropped citation ids not present in the retrieval set: ${rawCitationIds
+        .filter((id) => !ctx.chunkById.has(id))
+        .join(", ")}`,
+    });
+  }
+
+  const base: SegmentOutcome = {
+    kept: false,
+    text: "",
+    citationIds,
+    issues,
+    totalCitations: rawCitationIds.length,
+    validCitations: citationIds.length,
+    numericClaims: 0,
+    supportedClaims: 0,
+  };
+
+  if (citationIds.length === 0) {
+    issues.push({
+      kind: "missing_citation",
+      segmentIndex: index,
+      detail: "Segment had no valid citation and was removed.",
+    });
+    return base;
+  }
+
+  const citedChunks = citationIds
+    .map((id) => ctx.chunkById.get(id))
+    .filter((chunk): chunk is RetrievedChunk => chunk !== undefined);
+  const sourceText = citedChunks
+    .map((chunk) => `${chunk.text} ${chunk.localized?.[ctx.lang] ?? ""}`)
+    .join("\n");
+  const sourceNumbers = new Set(numericValues(sourceText));
+  const citedFacts = citationIds.flatMap((id) => ctx.factByChunk.get(id) ?? []);
+  for (const fact of citedFacts) {
+    if (fact.valueNum !== undefined) sourceNumbers.add(fact.valueNum);
+    for (const value of numericValues(fact.value)) sourceNumbers.add(value);
+  }
+
+  const checked = verifySegmentText(segment, citedChunks, sourceNumbers, ctx.lang);
+  base.numericClaims = checked.numericClaims;
+  base.supportedClaims = checked.supportedClaims;
+
+  if (checked.unsupported.length > 0) {
+    issues.push({
+      kind: "unsupported_number",
+      segmentIndex: index,
+      detail: `Removed unsupported number(s): ${checked.unsupported.join(", ")}`,
+    });
+  }
+
+  if (!checked.kept || checked.text.trim().length < 35) {
+    issues.push({
+      kind: "low_support",
+      segmentIndex: index,
+      detail: "No sentence survived numeric verification.",
+    });
+    return base;
+  }
+
+  const support =
+    ctx.lang === "en" ? supportScore(checked.text, citedChunks, ctx.lang) : 1;
+  if (ctx.strict && support < MIN_SUPPORT) {
+    issues.push({
+      kind: "low_support",
+      segmentIndex: index,
+      detail: `Token support ${support.toFixed(2)} below ${MIN_SUPPORT}.`,
+    });
+    return base;
+  }
+
+  return { ...base, kept: true, text: checked.text.trim() };
+}
+
+export function verifyAnswer(input: VerifyInput): VerifiedAnswer {
+  const ctx = createSegmentContext(input);
 
   const issues: VerifyIssue[] = [];
   const surviving: Array<{ text: string; citationIds: string[] }> = [];
@@ -64,79 +186,18 @@ export function verifyAnswer(input: VerifyInput): VerifiedAnswer {
   let segmentsDropped = 0;
 
   input.generated.segments.forEach((segment, index) => {
-    const rawCitationIds = segment.citations.filter(Boolean);
-    totalCitations += rawCitationIds.length;
-    const citationIds = [...new Set(rawCitationIds)].filter((id) => chunkById.has(id));
-    validCitations += citationIds.length;
+    const outcome = checkSegment(segment, index, ctx);
+    issues.push(...outcome.issues);
+    totalCitations += outcome.totalCitations;
+    validCitations += outcome.validCitations;
+    numericClaims += outcome.numericClaims;
+    supportedClaims += outcome.supportedClaims;
 
-    if (rawCitationIds.some((id) => !chunkById.has(id))) {
-      issues.push({
-        kind: "unknown_citation",
-        segmentIndex: index,
-        detail: `Dropped citation ids not present in the retrieval set: ${rawCitationIds
-          .filter((id) => !chunkById.has(id))
-          .join(", ")}`,
-      });
-    }
-
-    if (citationIds.length === 0) {
+    if (!outcome.kept) {
       segmentsDropped += 1;
-      issues.push({
-        kind: "missing_citation",
-        segmentIndex: index,
-        detail: "Segment had no valid citation and was removed.",
-      });
       return;
     }
-
-    const citedChunks = citationIds
-      .map((id) => chunkById.get(id))
-      .filter((chunk): chunk is RetrievedChunk => chunk !== undefined);
-    const sourceText = citedChunks
-      .map((chunk) => `${chunk.text} ${chunk.localized?.[input.lang] ?? ""}`)
-      .join("\n");
-    const sourceNumbers = new Set(numericValues(sourceText));
-    const citedFacts = citationIds.flatMap((id) => factByChunk.get(id) ?? []);
-    for (const fact of citedFacts) {
-      if (fact.valueNum !== undefined) sourceNumbers.add(fact.valueNum);
-      for (const value of numericValues(fact.value)) sourceNumbers.add(value);
-    }
-
-    const checked = verifySegmentText(segment, citedChunks, sourceNumbers, input.lang);
-    numericClaims += checked.numericClaims;
-    supportedClaims += checked.supportedClaims;
-
-    if (checked.unsupported.length > 0) {
-      issues.push({
-        kind: "unsupported_number",
-        segmentIndex: index,
-        detail: `Removed unsupported number(s): ${checked.unsupported.join(", ")}`,
-      });
-    }
-
-    if (!checked.kept || checked.text.trim().length < 35) {
-      segmentsDropped += 1;
-      issues.push({
-        kind: "low_support",
-        segmentIndex: index,
-        detail: "No sentence survived numeric verification.",
-      });
-      return;
-    }
-
-    const support =
-      input.lang === "en" ? supportScore(checked.text, citedChunks, input.lang) : 1;
-    if (input.strict !== false && support < MIN_SUPPORT) {
-      segmentsDropped += 1;
-      issues.push({
-        kind: "low_support",
-        segmentIndex: index,
-        detail: `Token support ${support.toFixed(2)} below ${MIN_SUPPORT}.`,
-      });
-      return;
-    }
-
-    surviving.push({ text: checked.text.trim(), citationIds });
+    surviving.push({ text: outcome.text, citationIds: outcome.citationIds });
   });
 
   const confidence = computeConfidence(input.generated.confidence, surviving, chunksById(input.chunks), input.lang);
@@ -172,6 +233,9 @@ export function verifyAnswer(input: VerifyInput): VerifiedAnswer {
     issues,
   };
 }
+
+/** Confidence floor used by the final answer, exported for streaming callers. */
+export const VERIFIER_MIN_CONFIDENCE = MIN_CONFIDENCE;
 
 function verifySegmentText(
   segment: GeneratedSegment,

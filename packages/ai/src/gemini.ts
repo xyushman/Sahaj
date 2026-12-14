@@ -1,6 +1,13 @@
 import { AiProviderError } from "./types";
-import type { ChatProvider, EmbeddingProvider, GenerationRequest, GenerationResult } from "./types";
+import type {
+  ChatProvider,
+  EmbeddingProvider,
+  GenerationRequest,
+  GenerationResult,
+  SegmentSink,
+} from "./types";
 import { GROUNDED_SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
+import { GenerationAssembler, parseGenerationText, ssePayloads } from "./stream";
 
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -24,24 +31,54 @@ export class GeminiChatProvider implements ChatProvider {
   }
 
   async generate(req: GenerationRequest): Promise<GenerationResult> {
+    const text = await this.call(req, false);
+    return parseGenerationText(typeof text === "string" ? text : "", req);
+  }
+
+  async generateStream(req: GenerationRequest, onSegment: SegmentSink): Promise<GenerationResult> {
+    const assembler = new GenerationAssembler(req);
+    let index = 0;
+    const consume = async (chunk: string) => {
+      for (const segment of assembler.push(chunk)) {
+        await onSegment(segment, index);
+        index += 1;
+      }
+    };
+
+    await this.call(req, true, consume);
+    return assembler.finish();
+  }
+
+  private async call(
+    req: GenerationRequest,
+    stream: boolean,
+    onText?: (chunk: string) => Promise<void>,
+  ): Promise<string | void> {
     if (!this.cfg.apiKey) {
       throw new AiProviderError("GEMINI_API_KEY is not configured");
     }
 
-    const url = `${GEMINI_BASE}/models/${encodeURIComponent(this.cfg.chatModel)}:generateContent?key=${encodeURIComponent(this.cfg.apiKey)}`;
+    const method = stream ? "streamGenerateContent" : "generateContent";
+    const alt = stream ? "&alt=sse" : "";
+    const url = `${GEMINI_BASE}/models/${encodeURIComponent(this.cfg.chatModel)}:${method}?key=${encodeURIComponent(this.cfg.apiKey)}${alt}`;
 
     const body = {
       systemInstruction: { parts: [{ text: GROUNDED_SYSTEM_PROMPT }] },
       contents: [{ role: "user", parts: [{ text: buildUserPrompt(req) }] }],
       generationConfig: {
         temperature: 0.2,
-        responseMimeType: "application/json",
+        // NDJSON is not a single JSON document, so the JSON mime type is only
+        // requested on the non-streaming path.
+        ...(stream ? {} : { responseMimeType: "application/json" }),
       },
     };
 
     const res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        accept: stream ? "text/event-stream" : "application/json",
+      },
       body: JSON.stringify(body),
     });
 
@@ -49,9 +86,29 @@ export class GeminiChatProvider implements ChatProvider {
       throw new AiProviderError(`Gemini chat failed (${res.status}): ${await safeText(res)}`);
     }
 
-    const json = (await res.json()) as GeminiChatResponse;
-    const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-    return parseGenerationJson(text, req);
+    if (!stream) {
+      const json = (await res.json()) as GeminiChatResponse;
+      return json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+    }
+
+    let sawContent = false;
+    for await (const payload of ssePayloads(res.body)) {
+      if (!payload || payload === "[DONE]") continue;
+      let parsed: GeminiStreamChunk;
+      try {
+        parsed = JSON.parse(payload) as GeminiStreamChunk;
+      } catch {
+        continue;
+      }
+      const text = parsed.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+      if (text.length === 0) continue;
+      sawContent = true;
+      await onText?.(text);
+    }
+
+    if (!sawContent) {
+      throw new AiProviderError("Gemini stream produced no content");
+    }
   }
 }
 
@@ -100,64 +157,10 @@ interface GeminiChatResponse {
   candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
 }
 
+type GeminiStreamChunk = GeminiChatResponse;
+
 interface GeminiEmbeddingResponse {
   embeddings?: Array<{ values?: number[] }>;
-}
-
-function parseGenerationJson(text: string, req: GenerationRequest): GenerationResult {
-  const cleaned = stripCodeFence(text);
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(cleaned);
-  } catch {
-    throw new AiProviderError("Gemini returned non-JSON output");
-  }
-
-  if (!isRecord(parsed) || !Array.isArray(parsed.segments)) {
-    throw new AiProviderError("Gemini output did not match the answer schema");
-  }
-
-  const segments = parsed.segments
-    .filter(isRecord)
-    .map((s) => ({
-      text: typeof s.text === "string" ? s.text : "",
-      citations: Array.isArray(s.citations)
-        ? s.citations.filter((c): c is string => typeof c === "string")
-        : [],
-    }))
-    .filter((s) => s.text.length > 0 && s.citations.length > 0);
-
-  const known = new Set(req.chunks.map((c) => c.id));
-  const grounded = segments.map((s) => ({
-    ...s,
-    citations: s.citations.filter((id) => known.has(id)),
-  }));
-
-  const valid = grounded.filter((s) => s.citations.length > 0);
-
-  return {
-    segments: valid,
-    followUps: Array.isArray(parsed.followUps)
-      ? parsed.followUps.filter((f): f is string => typeof f === "string").slice(0, 4)
-      : [],
-    confidence:
-      typeof parsed.confidence === "number" && parsed.confidence >= 0 && parsed.confidence <= 1
-        ? parsed.confidence
-        : valid.length > 0
-          ? 0.5
-          : 0,
-  };
-}
-
-function stripCodeFence(text: string): string {
-  return text
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "");
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 async function safeText(res: Response): Promise<string> {

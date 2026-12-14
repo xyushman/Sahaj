@@ -13,7 +13,7 @@ import type {
   Verdict,
 } from "@sahaj/types";
 import { checkOutput, injectionScore, scrubInput } from "@sahaj/guard";
-import type { ConversationTurn, GenerationResult } from "@sahaj/ai";
+import type { ConversationTurn, GeneratedSegment, GenerationResult } from "@sahaj/ai";
 import { MockChatProvider } from "@sahaj/ai";
 import { CORPUS_FACTS, CORPUS_SUGGESTIONS, citationForChunk, type CorpusFact } from "@sahaj/corpus";
 import { ai } from "../ai";
@@ -34,7 +34,7 @@ import {
   recordVerdict,
 } from "./metrics";
 import { retrieve, type RetrievalMode, type RetrievalResult } from "./retrieval";
-import { verifyAnswer } from "./verifier";
+import { checkSegment, createSegmentContext, verifyAnswer } from "./verifier";
 
 export interface AnswerPayload {
   meta: MetaEvent;
@@ -51,6 +51,15 @@ export interface AnswerOptions {
   lang?: RequestedLang;
   /** Evaluation runs disable the answer cache to measure the real path. */
   useCache?: boolean;
+  /**
+   * Called with each segment that has already passed the verifier, while the
+   * provider is still generating. Only segments that survive are emitted.
+   */
+  onSegment?: (segment: Segment) => void;
+  /** Called as soon as the request metadata is known, before generation. */
+  onMeta?: (meta: MetaEvent) => void;
+  /** Pipeline progress for streaming clients. */
+  onStage?: (stage: "retrieving" | "generating" | "verifying") => void;
   /** Internal benchmark controls. HTTP chat callers do not supply these. */
   evaluation?: {
     indexVersion: number;
@@ -96,6 +105,7 @@ export async function answerQuestion(
   const intent = intentResult.intent;
   const meta: MetaEvent = { messageId, lang, intent, indexVersion };
   recordIntent(intent);
+  options.onMeta?.(meta);
 
   // L1 credential guard: never process a message containing secrets.
   if (highRiskFindings.length > 0) {
@@ -150,6 +160,7 @@ export async function answerQuestion(
       recordCacheHit();
       recordVerdict("answered");
       recordLatency(Date.now() - startedAt);
+      for (const segment of cached.segments) options.onSegment?.(segment);
       return {
         meta,
         segments: cached.segments,
@@ -168,6 +179,7 @@ export async function answerQuestion(
     }
   }
 
+  options.onStage?.("retrieving");
   const retrieval = await retrieve(followUp.query, lang, {
     limit: env.RETRIEVAL_TOP_K,
     minScore: env.RETRIEVAL_MIN_SCORE,
@@ -206,32 +218,62 @@ export async function answerQuestion(
   const availableFacts = options.evaluation?.facts === false ? [] : retrieval.facts;
   const promptFacts = availableFacts.map(factPromptLine);
   const generationHistory = toConversationHistory(history);
+  const generationRequest = {
+    message,
+    lang,
+    chunks: retrieval.chunks,
+    facts: promptFacts,
+    history: generationHistory,
+  };
+
+  // One context drives both the streaming checks and the final verification, so
+  // displayed text cannot pass a laxer test than the finished answer.
+  const segmentContext = createSegmentContext({
+    lang,
+    chunks: retrieval.chunks,
+    citations: retrieval.citations,
+    facts: availableFacts,
+    strict: env.VERIFIER_STRICT,
+  });
 
   const generateStarted = Date.now();
+  let firstSegmentMs: number | null = null;
+  let emitted = 0;
+  options.onStage?.("generating");
+  const emit: ((segment: GeneratedSegment, index: number) => Promise<void>) | undefined =
+    options.onSegment
+      ? async (segment, index) => {
+          const outcome = checkSegment(segment, index, segmentContext);
+          if (!outcome.kept) return;
+          if (firstSegmentMs === null) firstSegmentMs = Date.now() - startedAt;
+          emitted += 1;
+          options.onSegment?.({
+            id: `s${index + 1}`,
+            text: outcome.text,
+            citations: outcome.citationIds,
+          });
+        }
+      : undefined;
+
   let generated: GenerationResult;
   try {
-    generated = await ai.chat.generate({
-      message,
-      lang,
-      chunks: retrieval.chunks,
-      facts: promptFacts,
-      history: generationHistory,
-    });
+    if (emit && ai.chat.generateStream) {
+      generated = await ai.chat.generateStream(generationRequest, emit);
+    } else {
+      generated = await ai.chat.generate(generationRequest);
+    }
   } catch (error) {
+    // Once text is on screen a silent fallback would duplicate the answer.
+    if (emitted > 0) throw error;
     if (options.evaluation?.strictProvider) throw error;
     const detail = error instanceof Error ? error.message : "unknown provider error";
     console.warn(`[answer] chat provider failed, using extractive fallback: ${detail}`);
-    generated = await fallbackProvider.generate({
-      message,
-      lang,
-      chunks: retrieval.chunks,
-      facts: promptFacts,
-      history: generationHistory,
-    });
+    generated = await fallbackProvider.generate(generationRequest);
   }
   const generateMs = Date.now() - generateStarted;
 
   const verifyStarted = Date.now();
+  options.onStage?.("verifying");
   const checked = verifyAnswer({
     lang,
     generated,
@@ -310,6 +352,7 @@ export async function answerQuestion(
         retrieve: retrieval.tookMs,
         generate: generateMs,
         verify: verifyMs,
+        firstToken: firstSegmentMs ?? generateMs,
       },
     },
   };

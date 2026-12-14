@@ -20,9 +20,16 @@ export interface SessionInfo {
 
 export interface StreamHandlers {
   onMeta?(event: MetaEvent): void;
-  onStatus?(event: { stage: "retrieving" | "verifying" }): void;
+  onStatus?(event: { stage: "retrieving" | "generating" | "verifying" }): void;
   onToken?(event: { text: string }): void;
   onSegment?(event: Segment): void;
+  onRetract?(event: {
+    segments: Segment[];
+    citations: Citation[];
+    facts: FactChip[];
+    handoff: Handoff | null;
+    done: DoneEvent;
+  }): void;
   onFacts?(event: FactChip[]): void;
   onCitations?(event: Citation[]): void;
   onFollowups?(event: string[]): void;
@@ -162,13 +169,24 @@ function dispatch(frame: string, handlers: StreamHandlers): void {
       handlers.onMeta?.(data as MetaEvent);
       break;
     case "status":
-      handlers.onStatus?.(data as { stage: "retrieving" | "verifying" });
+      handlers.onStatus?.(data as { stage: "retrieving" | "generating" | "verifying" });
       break;
     case "token":
       handlers.onToken?.(data as { text: string });
       break;
     case "segment":
       handlers.onSegment?.(data as Segment);
+      break;
+    case "retract":
+      handlers.onRetract?.(
+        data as {
+          segments: Segment[];
+          citations: Citation[];
+          facts: FactChip[];
+          handoff: Handoff | null;
+          done: DoneEvent;
+        },
+      );
       break;
     case "facts":
       handlers.onFacts?.(data as FactChip[]);

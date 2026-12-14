@@ -81,7 +81,7 @@ export class SahajWidget extends LitElement {
   messages: ChatMessage[] = [];
   input = "";
   sending = false;
-  status: "" | "retrieving" | "verifying" = "";
+  status: "" | "retrieving" | "generating" | "verifying" = "";
   config: WidgetConfig = FALLBACK_CONFIG;
   session: SessionInfo | null = null;
   private sessionExpiresAt = 0;
@@ -893,6 +893,17 @@ export class SahajWidget extends LitElement {
             committed = committed.length > 0 ? `${committed}\n\n${segment.text}` : segment.text;
             streamed = "";
             this.patch(assistantId, { text: committed });
+          },
+          onRetract: ({ segments, citations, facts, handoff, done }) => {
+            committed = segments.map((segment) => segment.text).join("\n\n");
+            streamed = "";
+            this.patch(assistantId, {
+              text: committed,
+              citations,
+              facts,
+              handoff,
+              verdict: done.verdict,
+            });
           },
           onFacts: (facts) => {
             this.patch(assistantId, { facts });

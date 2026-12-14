@@ -6,6 +6,7 @@ import type {
   GenerationResult,
   RerankProvider,
   RetrievedChunk,
+  SegmentSink,
 } from "./types";
 
 /**
@@ -35,6 +36,35 @@ export class MockChatProvider implements ChatProvider {
       confidence,
     };
   }
+
+  /**
+   * Streams the same deterministic segments, spaced by MOCK_STREAM_GAP_MS.
+   * The gap exists so time-to-first-segment can be measured against total
+   * generation time without a hosted key; it is 0 in tests and benchmarks.
+   */
+  async generateStream(req: GenerationRequest, onSegment: SegmentSink): Promise<GenerationResult> {
+    const result = await this.generate(req);
+    const gap = streamGapMs();
+
+    for (let index = 0; index < result.segments.length; index += 1) {
+      const segment = result.segments[index];
+      if (!segment) continue;
+      if (gap > 0 && index > 0) await sleep(gap);
+      await onSegment(segment, index);
+    }
+
+    return result;
+  }
+}
+
+function streamGapMs(): number {
+  const raw = Number(process.env.MOCK_STREAM_GAP_MS ?? "0");
+  if (!Number.isFinite(raw) || raw <= 0) return 0;
+  return Math.min(raw, 5_000);
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function englishSegments(req: GenerationRequest): GenerationResult["segments"] {

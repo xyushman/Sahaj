@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { ChatRequestSchema, ChatResultSchema, type ChatResult } from "@sahaj/types";
+import { ChatRequestSchema, ChatResultSchema, type ChatResult, type Segment } from "@sahaj/types";
 import { scrubInput } from "@sahaj/guard";
 import { env } from "../config";
 import { parseOrThrow } from "../lib/validate";
@@ -28,39 +28,17 @@ export async function chatRoutes(app: FastifyInstance): Promise<void> {
       (req.headers.accept ?? "").includes("text/event-stream");
     const scrubbed = scrubInput(body.message).redacted;
 
-    let payload: AnswerPayload;
-    try {
-      payload = await answerQuestion(body.message, {
-        sessionId: body.sessionId,
-        lang: body.lang,
-      });
-    } catch (error) {
-      recordError();
-      const message = error instanceof Error ? error.message : "unknown error";
-      const isUpstream = message.startsWith("UPSTREAM:");
-
-      if (!wantsStream) {
-        throw new AppError(
-          isUpstream ? 503 : 500,
-          isUpstream ? "UPSTREAM_UNAVAILABLE" : "INTERNAL",
-          isUpstream
-            ? "The assistant is temporarily unavailable. Showing search results instead."
-            : "Something went wrong while answering.",
-        );
+    if (!wantsStream) {
+      let payload: AnswerPayload;
+      try {
+        payload = await answerQuestion(body.message, {
+          sessionId: body.sessionId,
+          lang: body.lang,
+        });
+      } catch (error) {
+        throw providerFailure(error, false);
       }
 
-      reply.hijack();
-      startSse(reply.raw, req.headers.origin, req.id);
-      writeSse(reply.raw, "error", {
-        error: "The assistant is temporarily unavailable. Showing search results instead.",
-        code: isUpstream ? "UPSTREAM_UNAVAILABLE" : "INTERNAL",
-        requestId: req.id,
-      });
-      reply.raw.end();
-      return;
-    }
-
-    if (!wantsStream) {
       const result: ChatResult = ChatResultSchema.parse({
         meta: payload.meta,
         segments: payload.segments,
@@ -75,24 +53,63 @@ export async function chatRoutes(app: FastifyInstance): Promise<void> {
       return result;
     }
 
+    // Streaming: headers go out before retrieval so the first byte is the
+    // server answering, not the model finishing.
     reply.hijack();
     startSse(reply.raw, req.headers.origin, req.id);
 
-    writeSse(reply.raw, "meta", payload.meta);
-    writeSse(reply.raw, "status", { stage: "retrieving" });
-    writeSse(reply.raw, "status", { stage: "verifying" });
-    if (payload.facts.length > 0) writeSse(reply.raw, "facts", payload.facts);
+    let streamed = 0;
+    let metaSent = false;
 
-    let firstSegment = true;
-    for (const segment of payload.segments) {
-      if (!firstSegment) writeSse(reply.raw, "token", { text: "\n\n" });
-      firstSegment = false;
+    const onSegment = (segment: Segment): void => {
+      if (streamed > 0) writeSse(reply.raw, "token", { text: "\n\n" });
       for (const token of segment.text.match(/\s+|\S+/g) ?? [segment.text]) {
         writeSse(reply.raw, "token", { text: token });
       }
       writeSse(reply.raw, "segment", segment);
+      streamed += 1;
+    };
+
+    let payload: AnswerPayload;
+    try {
+      payload = await answerQuestion(body.message, {
+        sessionId: body.sessionId,
+        lang: body.lang,
+        onSegment,
+        onMeta: (meta) => {
+          metaSent = true;
+          writeSse(reply.raw, "meta", meta);
+        },
+        onStage: (stage) => writeSse(reply.raw, "status", { stage }),
+      });
+    } catch (error) {
+      recordError();
+      const failure = providerFailure(error, true);
+      writeSse(reply.raw, "error", {
+        error: failure.message,
+        code: failure.code,
+        requestId: req.id,
+      });
+      reply.raw.end();
+      return;
     }
 
+    if (!metaSent) writeSse(reply.raw, "meta", payload.meta);
+
+    // Text already on screen must match the verified answer exactly. If the
+    // final pass dropped or replaced anything, the client discards the stream
+    // and renders this payload instead.
+    if (streamed !== payload.segments.length) {
+      writeSse(reply.raw, "retract", {
+        segments: payload.segments,
+        citations: payload.citations,
+        facts: payload.facts,
+        handoff: payload.handoff,
+        done: payload.done,
+      });
+    }
+
+    if (payload.facts.length > 0) writeSse(reply.raw, "facts", payload.facts);
     writeSse(reply.raw, "citations", payload.citations);
     writeSse(reply.raw, "followups", payload.followups);
     if (payload.handoff) writeSse(reply.raw, "handoff", payload.handoff);
@@ -101,6 +118,20 @@ export async function chatRoutes(app: FastifyInstance): Promise<void> {
     reply.raw.end();
     await persistTurn(body.sessionId, scrubbed, payload);
   });
+}
+
+function providerFailure(error: unknown, streaming: boolean): AppError {
+  const message = error instanceof Error ? error.message : "unknown error";
+  const isUpstream = message.startsWith("UPSTREAM:");
+  return new AppError(
+    isUpstream ? 503 : 500,
+    isUpstream ? "UPSTREAM_UNAVAILABLE" : "INTERNAL",
+    isUpstream
+      ? "The assistant is temporarily unavailable. Showing search results instead."
+      : streaming
+        ? "The answer stopped before it finished."
+        : "Something went wrong while answering.",
+  );
 }
 
 function assertSession(token: unknown, sessionId: string): void {

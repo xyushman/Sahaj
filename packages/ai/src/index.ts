@@ -18,6 +18,7 @@ import type {
 export * from "./types";
 export * from "./prompt";
 export * from "./router";
+export { GenerationAssembler, parseGenerationText, ssePayloads } from "./stream";
 export {
   MockChatProvider,
   MockEmbeddingProvider,

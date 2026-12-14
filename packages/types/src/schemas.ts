@@ -185,6 +185,8 @@ export const DoneEventSchema = z.object({
       retrieve: z.number().int().nonnegative(),
       generate: z.number().int().nonnegative(),
       verify: z.number().int().nonnegative(),
+      /** Time from request start until the first verified segment was emitted. */
+      firstToken: z.number().int().nonnegative().optional(),
     })
     .optional(),
 });

@@ -1,6 +1,13 @@
 import { AiProviderError } from "./types";
-import type { ChatProvider, EmbeddingProvider, GenerationRequest, GenerationResult } from "./types";
+import type {
+  ChatProvider,
+  EmbeddingProvider,
+  GenerationRequest,
+  GenerationResult,
+  SegmentSink,
+} from "./types";
 import { GROUNDED_SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
+import { GenerationAssembler, parseGenerationText, ssePayloads } from "./stream";
 
 interface OpenAiCompatibleConfig {
   label: string;
@@ -13,7 +20,7 @@ interface OpenAiCompatibleConfig {
 
 /**
  * Works with any OpenAI-compatible /chat/completions endpoint.
- * Used for Grok (xAI) and optional OpenAI fallback.
+ * Used for Grok (xAI), OpenAI, and local Unsloth runtimes.
  */
 export class OpenAiCompatibleChatProvider implements ChatProvider {
   readonly name: string;
@@ -25,6 +32,29 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
   }
 
   async generate(req: GenerationRequest): Promise<GenerationResult> {
+    const text = await this.call(req, false);
+    return parseGenerationText(typeof text === "string" ? text : "", req);
+  }
+
+  async generateStream(req: GenerationRequest, onSegment: SegmentSink): Promise<GenerationResult> {
+    const assembler = new GenerationAssembler(req);
+    let index = 0;
+
+    await this.call(req, true, async (chunk) => {
+      for (const segment of assembler.push(chunk)) {
+        await onSegment(segment, index);
+        index += 1;
+      }
+    });
+
+    return assembler.finish();
+  }
+
+  private async call(
+    req: GenerationRequest,
+    stream: boolean,
+    onText?: (chunk: string) => Promise<void>,
+  ): Promise<string | void> {
     if (!this.cfg.apiKey) {
       throw new AiProviderError(`${this.cfg.label} API key is not configured`);
     }
@@ -33,12 +63,16 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
       method: "POST",
       headers: {
         "content-type": "application/json",
+        accept: stream ? "text/event-stream" : "application/json",
         authorization: `Bearer ${this.cfg.apiKey}`,
       },
       body: JSON.stringify({
         model: this.cfg.chatModel,
         temperature: 0.2,
-        response_format: { type: "json_object" },
+        stream,
+        // JSON mode forces one document and blocks NDJSON, so only ask for it
+        // on the non-streaming path.
+        ...(stream ? {} : { response_format: { type: "json_object" } }),
         messages: [
           { role: "system", content: GROUNDED_SYSTEM_PROMPT },
           { role: "user", content: buildUserPrompt(req) },
@@ -52,11 +86,31 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
       );
     }
 
-    const json = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const text = json.choices?.[0]?.message?.content ?? "";
-    return parseGenerationJson(text, req);
+    if (!stream) {
+      const json = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      return json.choices?.[0]?.message?.content ?? "";
+    }
+
+    let sawContent = false;
+    for await (const payload of ssePayloads(res.body)) {
+      if (!payload || payload === "[DONE]") continue;
+      let parsed: { choices?: Array<{ delta?: { content?: string } }> };
+      try {
+        parsed = JSON.parse(payload) as typeof parsed;
+      } catch {
+        continue;
+      }
+      const text = parsed.choices?.[0]?.delta?.content ?? "";
+      if (text.length === 0) continue;
+      sawContent = true;
+      await onText?.(text);
+    }
+
+    if (!sawContent) {
+      throw new AiProviderError(`${this.cfg.label} stream produced no content`);
+    }
   }
 }
 
@@ -102,53 +156,6 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
     const json = (await res.json()) as { data?: Array<{ embedding?: number[] }> };
     return (json.data ?? []).map((d) => d.embedding ?? []);
   }
-}
-
-function parseGenerationJson(text: string, req: GenerationRequest): GenerationResult {
-  const cleaned = text
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "");
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(cleaned);
-  } catch {
-    throw new AiProviderError("LLM returned non-JSON output");
-  }
-
-  if (typeof parsed !== "object" || parsed === null) {
-    throw new AiProviderError("LLM output was not an object");
-  }
-
-  const obj = parsed as {
-    segments?: Array<{ text?: unknown; citations?: unknown }>;
-    followUps?: unknown;
-    confidence?: unknown;
-  };
-
-  const known = new Set(req.chunks.map((c) => c.id));
-  const segments = (obj.segments ?? [])
-    .map((s) => ({
-      text: typeof s.text === "string" ? s.text : "",
-      citations: Array.isArray(s.citations)
-        ? s.citations.filter((c): c is string => typeof c === "string" && known.has(c))
-        : [],
-    }))
-    .filter((s) => s.text.length > 0 && s.citations.length > 0);
-
-  return {
-    segments,
-    followUps: Array.isArray(obj.followUps)
-      ? obj.followUps.filter((f): f is string => typeof f === "string").slice(0, 4)
-      : [],
-    confidence:
-      typeof obj.confidence === "number" && obj.confidence >= 0 && obj.confidence <= 1
-        ? obj.confidence
-        : segments.length > 0
-          ? 0.5
-          : 0,
-  };
 }
 
 function trimSlash(value: string): string {

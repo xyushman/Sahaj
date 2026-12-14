@@ -47,7 +47,16 @@ export interface GenerationResult {
 export interface ChatProvider {
   readonly name: string;
   generate(req: GenerationRequest): Promise<GenerationResult>;
+  /**
+   * Incremental variant. Calls `onSegment` as soon as each segment is complete
+   * so the caller can verify and display it while the model is still writing.
+   * Providers without native streaming omit this and callers fall back to
+   * `generate`.
+   */
+  generateStream?(req: GenerationRequest, onSegment: SegmentSink): Promise<GenerationResult>;
 }
+
+export type SegmentSink = (segment: GeneratedSegment, index: number) => void | Promise<void>;
 
 export interface EmbeddingProvider {
   readonly name: string;

@@ -70,7 +70,7 @@ interface ChatMessage {
   disclaimer?: "general_info" | "none";
   verification?: DoneEvent["verification"];
   stageMs?: DoneEvent["stageMs"];
-  stage?: "retrieving" | "verifying" | "streaming" | "done";
+  stage?: "retrieving" | "generating" | "verifying" | "streaming" | "done";
   feedback?: "up" | "down" | "sent";
   error?: string;
 }
@@ -262,6 +262,21 @@ export function Console({
               onFacts: (facts) => {
                 turn.facts = facts;
                 patch(assistantId, (message) => ({ ...message, facts }));
+              },
+              onRetract: ({ segments, citations, facts, handoff, done }) => {
+                // The verifier disagreed with the streamed text. Show only what
+                // survived and say nothing about the discarded draft.
+                turn.citations = citations;
+                turn.facts = facts;
+                patch(assistantId, (message) => ({
+                  ...message,
+                  text: segments.map((segment) => segment.text).join("\n\n"),
+                  citations,
+                  facts,
+                  handoff,
+                  verdict: done.verdict,
+                  stage: "done",
+                }));
               },
               onCitations: (citations) => {
                 turn.citations = citations;
@@ -738,9 +753,11 @@ function AssistantMessage({
             <em>
               {message.stage === "retrieving"
                 ? "Retrieving official pages…"
-                : message.stage === "verifying"
-                  ? "Checking citations and numbers…"
-                  : "Writing…"}
+                : message.stage === "generating"
+                  ? "Writing from cited pages…"
+                  : message.stage === "verifying"
+                    ? "Checking citations and numbers…"
+                    : "Writing…"}
             </em>
           </div>
         ) : null}
@@ -836,9 +853,20 @@ function AssistantMessage({
               </span>
             ) : null}
             {message.stageMs ? (
-              <span className="mono">
-                {message.stageMs.retrieve + message.stageMs.generate + message.stageMs.verify}ms
-              </span>
+              <>
+                {message.stageMs.firstToken !== undefined &&
+                message.stageMs.firstToken <
+                  message.stageMs.retrieve +
+                    message.stageMs.generate +
+                    message.stageMs.verify ? (
+                  <span className="mono" title="Time until the first verified segment appeared">
+                    first token {message.stageMs.firstToken}ms
+                  </span>
+                ) : null}
+                <span className="mono">
+                  {message.stageMs.retrieve + message.stageMs.generate + message.stageMs.verify}ms
+                </span>
+              </>
             ) : null}
           </div>
         ) : null}
