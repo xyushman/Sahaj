@@ -61,7 +61,8 @@ async function queue(
   }
 }
 
-const runColumns = `r.id, r.index_version AS "indexVersion", r.mode, r.status,
+const runColumns = `r.id, r.index_version AS "indexVersion", r.mode, r.status, r.source,
+  r.source_label AS "sourceLabel", r.source_captured_at AS "sourceCapturedAt",
   r.pages_seen AS "pagesSeen", r.pages_indexed AS "pagesIndexed", r.pages_duplicate AS "pagesDuplicate",
   r.pages_changed AS "pagesChanged", r.pages_unchanged AS "pagesUnchanged", r.pages_failed AS "pagesFailed",
   r.chunks_written AS "chunksWritten", r.started_at AS "startedAt", r.finished_at AS "finishedAt",
@@ -80,7 +81,7 @@ export function registerCrawlRoutes(app: FastifyInstance): void {
         limit,
       ]),
       query(`SELECT s.active_index_version AS "indexVersion", r.id AS "runId",
-        r.pages_indexed AS "pagesIndexed", r.chunks_written AS "chunksWritten"
+        r.pages_indexed AS "pagesIndexed", r.chunks_written AS "chunksWritten", r.source, r.source_label AS "sourceLabel"
         FROM index_state s LEFT JOIN crawl_runs r ON r.index_version = s.active_index_version
         AND r.status = 'succeeded' WHERE s.id = 1`),
     ]);
@@ -129,12 +130,16 @@ export function registerCrawlRoutes(app: FastifyInstance): void {
     async (req, reply) => {
       const id = parseOrThrow(RunId, req.params.id);
       const result = await query<{ mode: "incremental" | "full"; requested_urls: string[] | null }>(
-        "SELECT mode, requested_urls FROM crawl_runs WHERE id = $1 AND status IN ('failed','partial')",
+        "SELECT mode, requested_urls FROM crawl_runs WHERE id = $1 AND source = 'live' AND status IN ('failed','partial')",
         [id],
       );
       const previous = result.rows[0];
       if (!previous)
-        throw new AppError(409, "CONFLICT", "Only failed or partial crawls can be retried");
+        throw new AppError(
+          409,
+          "CONFLICT",
+          "Only failed or partial live crawls can be retried here. Rerun the import command for an archive.",
+        );
       return reply
         .code(202)
         .send({ runId: await queue(previous.mode, previous.requested_urls ?? undefined, id) });

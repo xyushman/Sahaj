@@ -91,7 +91,7 @@ export function ContentHealth({ onPublish }: { onPublish: () => void }) {
       </div>
       <p className="lede">
         {data?.active?.runId
-          ? `Index v${data.active.indexVersion} · ${data.active.pagesIndexed} indexed pages · ${data.active.chunksWritten} passages`
+          ? `Index v${data.active.indexVersion} · ${data.active.pagesIndexed} indexed pages · ${data.active.chunksWritten} passages${data.active.source === "archive" ? ` · Imported from ${data.active.sourceLabel}` : ""}`
           : "The curated snapshot is active."}
       </p>
       {error && (
@@ -115,12 +115,13 @@ export function ContentHealth({ onPublish }: { onPublish: () => void }) {
           {detail && (
             <>
               <p className="lede">
-                {detail.status} · {detail.pagesSeen} checked · {detail.pagesIndexed} indexed ·{" "}
-                {detail.pagesChanged} changed · {detail.pagesUnchanged} unchanged ·{" "}
-                {detail.pagesDuplicate} duplicates · {detail.pagesFailed} failed
+                {detail.status} · {detail.source === "archive" ? detail.sourceLabel : "Live crawl"}{" "}
+                · {detail.pagesSeen} checked · {detail.pagesIndexed} indexed · {detail.pagesChanged}{" "}
+                changed · {detail.pagesUnchanged} unchanged · {detail.pagesDuplicate} duplicates ·{" "}
+                {detail.pagesFailed} failed
               </p>
               {detail.errorSummary && <p className="notice notice--bad">{detail.errorSummary}</p>}
-              {["failed", "partial"].includes(detail.status) && (
+              {detail.source === "live" && ["failed", "partial"].includes(detail.status) && (
                 <button
                   className="solid solid--small"
                   type="button"

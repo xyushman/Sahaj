@@ -14,7 +14,7 @@ export function KnowledgePage(): ReactNode {
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const [section, setSection] = useState("All");
-  const [live, setLive] = useState(false);
+  const [source, setSource] = useState<"snapshot" | "live" | "archive">("snapshot");
   const [pageIndex, setPageIndex] = useState(0);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function KnowledgePage(): ReactNode {
       .then((response) => {
         if (!alive) return;
         setPages(response.pages);
-        setLive(response.mode === "crawl");
+        setSource(response.mode === "crawl" ? (response.source ?? "live") : "snapshot");
         setOffline(false);
       })
       .catch(() => {
@@ -88,7 +88,13 @@ export function KnowledgePage(): ReactNode {
           <>
             <span>{pages.length} pages</span>
             <span>{offline ? "Metadata snapshot" : `${totalChunks} passages`}</span>
-            <span>{live ? "Published crawl" : "Curated snapshot"}</span>
+            <span>
+              {source === "archive"
+                ? "Imported archive"
+                : source === "live"
+                  ? "Published crawl"
+                  : "Curated snapshot"}
+            </span>
           </>
         }
       />
@@ -185,7 +191,7 @@ export function KnowledgePage(): ReactNode {
           </button>
         </div>
       )}
-      {!live && (
+      {source === "snapshot" && (
         <p className="page-note">
           <FileText size={13} /> Figures in the curated snapshot are illustrative.
         </p>

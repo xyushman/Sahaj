@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { importContentArchive, openContentArchive } from "../src/archive";
 import pg from "pg";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { runCrawlQueueOnce, type CrawlConfig } from "../src/crawl";
@@ -16,11 +19,9 @@ beforeAll(async () => {
   admin = new pg.Pool({ connectionString: base });
   await admin.query(`CREATE SCHEMA ${schema}`);
   db = new pg.Pool({ connectionString: base, options: `-c search_path=${schema},public` });
-  for (const file of ["0001_init.sql", "0002_corpus_ids.sql", "0003_live_crawl.sql"]) {
-    await db.query(
-      await readFile(new URL(`../../../db/migrations/${file}`, import.meta.url), "utf8"),
-    );
-  }
+  const migrations = new URL("../../../db/migrations/", import.meta.url);
+  const files = (await readdir(migrations)).filter((file) => file.endsWith(".sql")).sort();
+  for (const file of files) await db.query(await readFile(new URL(file, migrations), "utf8"));
 });
 
 afterAll(async () => {
@@ -211,4 +212,82 @@ it.skipIf(!base || process.env.CRAWL_SCALE_TEST !== "1")(
     expect(rows[0]?.active_index_version).toBe(rows[0]?.index_version);
   },
   120_000,
+);
+
+run(
+  "imports an approved HTML and PDF archive with its original AU URL and capture time",
+  async () => {
+    const dir = await mkdtemp(join(tmpdir(), "sahaj-archive-"));
+    const capturedAt = "2026-12-01T00:00:00.000Z";
+    try {
+      await writeFile(
+        join(dir, "manifest.json"),
+        JSON.stringify({
+          version: 1,
+          label: "Approved fixture",
+          capturedAt,
+          pages: [
+            { url: `${root}/archive-html`, file: "page.html", type: "html" },
+            { url: `${root}/archive-pdf`, file: "page.pdf", type: "pdf" },
+          ],
+        }),
+      );
+      await writeFile(
+        join(dir, "page.html"),
+        "<title>Archive</title><main><p>Imported text.</p><a href='/missing.pdf'>Unavailable in export</a></main>",
+      );
+      await writeFile(join(dir, "page.pdf"), makePdf());
+      const archive = await openContentArchive(dir, 10);
+      const result = await importContentArchive(
+        db,
+        {
+          hosts: ["www.au.bank.in"],
+          sitemaps: [],
+          maxPages: 10,
+          requestIntervalMs: 0,
+          embeddingModel: "archive-fixture",
+          fetcher: async () => {
+            throw new Error("Network must not be called for an archive");
+          },
+          embed: async (items) =>
+            items.map(() => Array.from({ length: 1024 }, (_, i) => Number(i === 0))),
+        },
+        archive,
+      );
+      expect(result).toMatchObject({ status: "succeeded", pages_seen: 2, pages_indexed: 2 });
+      const { rows } = await db.query(
+        `SELECT p.canonical_url, ip.verified_at, r.source, ip.content_type
+        FROM crawl_index_pages ip JOIN pages p ON p.id = ip.page_id
+        JOIN crawl_runs r ON r.index_version = ip.index_version WHERE r.id = $1 ORDER BY ip.content_type`,
+        [result.id],
+      );
+      expect(rows).toEqual([
+        {
+          canonical_url: `${root}/archive-html`,
+          verified_at: new Date(capturedAt),
+          source: "archive",
+          content_type: "html",
+        },
+        {
+          canonical_url: `${root}/archive-pdf`,
+          verified_at: new Date(capturedAt),
+          source: "archive",
+          content_type: "pdf",
+        },
+      ]);
+      await writeFile(
+        join(dir, "manifest.json"),
+        JSON.stringify({
+          version: 1,
+          label: "Invalid fixture",
+          capturedAt,
+          pages: [{ url: `${root}/archive-html`, file: "../outside.html", type: "html" }],
+        }),
+      );
+      const invalid = await openContentArchive(dir, 10);
+      await expect(invalid.fetcher(`${root}/archive-html`)).rejects.toThrow("inside the bundle");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  },
 );

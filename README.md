@@ -303,6 +303,28 @@ The Postgres integration suite published **3,000 distinct fixture pages** in one
 version. The live AU sitemap requests returned HTTP 403 during verification, so live
 coverage remains unknown. Content Health reports the distinct pages actually indexed.
 
+### Import an approved content export
+
+If the sitemap is unavailable, place the organizer-provided public HTML and PDF files
+and a `manifest.json` in one local directory. The manifest uses canonical AU URLs and
+the timestamp when the export was captured.
+
+```json
+{
+  "version": 1,
+  "label": "Approved AU content export",
+  "capturedAt": "2026-12-13T09:00:00Z",
+  "pages": [
+    { "url": "https://www.au.bank.in/example", "file": "pages/example.html", "type": "html" }
+  ]
+}
+```
+
+From the repository root, run `pnpm --filter @sahaj/worker start --archive /absolute/path/to/export`
+after applying migrations. An import uses local files and publishes a new active index.
+Content Health labels it as an import and reports indexed pages. Links missing from the
+bundle are outside that import's coverage. Keep supplied exports out of Git.
+
 ## Scale and infrastructure
 
 The curated snapshot is not only an in-process index. With Postgres and Redis up, `POST

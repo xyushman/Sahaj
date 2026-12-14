@@ -172,6 +172,9 @@ export function getGaps(): Promise<{ gaps: Gap[] }> {
 export interface CrawlRun {
   id: string;
   indexVersion: number;
+  source: "live" | "archive";
+  sourceLabel: string | null;
+  sourceCapturedAt: string | null;
   mode: "incremental" | "full";
   status: import("@sahaj/types").CrawlStatus;
   pagesSeen: number;
@@ -196,6 +199,8 @@ export function getCrawls() {
       runId: string | null;
       pagesIndexed: number | null;
       chunksWritten: number | null;
+      source: "live" | "archive" | null;
+      sourceLabel: string | null;
     } | null;
   }>("/v1/admin/crawl/runs");
 }

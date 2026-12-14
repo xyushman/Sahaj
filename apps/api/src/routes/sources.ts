@@ -13,6 +13,7 @@ export async function sourceRoutes(app: FastifyInstance): Promise<void> {
         asOf: crawl.finished,
         facts: 0,
         mode: "crawl",
+        source: crawl.source,
         pages: await listLiveSources(crawl.version),
       };
     }

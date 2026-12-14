@@ -1,8 +1,13 @@
 import { query } from "../db";
 
 export async function activeCrawl() {
-  const result = await query<{ id: string; version: number; finished: Date }>(
-    `SELECT r.id, r.index_version AS version, r.finished_at AS finished
+  const result = await query<{
+    id: string;
+    version: number;
+    finished: Date;
+    source: "live" | "archive";
+  }>(
+    `SELECT r.id, r.index_version AS version, coalesce(r.source_captured_at, r.finished_at) AS finished, r.source
        FROM index_state s JOIN crawl_runs r ON r.index_version = s.active_index_version
       WHERE s.id = 1 AND r.status = 'succeeded'`,
   );
