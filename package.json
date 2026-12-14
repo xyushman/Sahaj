@@ -15,6 +15,7 @@
     "dev:admin": "turbo run dev --filter=@sahaj/admin",
     "dev:worker": "turbo run dev --filter=@sahaj/worker",
     "crawl:plan": "pnpm --filter @sahaj/worker plan",
+    "prove:crawl": "node scripts/prove-crawl.mjs",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "vitest run",

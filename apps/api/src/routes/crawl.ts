@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { isOfficialHost } from "../config";
 import { getPool, query } from "../db";
 import { AppError } from "../lib/errors";
 import { parseOrThrow } from "../lib/validate";
@@ -17,12 +18,12 @@ const CrawlRequest = z
             const url = new URL(value);
             return (
               url.protocol === "https:" &&
-              ["au.bank.in", "www.au.bank.in"].includes(url.hostname) &&
+              isOfficialHost(url.hostname) &&
               !url.port &&
               !url.username &&
               !url.password
             );
-          }, "Only public HTTPS AU Bank URLs are allowed"),
+          }, "Only public HTTPS pages on an official host are allowed"),
       )
       .min(1)
       .max(100)

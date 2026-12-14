@@ -14,8 +14,22 @@ const pool = new pg.Pool({
 pool.on("error", (error) => console.warn("[crawler] Postgres connection:", error.message));
 
 const sitemaps = (process.env.CRAWL_SITEMAPS ?? AU_SITEMAP).split(",").map((value) => value.trim());
-if (sitemaps.some((url) => !normalizeUrl(url, AU_HOSTS)))
-  throw new Error("CRAWL_SITEMAPS must contain HTTPS AU Bank URLs");
+/**
+ * AU's public site by default. A local fixture sets CRAWL_HOSTS and
+ * CRAWL_ALLOW_INSECURE=1 so the full crawl → publish → serve path can be
+ * exercised end to end without pretending to be a browser against AU.
+ */
+const hosts = (process.env.CRAWL_HOSTS ?? AU_HOSTS.join(","))
+  .split(",")
+  .map((value) => value.trim().toLowerCase())
+  .filter(Boolean);
+const allowInsecure = process.env.CRAWL_ALLOW_INSECURE === "1";
+if (sitemaps.some((url) => !normalizeUrl(url, hosts, undefined, allowInsecure)))
+  throw new Error(
+    allowInsecure
+      ? "CRAWL_SITEMAPS must contain http(s) URLs on CRAWL_HOSTS"
+      : "CRAWL_SITEMAPS must contain HTTPS AU Bank URLs",
+  );
 if (ai.embeddings.dimensions !== 1024)
   throw new Error("The crawl index requires 1024-dimensional embeddings");
 
@@ -27,12 +41,13 @@ function numberSetting(key: string, fallback: number, min: number): number {
 }
 
 const config: CrawlConfig = {
-  hosts: AU_HOSTS,
+  hosts,
   sitemaps,
   maxPages: numberSetting("CRAWL_MAX_PAGES", 5_000, 1),
   requestIntervalMs: numberSetting("CRAWL_REQUEST_INTERVAL_MS", 500, 500),
   embeddingModel: embeddingModelId,
   embed: (texts) => ai.embeddings.embed(texts),
+  allowInsecure,
 };
 
 let stopping = false;

@@ -12,7 +12,7 @@ import {
   allChunks,
 } from "@sahaj/corpus";
 import { ai } from "../ai";
-import { env } from "../config";
+import { env, officialHosts } from "../config";
 import { getIndexVersion, pingDb } from "../db";
 import { AppError } from "../lib/errors";
 import { reindexCorpus, rollbackIndex } from "../services/corpus-index";
@@ -126,7 +126,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         },
         {
           label: "Output URL allowlist",
-          detail: "Only au.bank.in links can surface in an answer.",
+          detail: `Only ${officialHosts.join(", ")} links can surface in an answer.`,
           status: "active",
         },
       ],

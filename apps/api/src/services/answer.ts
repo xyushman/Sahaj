@@ -17,7 +17,7 @@ import type { ConversationTurn, GeneratedSegment, GenerationResult } from "@saha
 import { MockChatProvider } from "@sahaj/ai";
 import { CORPUS_FACTS, CORPUS_SUGGESTIONS, citationForChunk, type CorpusFact } from "@sahaj/corpus";
 import { ai } from "../ai";
-import { env } from "../config";
+import { env, isOfficialHost, officialHosts } from "../config";
 import { getIndexContext } from "../db";
 import { cacheKey, getCached, setCached } from "./cache";
 import { recordGap } from "./gaps";
@@ -74,7 +74,7 @@ export interface AnswerOptions {
 
 const SUPPORT_LINK = "https://www.au.bank.in/contact-us";
 const SECURITY_LINK = "https://www.au.bank.in/security";
-const ALLOWED_HOSTS = ["au.bank.in"];
+const ALLOWED_HOSTS = [...officialHosts];
 /** Safety questions may contain colloquial words that are absent from the corpus. */
 const SAFETY_QUERY =
   /\b(fraud|scam|tricked|phishing|unauthori[sz]ed|fraudulent|collect request|money debited|otp)\b/;
@@ -716,7 +716,7 @@ function sanitizeFollowUps(followUps: string[], lang: Lang): string[] {
 function safeHandoff(handoff: GenerationResult["handoff"]): Handoff | null {
   if (!handoff) return null;
   const host = safeHost(handoff.url);
-  if (!host || (host !== "au.bank.in" && !host.endsWith(".au.bank.in"))) return null;
+  if (!host || !isOfficialHost(host)) return null;
   return handoff;
 }
 

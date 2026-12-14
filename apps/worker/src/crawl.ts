@@ -23,6 +23,8 @@ export type CrawlConfig = {
   embed: (texts: string[]) => Promise<number[][]>;
   fetcher?: typeof fetch;
   archive?: ContentArchive;
+  /** Accept http and an explicit port for these hosts. Fixture use only. */
+  allowInsecure?: boolean;
 };
 
 interface Run {
@@ -117,10 +119,15 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
   const robots = new Map<string, (url: string) => boolean>();
   for (const host of config.archive ? [] : config.hosts) {
     try {
-      const resource = await fetchPublic(`https://${host}/robots.txt`, {
+      const origin =
+        config.allowInsecure && config.sitemaps[0]
+          ? new URL(config.sitemaps[0]).origin
+          : `https://${host}`;
+      const resource = await fetchPublic(`${origin}/robots.txt`, {
         hosts: config.hosts,
         maxBytes: 512_000,
         fetcher,
+        allowInsecure: config.allowInsecure,
       });
       robots.set(host, robotsPolicy(new TextDecoder().decode(resource.body)));
     } catch (error) {
@@ -144,12 +151,19 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
     : run.requested_urls
       ? {
           pages: run.requested_urls.flatMap((raw) => {
-            const url = normalizeUrl(raw, config.hosts);
+            const url = normalizeUrl(raw, config.hosts, undefined, config.allowInsecure);
             return url && permitted(url) ? [{ url, lastmod: null }] : [];
           }),
           truncated: false,
         }
-      : await discover(config.sitemaps, config.hosts, permitted, config.maxPages, fetcher);
+      : await discover(
+          config.sitemaps,
+          config.hosts,
+          permitted,
+          config.maxPages,
+          fetcher,
+          config.allowInsecure,
+        );
   if (discovery.truncated)
     throw new Error("Sitemap exceeds CRAWL_MAX_PAGES. Raise the limit before publishing.");
   if (!discovery.pages.length) throw new Error("No allowlisted pages discovered");
@@ -191,6 +205,7 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
         allowed: permitted,
         maxBytes: MAX_PAGE_BYTES,
         fetcher,
+        allowInsecure: config.allowInsecure,
       });
       if (resource.chain.length > 1) {
         await finding(client, run.id, candidate.url, "redirect", resource.chain.join(" → "));
@@ -199,7 +214,7 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
         const document = await extractDocument(resource.body, resource.contentType, resource.url);
         if (!document.sections.length) throw new Error("No extractable text");
         for (const href of document.links) {
-          const url = normalizeUrl(href, config.hosts, resource.url);
+          const url = normalizeUrl(href, config.hosts, resource.url, config.allowInsecure);
           if (!url || !permitted(url) || pending.has(url) || run.requested_urls) continue;
           if (pending.size >= config.maxPages) {
             linkedTruncated = true;

@@ -1,9 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { allowedByRules, discover, fetchPublic, robotsPolicy } from "../src/discovery";
+import {
+  allowedByRules,
+  discover,
+  fetchPublic,
+  normalizeUrl,
+  robotsPolicy,
+} from "../src/discovery";
 import { documentHash, extractDocument, makePassages } from "../src/extract";
 
 const hosts = ["www.au.bank.in"];
 const origin = "https://www.au.bank.in";
+
+describe("origin policy", () => {
+  it("refuses http and ports unless the origin is explicitly a fixture", () => {
+    expect(normalizeUrl("http://127.0.0.1:9099/page", ["127.0.0.1"])).toBeNull();
+    expect(normalizeUrl("https://127.0.0.1:9099/page", ["127.0.0.1"])).toBeNull();
+    expect(
+      normalizeUrl("http://127.0.0.1:9099/page", ["127.0.0.1"], undefined, true),
+    ).toBe("http://127.0.0.1:9099/page");
+    expect(normalizeUrl("http://evil.example/page", ["127.0.0.1"], undefined, true)).toBeNull();
+  });
+
+  it("keeps https free of ports even for a fixture origin", () => {
+    expect(normalizeUrl("https://127.0.0.1/page", ["127.0.0.1"], undefined, true)).toBe(
+      "https://127.0.0.1/page",
+    );
+  });
+});
 
 describe("sitemap crawl inputs", () => {
   it("deduplicates nested sitemap URLs and applies robots and path rules", async () => {

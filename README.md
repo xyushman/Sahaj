@@ -337,6 +337,45 @@ and use an approved export rather than imitate a browser.
 Live coverage is therefore unknown and stated as unknown. The 19-page curated snapshot is
 what every answer, citation and benchmark number in this repository is measured on.
 
+### Prove the live path without AU
+
+`pnpm prove:crawl` runs the whole content path end to end against a local fixture origin,
+because AU's edge cannot be crawled without permission. Every component is the production one —
+the worker, sitemap discovery, robots checks, extraction, embeddings, versioned publication, the
+API, the verifier and the citation path. Only the origin is local.
+
+```
+[1/7] fixture origin  http://127.0.0.1:55140
+[2/7] crawl queued  run 998786b3 full, base index v67
+[3/7] worker crawled and published  index v68, 3 pages indexed, 0 failed
+[4/7] index contents  3 pages, 5 chunks, 2 facts; redirect followed, unlisted page excluded
+[5/7] review gate  1 fact(s) promoted needs_review → ok
+[6/7] answer served from the crawled index  verdict answered, cites /savings-account.html, /
+[6/7] typed fact chip  savings_account · min_balance ₹3,100
+[7/7] curated index restored  active v69, 49 chunks
+```
+
+What that run establishes:
+
+- The worker queues, fetches, extracts, embeds and publishes a new index version, then flips
+  the pointer atomically. No page failed.
+- A `301` listed in the sitemap was followed and recorded as a `redirect` finding.
+- A page that exists on the origin but is absent from the sitemap was **not** indexed. Sitemaps
+  define coverage; the crawler follows only PDF links from HTML, so a stray page cannot enter
+  the index by accident.
+- `POST /v1/chat` answered **from the crawled index**, quoted the crawled figure, and cited the
+  crawled URL. The curated AU corpus was not consulted.
+- Crawled facts arrive as `needs_review` and are excluded from answers until a reviewer promotes
+  them. The script performs that promotion explicitly, so the gate is visible rather than
+  bypassed.
+- `POST /v1/admin/reindex` restored the curated snapshot and the pointer moved forward again.
+
+The fixture lives in `apps/worker/fixtures/site.mjs`: a plain HTTP server with a sitemap, a
+redirect, four pages and a robots policy. It is a fixture and says so on every page.
+
+`OFFICIAL_HOSTS` decides which hosts may be cited or linked (default `au.bank.in`). A deployment
+of a different bank sets its own domain; nothing else in the answer path assumes AU.
+
 ### Import an approved content export
 
 If the sitemap is unavailable, place the organizer-provided public HTML and PDF files

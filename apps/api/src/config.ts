@@ -27,6 +27,12 @@ const EnvSchema = z.object({
   SAHAJ_DEV_ALLOW_ANY_KEY: booleanish(true),
   SESSION_SECRET: z.string().default("dev-only-change-me"),
   ADMIN_TOKEN: z.string().default("dev-admin-token"),
+  /**
+   * Hosts whose pages may be cited or linked in an answer. The demo's official
+   * site is AU's; a bank running its own deployment sets its own domain. Every
+   * entry also admits subdomains, so "au.bank.in" covers "www.au.bank.in".
+   */
+  OFFICIAL_HOSTS: z.string().default("au.bank.in"),
   ALLOWED_ORIGINS: z
     .string()
     .default("http://localhost:5173,http://localhost:5174,http://localhost:5175"),
@@ -75,6 +81,18 @@ export const env = EnvSchema.parse(process.env);
 export const allowedOrigins = env.ALLOWED_ORIGINS.split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+
+export const officialHosts = env.OFFICIAL_HOSTS.split(",")
+  .map((host) => host.trim().toLowerCase())
+  .filter(Boolean);
+
+/** True when a host is an official page host or a subdomain of one. */
+export function isOfficialHost(host: string): boolean {
+  const value = host.toLowerCase();
+  return officialHosts.some(
+    (candidate) => value === candidate || value.endsWith(`.${candidate}`),
+  );
+}
 
 export const aiConfig: AiConfig = {
   chatProvider: env.CHAT_PROVIDER,

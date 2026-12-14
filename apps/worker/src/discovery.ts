@@ -7,18 +7,22 @@ type Fetcher = typeof fetch;
 export type UrlRule = { kind: "allow" | "deny"; pattern: string };
 export type Candidate = { url: string; lastmod: string | null; linked?: boolean };
 
-export function normalizeUrl(raw: string, hosts: readonly string[], base?: string): string | null {
+export function normalizeUrl(
+  raw: string,
+  hosts: readonly string[],
+  base?: string,
+  allowInsecure = false,
+): string | null {
   try {
     const url = new URL(raw.trim(), base);
-    if (
-      url.protocol !== "https:" ||
-      !hosts.includes(url.hostname) ||
-      url.port ||
-      url.username ||
-      url.password ||
-      url.href.length > 2048
-    )
-      return null;
+    const secure = url.protocol === "https:";
+    // http is accepted only for an explicitly enabled host, which exists so a
+    // local fixture can exercise the whole crawl path. Production stays https.
+    if (!secure && !(allowInsecure && url.protocol === "http:")) return null;
+    if (!hosts.includes(url.hostname)) return null;
+    if (url.port && !allowInsecure) return null;
+    if (url.username || url.password) return null;
+    if (url.href.length > 2048) return null;
     url.hash = "";
     return url.href;
   } catch {
@@ -111,6 +115,8 @@ export async function fetchPublic(
     allowed?: (url: string) => boolean;
     fetcher?: Fetcher;
     maxBytes: number;
+    /** Permit http and an explicit port for these hosts. Fixture use only. */
+    allowInsecure?: boolean;
   },
 ): Promise<{
   url: string;
@@ -122,7 +128,7 @@ export async function fetchPublic(
   const fetcher = options.fetcher ?? fetch;
   const signal = AbortSignal.timeout(20_000);
   const chain: string[] = [];
-  let url = normalizeUrl(source, options.hosts);
+  let url = normalizeUrl(source, options.hosts, undefined, options.allowInsecure);
   while (url && chain.length < 6) {
     if (options.allowed && !options.allowed(url))
       throw new CrawlFetchError("URL excluded by crawl rules", null, chain);
@@ -136,7 +142,9 @@ export async function fetchPublic(
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       await response.body?.cancel();
       const location = response.headers.get("location");
-      url = location ? normalizeUrl(location, options.hosts, url) : null;
+      url = location
+        ? normalizeUrl(location, options.hosts, url, options.allowInsecure)
+        : null;
       if (!url) throw new CrawlFetchError("Redirect target excluded", response.status, chain);
       continue;
     }
@@ -194,18 +202,24 @@ export async function discover(
   permitted: (url: string) => boolean,
   maxPages: number,
   fetcher?: Fetcher,
+  allowInsecure = false,
 ): Promise<{ pages: Candidate[]; truncated: boolean }> {
   const pages = new Map<string, Candidate>();
   const pending = [...roots];
   const visited = new Set<string>();
   while (pending.length) {
     const raw = pending.shift()!;
-    const sitemap = normalizeUrl(raw, hosts);
+    const sitemap = normalizeUrl(raw, hosts, undefined, allowInsecure);
     if (!sitemap) throw new Error(`Sitemap outside allowlisted hosts: ${raw}`);
     if (visited.has(sitemap)) continue;
     if (visited.size >= 100) throw new Error("Sitemap traversal exceeded 100 documents");
     visited.add(sitemap);
-    const { body } = await fetchPublic(sitemap, { hosts, fetcher, maxBytes: MAX_XML_BYTES });
+    const { body } = await fetchPublic(sitemap, {
+      hosts,
+      fetcher,
+      maxBytes: MAX_XML_BYTES,
+      allowInsecure,
+    });
     const xml = new TextDecoder().decode(body);
     if (/<!DOCTYPE/iu.test(xml) || XMLValidator.validate(xml) !== true)
       throw new Error("Invalid sitemap XML");
@@ -220,7 +234,7 @@ export async function discover(
     } else if (data.urlset !== undefined) {
       for (const entry of data.urlset.url ?? []) {
         if (!entry.loc) continue;
-        const url = normalizeUrl(entry.loc, hosts);
+        const url = normalizeUrl(entry.loc, hosts, undefined, allowInsecure);
         if (!url || !permitted(url) || pages.has(url)) continue;
         if (pages.size >= maxPages) return { pages: [...pages.values()], truncated: true };
         const date = typeof entry.lastmod === "string" ? Date.parse(entry.lastmod) : NaN;
