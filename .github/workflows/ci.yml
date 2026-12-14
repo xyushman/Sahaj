@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, development, "codex/**"]
+    branches: [main, development, multilingual-content-trust]
   pull_request:
 
 concurrency:
