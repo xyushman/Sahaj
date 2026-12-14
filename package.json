@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "demo": "node scripts/demo.mjs",
     "dev:api": "turbo run dev --filter=@sahaj/api",
     "dev:web": "turbo run dev --filter=@sahaj/web",
     "dev:widget": "turbo run dev --filter=@sahaj/widget",

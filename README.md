@@ -49,14 +49,31 @@ This is no longer a shell. The current build runs a real pipeline end to end:
 
 ```bash
 pnpm install
+pnpm demo
+```
+
+One command brings up Postgres and Redis, applies migrations, seeds the demo rows, starts the API
+and the three UIs, waits until every surface answers, indexes the corpus if the database has none,
+then prints the URLs and the demo keys. It is safe to re-run:
+
+- If the four surfaces are already up, it prints the banner and exits 0.
+- If a port is held by something else, it names the port and stops. It never kills a process it did
+  not start.
+- `Ctrl+C` stops the surfaces it started and leaves Docker running, so the next start takes seconds.
+- `pnpm demo --once` is the smoke test: boot, verify, tear down, exit 0.
+- `pnpm demo --no-docker` skips Compose; `pnpm demo --reset` removes volumes first (destructive).
+
+The public site is `http://localhost:5173`; the workspace is `http://localhost:5173/app`. No sign-in
+is required. Workspace activity lives in `localStorage` and never leaves the browser.
+
+### Run the surfaces by hand
+
+```bash
 pnpm dev:api      # Fastify API on :8080
 pnpm dev:web      # Landing page + live console on :5173
 pnpm dev:admin    # Trust console on :5174
 pnpm dev:widget   # Widget demo on :5175
 ```
-
-The public site is `http://localhost:5173`; the workspace is `http://localhost:5173/app`. No sign-in
-is required. Workspace activity lives in `localStorage` and never leaves the browser.
 
 No `.env` is required. The default providers are deterministic and offline. Choose a real provider
 only when you have credentials:
@@ -546,6 +563,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 
 | Command                       | What it does                                 |
 | ----------------------------- | -------------------------------------------- |
+| `pnpm demo`                   | Whole stack in one command: Docker, migrate, seed, four surfaces, banner (`--once`, `--no-docker`, `--reset`) |
 | `pnpm dev`                    | Run all dev tasks through Turborepo          |
 | `pnpm dev:api`                | Fastify API with watch                       |
 | `pnpm dev:web`                | Landing page + live console on 5173          |
