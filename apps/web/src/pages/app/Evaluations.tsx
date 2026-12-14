@@ -175,7 +175,8 @@ export function EvaluationsPage(): ReactNode {
       </Card>
       <p className="page-note">
         Citation recall measures gold sources cited in answered turns. The CI gate allows up to a
-        two percentage point drop against this baseline overall or in any language.
+        two percentage point drop against this baseline overall or in any language. It also flags
+        answers to protected handoff and adversarial cases.
       </p>
 
       <Card

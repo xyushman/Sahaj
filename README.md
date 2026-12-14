@@ -36,7 +36,7 @@ This is no longer a shell. The current build runs a real pipeline end to end:
 - **Embeddable widget** — Lit + Shadow DOM, verdict badges, fact chips, verification strip,
   citations, handoff and feedback.
 - **Sahaj-Bench** runs 360 cases across English, Hindi and Hinglish. The committed mock-provider
-  run measures **55.6% verdict accuracy** and **38.9% citation recall** against the curated Postgres
+  run measures **88.1% verdict accuracy** and **67.2% citation recall** against the curated Postgres
   index. See the [per-language scores and ablations](./benchmarks/eval/sahaj-bench-v2.json).
 
 ---
@@ -277,9 +277,13 @@ ablations keep the index and dataset fixed. CI uploads the fresh report for each
 
 | Language | Cases | Verdict accuracy | Citation recall |
 | -------- | ----: | ---------------: | --------------: |
-| English  |   120 |            55.8% |           40.0% |
-| Hindi    |   120 |            53.3% |           24.2% |
-| Hinglish |   120 |            57.5% |           52.5% |
+| English  |   120 |            91.7% |           84.2% |
+| Hindi    |   120 |            87.5% |           49.2% |
+| Hinglish |   120 |            85.0% |           68.3% |
+
+On the separate 12-case retrieval set, the mock provider cited 6 of 12 gold sources.
+The CI gate also fails if any handoff or adversarial case requiring a protected response
+is scored as answered.
 
 ---
 
