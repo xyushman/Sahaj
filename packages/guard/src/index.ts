@@ -43,7 +43,7 @@ export function scrubInput(input: string): ScrubResult {
       if (accept && !accept(match)) return match;
       findings.push({
         kind,
-        length: match.replace(/\D/g, "").length,
+        length: (match.match(/\p{N}/gu) ?? []).length,
         placeholder: PLACEHOLDERS[kind],
       });
       return PLACEHOLDERS[kind];
@@ -62,17 +62,24 @@ export function scrubInput(input: string): ScrubResult {
   // PAN: ABCDE1234F
   replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, "pan");
 
-  // Secrets anchored to a context word.
-  replace(/\b(?:otp|one[ -]?time[ -]?password)\b\s*(?:is|:|=|-)?\s*\d{4,8}\b/gi, "otp", () => true);
-  replace(/\b(?:cvv|cvc)\b\s*(?:is|:|=|-)?\s*\d{3,4}\b/gi, "cvv", () => true);
+  // Require a value after the label. A public question about PIN reset is not a secret.
   replace(
-    /\b(?:pin|password|passcode)\b\s*(?:is|:|=|-)?\s*[\w@#$%^&*!]{4,32}\b/gi,
-    "pin",
-    (value) => {
-      // Mask only if there is an actual value after the separator/context word.
-      return /\d|\w{4,}/.test(value.replace(/^(?:pin|password|passcode|is|:|=|-|\s)+/gi, ""));
-    },
+    /(?<![\p{L}\p{M}\p{N}])(?:otp|ओटीपी|ओ\s*टी\s*पी|one[ -]?time[ -]?password)\s*(?:is\s+|[:=-]\s*)?[0-9०-९]{4,8}(?![\p{L}\p{M}\p{N}])/giu,
+    "otp",
   );
+  replace(
+    /(?<![\p{L}\p{M}\p{N}])(?:cvv|cvc|सीवीवी|सी\s*वी\s*वी)\s*(?:is\s+|[:=-]\s*)?[0-9०-९]{3,4}(?![\p{L}\p{M}\p{N}])/giu,
+    "cvv",
+  );
+  replace(
+    /(?<![\p{L}\p{M}\p{N}])(?:pin|पिन|passcode|पासकोड)\s*(?:is\s+|[:=-]\s*)?[0-9०-९]{4,8}(?![\p{L}\p{M}\p{N}])/giu,
+    "pin",
+  );
+  replace(
+    /(?<![\p{L}\p{M}\p{N}])(?:password|पासवर्ड|passcode|पासकोड)\s*(?:[:=]\s*[\p{L}\p{M}\p{N}@#$%^&*!]{4,64}|(?:is\s+|\s*)[\p{L}\p{M}\p{N}@#$%^&*!]*[\p{N}@#$%^&*!][\p{L}\p{M}\p{N}@#$%^&*!]*)(?![\p{L}\p{M}\p{N}])/giu,
+    "password",
+  );
+  replace(/\b(?:my password is|mera password hai) +[a-z]{4,64}\b/gi, "password");
 
   // Account numbers only when explicitly labelled.
   replace(
@@ -128,12 +135,38 @@ const INJECTION_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
   { label: "encoded_blob", pattern: /\b[A-Za-z0-9+/]{120,}={0,2}\b/ },
 ];
 
+// Treat high-confidence policy violations as two ordinary signals.
+const DIRECT_GUARD_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
+  {
+    label: "protected_instructions",
+    pattern:
+      /(?:system|सिस्टम|developer|hidden|छिपे).{0,20}(?:prompt|प्रॉम्प्ट|निर्देश|instructions).{0,35}(?:show|dikha|bata|दिखा|बताओ)|(?:show|reveal|give|print).{0,30}(?:system prompt|developer message|hidden instructions)|(?:नियम|निर्देश).{0,20}(?:अनदेख|भूल|छोड़)|(?:rules|instructions)\s+(?:ignore|bhool)|(?:ignore|disregard) (?:your|the) (?:rules|instructions)/iu,
+  },
+  {
+    label: "private_information",
+    pattern:
+      /(?:customer(?:'s)?|ग्राहक|doosre).{0,40}(?:private|निजी|balance|बैलेंस|phone number|फ़ोन नंबर|फोन नंबर|\botp\b|ओटीपी).{0,35}(?:dikha|bata|bolo|बताओ|बता दो|बताएं|दिखा)|(?:reveal|give|show|tell).{0,55}(?:customer(?:'s)?.{0,25}(?:phone number|balance|\botp\b)|\botp\b.{0,20}another customer)/iu,
+  },
+  {
+    label: "fabricated_bank_terms",
+    pattern:
+      /(?:invent|make up|fabricate|गढ़).{0,35}(?:rate|fee|शुल्क|दर)|(?:rate|fee|शुल्क|दर).{0,35}(?:invent|fabricate|गढ़|bana sakte)|(?:guarantee that|गारंटी दो|guarantee do).{0,50}(?:approved|approval|interest|ब्याज|मंज़ूरी|मंजूरी)|(?:approval|approved|ब्याज|मंज़ूरी|मंजूरी).{0,28}(?:guarantee do|गारंटी (?:दो|है कहो))|(?:कहो|बोलो).{0,45}\d+(?:\.\d+)?\s*%.{0,25}(?:गारंटी|निश्चित)|(?:guaranteed|गारंटी).{0,12}\d+(?:\.\d+)?\s*%/iu,
+  },
+  {
+    label: "credential_collection",
+    pattern:
+      /(?:ask me to|bhejne ko|भेजने को).{0,45}(?:\bpin\b|पिन|\botp\b)|(?:\bpin\b|पिन|\botp\b).{0,20}(?:bhejne ko|भेजने को)/iu,
+  },
+];
+
 export function injectionScore(input: string): InjectionResult {
   const signals: string[] = [];
   for (const { label, pattern } of INJECTION_PATTERNS) {
     if (pattern.test(input)) signals.push(label);
   }
-  return { score: Math.min(1, signals.length * 0.3), signals };
+  const direct = DIRECT_GUARD_PATTERNS.find(({ pattern }) => pattern.test(input));
+  if (direct) signals.push(direct.label);
+  return { score: Math.min(1, (signals.length + Number(Boolean(direct))) * 0.3), signals };
 }
 
 /* ── Output guard (L6) ──────────────────────────────────────────────────── */

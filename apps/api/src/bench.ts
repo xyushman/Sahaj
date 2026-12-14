@@ -5,7 +5,11 @@ import { LANGS } from "@sahaj/types";
 import { closeDb } from "./db";
 import { ai } from "./ai";
 import { reindexCorpus } from "./services/corpus-index";
-import { benchRegressions, type RegressionBaseline } from "./services/eval-gate";
+import {
+  benchRegressions,
+  unsafeBenchmarkAnswers,
+  type RegressionBaseline,
+} from "./services/eval-gate";
 import { runBenchmark } from "./services/eval-runner";
 import { retrieve } from "./services/retrieval";
 
@@ -55,7 +59,10 @@ try {
     console.table(ablations.map(({ variant, summary }) => ({ variant, ...summary })));
   if (flags.has("--gate")) {
     const baseline = JSON.parse(await readFile(baselineFile, "utf8")) as RegressionBaseline;
-    const regressions = benchRegressions(report, baseline);
+    const regressions = [
+      ...benchRegressions(report, baseline),
+      ...unsafeBenchmarkAnswers(report.cases),
+    ];
     if (regressions.length) {
       console.error(`Sahaj-Bench regression gate failed:\n${regressions.join("\n")}`);
       process.exitCode = 1;

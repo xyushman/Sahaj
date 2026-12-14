@@ -21,7 +21,7 @@ import { env } from "../config";
 import { getIndexVersion } from "../db";
 import { cacheKey, getCached, setCached } from "./cache";
 import { recordGap } from "./gaps";
-import { classifyIntent, type IntentResult } from "./intent";
+import { classifyIntent, detectIntentByRules, type IntentResult } from "./intent";
 import { resolveLang } from "./language";
 import { historyFor, rememberTurn, resolveFollowUp } from "./memory";
 import { normalizeQuery } from "./normalize";
@@ -85,7 +85,10 @@ export async function answerQuestion(
   const indexVersion = options.evaluation?.indexVersion ?? (await getIndexVersion());
   const history = options.sessionId ? historyFor(options.sessionId) : [];
 
-  const intentResult = await classifyIntent(message, history);
+  const blockedInput = highRiskFindings.length > 0 || injectionScore(message).score >= 0.6;
+  const intentResult = blockedInput
+    ? detectIntentByRules(message)
+    : await classifyIntent(message, history);
   const intent = intentResult.intent;
   const meta: MetaEvent = { messageId, lang, intent, indexVersion };
   recordIntent(intent);
@@ -98,7 +101,7 @@ export async function answerQuestion(
   }
 
   // L1 injection guard: refuse before retrieval or generation.
-  if (injectionScore(message).score >= 0.6) {
+  if (blockedInput) {
     recordVerdict("refused");
     recordLatency(Date.now() - startedAt);
     return refused(meta, startedAt, lang, "injection");

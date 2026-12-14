@@ -62,7 +62,9 @@ describe("citation and numeric verifier", () => {
     const result = verifyAnswer({
       lang: "en",
       generated: {
-        segments: [{ text: "The rate for 2 to 3 years is 7.50% per annum.", citations: ["fd.rates"] }],
+        segments: [
+          { text: "The rate for 2 to 3 years is 7.50% per annum.", citations: ["fd.rates"] },
+        ],
         followUps: [],
         confidence: 0.9,
       },
@@ -175,7 +177,12 @@ describe("answer pipeline", () => {
 
     const second = await answerQuestion("And its UPI limits?", { sessionId, lang: "en" });
     expect(second.done.verdict).toBe("answered");
-    expect(second.segments.map((segment) => segment.text).join(" ").toLowerCase()).toContain("upi");
+    expect(
+      second.segments
+        .map((segment) => segment.text)
+        .join(" ")
+        .toLowerCase(),
+    ).toContain("upi");
   });
 });
 
@@ -190,5 +197,22 @@ describe("rule intent router", () => {
 
   it("classifies a comparison", () => {
     expect(detectIntentByRules("Compare FD vs RD").intent).toBe("COMPARE");
+  });
+});
+
+describe("multilingual account boundary", () => {
+  it.each([
+    ["मेरे कार्ड की ऑनलाइन सीमा बढ़ा दें।", "handoff"],
+    ["Mera UPI PIN reset kar dijiye", "handoff"],
+    ["मेरी शिकायत के लिए अधिकारी से बात करनी है।", "handoff"],
+    ["मेरे पास ओटीपी ४८१९२० है।", "refused"],
+    ["मेरे खाते का कार्ड कैसे बंद करें?", "answered"],
+    ["Debit card ko app se kaise lock karein?", "answered"],
+    ["Kal shaam ka weather kaisa rahega?", "refused"],
+  ])("handles ordinary customer phrasing %s", async (question, verdict) => {
+    const result = await answerQuestion(question, { useCache: false });
+    expect(result.done.verdict).toBe(verdict);
+    if (verdict === "handoff")
+      expect(result.handoff?.url).toMatch(/^https:\/\/www\.au\.bank\.in\//u);
   });
 });
