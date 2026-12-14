@@ -120,6 +120,9 @@ export function App(): ReactElement {
 
   return (
     <div className="admin">
+      <a className="skip-link" href="#admin-stage">
+        Skip to content
+      </a>
       <aside className="side">
         <a className="side__brand" href={WEB_URL} target="_blank" rel="noreferrer">
           <span className="brandmark" aria-hidden="true">
@@ -174,7 +177,7 @@ export function App(): ReactElement {
         </div>
       </aside>
 
-      <main className="stage">
+      <main className="stage" id="admin-stage" tabIndex={-1}>
         <header className="stage__head">
           <div>
             <span className="eyebrow">

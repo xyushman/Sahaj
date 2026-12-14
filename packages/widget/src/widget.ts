@@ -116,6 +116,11 @@ export class SahajWidget extends LitElement {
       box-sizing: border-box;
     }
 
+    *:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
     .launcher {
       display: inline-flex;
       align-items: center;
@@ -177,7 +182,7 @@ export class SahajWidget extends LitElement {
       }
     }
 
-    header {
+    .panel-head {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -211,7 +216,6 @@ export class SahajWidget extends LitElement {
     .titles span {
       display: block;
       font-size: 12px;
-      opacity: 0.82;
     }
 
     select {
@@ -412,7 +416,7 @@ export class SahajWidget extends LitElement {
       font-size: 9px;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: #8b929d;
+      color: #6b7280;
     }
 
     .factchip strong {
@@ -554,7 +558,7 @@ export class SahajWidget extends LitElement {
     .citation-meta {
       margin-top: 6px;
       font-size: 10.5px;
-      color: #8b929d;
+      color: #6b7280;
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
@@ -669,7 +673,7 @@ export class SahajWidget extends LitElement {
     .sources-note {
       margin: -6px 0 12px 2px;
       font-size: 10px;
-      color: #8b929d;
+      color: #6b7280;
     }
 
     .welcome .chip {
@@ -743,7 +747,7 @@ export class SahajWidget extends LitElement {
     .hint {
       margin-top: 6px;
       font-size: 10.5px;
-      color: #8b929d;
+      color: #6b7280;
       display: flex;
       justify-content: space-between;
       gap: 10px;
@@ -791,6 +795,16 @@ export class SahajWidget extends LitElement {
     if (changed.has("messages") || changed.has("status")) {
       const region = this.renderRoot.querySelector<HTMLElement>(".messages");
       region?.scrollTo({ top: region.scrollHeight });
+    }
+
+    // A dialog that opens without focus lands the next Tab behind the panel;
+    // closing returns the reader to the launcher they came from.
+    if (changed.has("open")) {
+      if (this.open) {
+        this.renderRoot.querySelector<HTMLTextAreaElement>("footer textarea")?.focus();
+      } else {
+        this.renderRoot.querySelector<HTMLButtonElement>(".launcher")?.focus();
+      }
     }
   }
 
@@ -1001,6 +1015,13 @@ export class SahajWidget extends LitElement {
     }
   }
 
+  /** Escape closes the panel; focus returns to the launcher in updated(). */
+  private onPanelKeydown(event: KeyboardEvent): void {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    this.open = false;
+  }
+
   private suggestions(): string[] {
     const forLang = this.config.suggestedQuestions[this.lang];
     if (forLang && forLang.length > 0) return forLang;
@@ -1162,7 +1183,6 @@ export class SahajWidget extends LitElement {
       return html`
         <button
           class="launcher"
-          aria-label="Open Sahaj assistant"
           @click=${() => (this.open = true)}
         >
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1185,8 +1205,14 @@ export class SahajWidget extends LitElement {
     }
 
     return html`
-      <section class="panel" role="dialog" aria-label="Sahaj assistant" aria-modal="false">
-        <header>
+      <section
+        class="panel"
+        role="dialog"
+        aria-label="Sahaj assistant"
+        aria-modal="false"
+        @keydown=${(event: KeyboardEvent) => this.onPanelKeydown(event)}
+      >
+        <div class="panel-head">
           <div class="mark" aria-hidden="true">स</div>
           <div class="titles">
             <strong>${this.config.brand.name || "Sahaj"}</strong>
@@ -1217,7 +1243,7 @@ export class SahajWidget extends LitElement {
               />
             </svg>
           </button>
-        </header>
+        </div>
 
         <div class="messages" aria-live="polite">
           ${

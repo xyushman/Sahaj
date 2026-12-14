@@ -123,7 +123,7 @@ export function KnowledgePage(): ReactNode {
               <th scope="col">Type</th>
               <th scope="col">Passages</th>
               <th scope="col">Verified</th>
-              <th scope="col" />
+              <th scope="col"><span className="visually-hidden">Actions</span></th>
             </tr>
           </thead>
           <tbody>

@@ -62,14 +62,14 @@ export function Closing({ onAsk }: { onAsk: (question: string, lang: string) => 
             </div>
 
             <div className="footer__col">
-              <h4>Product</h4>
+              <h3>Product</h3>
               <a href="#console">Ask Sahaj</a>
               <a href="#coverage">Products</a>
               <a href="#how-it-works">How it works</a>
             </div>
 
             <div className="footer__col">
-              <h4>Project</h4>
+              <h3>Project</h3>
               <a href="#trust">Guardrails</a>
               <a href="#build">Developers</a>
               <a href="https://github.com/xyushman/Sahaj" target="_blank" rel="noreferrer">
@@ -78,7 +78,7 @@ export function Closing({ onAsk }: { onAsk: (question: string, lang: string) => 
             </div>
 
             <div className="footer__col">
-              <h4>Official</h4>
+              <h3>Official</h3>
               <a href="https://www.au.bank.in/" target="_blank" rel="noreferrer">
                 AU Bank <ArrowUpRight size={11} />
               </a>

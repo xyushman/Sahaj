@@ -25,7 +25,7 @@ export function Nav(): ReactNode {
   return (
     <nav className={`nav ${scrolled ? "nav--scrolled" : ""}`} aria-label="Primary">
       <div className="shell nav__inner">
-        <a href="#top" className="brand" aria-label="Sahaj home">
+        <a href="#top" className="brand">
           <LogoMark size={25} />
           <span className="brand__text">
             <strong>Sahaj</strong>

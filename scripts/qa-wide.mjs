@@ -12,19 +12,10 @@
  * Output: benchmarks/qa/wide-<width>-<slug>.png and a JSON + table report.
  * Exit code 1 when a hard check fails.
  */
-import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
-
-const CHROME = [
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-].find((path) => existsSync(path));
-if (!CHROME) throw new Error("No Chrome or Edge binary found");
+import { launchChrome } from "./lib/cdp.mjs";
 
 const WIDTHS = process.argv.slice(2).map(Number).filter(Boolean);
 const TARGETS = WIDTHS.length ? WIDTHS : [1440, 1920];
@@ -45,45 +36,23 @@ const PAGES = [
 const OUT = "benchmarks/qa";
 await mkdir(OUT, { recursive: true });
 
-const profile = join(tmpdir(), `sahaj-qa-${Date.now()}`);
-const chrome = spawn(
-  CHROME,
-  [
-    "--headless=new",
-    "--remote-debugging-port=9333",
-    `--user-data-dir=${profile}`,
-    "--no-first-run",
-    "--no-default-browser-check",
-    "--disable-extensions",
-    "--hide-scrollbars",
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
-chrome.unref();
-process.on("exit", () => chrome.kill());
+const { cdp, chrome } = await launchChrome({
+  port: 9333,
+  profilePrefix: "sahaj-qa",
+  extraArgs: ["--hide-scrollbars"],
+});
 
 // A hung CDP call must not cost the whole run.
-const watchdog = setTimeout(() => {
-  console.error("qa-wide: no result after 6 minutes; stopping");
-  chrome.kill();
-  process.exit(2);
-}, 6 * 60 * 1000);
+const watchdog = setTimeout(
+  () => {
+    console.error("qa-wide: no result after 6 minutes; stopping");
+    chrome.kill();
+    process.exit(2);
+  },
+  6 * 60 * 1000,
+);
 watchdog.unref();
 
-let wsUrl = null;
-for (let i = 0; i < 60 && !wsUrl; i += 1) {
-  await sleep(250);
-  try {
-    const list = await (await fetch("http://127.0.0.1:9333/json/list")).json();
-    wsUrl = list.find((target) => target.type === "page")?.webSocketDebuggerUrl ?? null;
-  } catch {
-    /* not up yet */
-  }
-}
-if (!wsUrl) throw new Error("Chrome did not expose a debugging target");
-
-const cdp = await connect(wsUrl);
 const rows = [];
 const widgetChecks = [];
 const problems = [];
@@ -124,10 +93,14 @@ for (const width of TARGETS) {
     const row = { width, slug, url, ...measured, errors: newErrors, file };
     rows.push(row);
     if (measured.overflow > 1) {
-      problems.push(`${slug} @${width}: ${measured.overflow}px horizontal overflow — ${measured.offenders.join(", ")}`);
+      problems.push(
+        `${slug} @${width}: ${measured.overflow}px horizontal overflow — ${measured.offenders.join(", ")}`,
+      );
     }
     if (measured.longestLine > 980) {
-      problems.push(`${slug} @${width}: text line ${Math.round(measured.longestLine)}px is too wide to read`);
+      problems.push(
+        `${slug} @${width}: text line ${Math.round(measured.longestLine)}px is too wide to read`,
+      );
     }
     if (measured.contentRatio < 0.55 && width >= 1440) {
       problems.push(
@@ -138,7 +111,9 @@ for (const width of TARGETS) {
       problems.push(`${slug} @${width}: first block sits under the fixed header`);
     }
     if (newErrors.length) {
-      problems.push(`${slug} @${width}: ${newErrors.length} console/network error(s): ${newErrors[0]}`);
+      problems.push(
+        `${slug} @${width}: ${newErrors.length} console/network error(s): ${newErrors[0]}`,
+      );
     }
 
     if (slug === "widget") {
@@ -204,7 +179,13 @@ if (widgetChecks.length) {
   }
 }
 
-const report = { measuredAt: new Date().toISOString(), widths: TARGETS, rows, widgetChecks, problems };
+const report = {
+  measuredAt: new Date().toISOString(),
+  widths: TARGETS,
+  rows,
+  widgetChecks,
+  problems,
+};
 await writeFile(join(OUT, "wide-report.json"), `${JSON.stringify(report, null, 2)}\n`, "utf8");
 
 if (problems.length) {
@@ -253,7 +234,11 @@ function MEASURE() {
       if (rect.width === 0) continue;
       if (rect.right > viewport + 1) {
         offenders.push(
-          `${node.tagName.toLowerCase()}.${String(node.className || "").split(" ").filter(Boolean).slice(0, 2).join(".")}@${Math.round(rect.right)}`,
+          `${node.tagName.toLowerCase()}.${String(node.className || "")
+            .split(" ")
+            .filter(Boolean)
+            .slice(0, 2)
+            .join(".")}@${Math.round(rect.right)}`,
         );
       }
       if (offenders.length >= 4) break;
@@ -294,7 +279,9 @@ function MEASURE() {
   for (const node of document.querySelectorAll("main *")) {
     const style = getComputedStyle(node);
     if (!style.display.includes("grid")) continue;
-    const count = style.gridTemplateColumns.split(" ").filter((part) => part && part !== "none").length;
+    const count = style.gridTemplateColumns
+      .split(" ")
+      .filter((part) => part && part !== "none").length;
     if (count >= columns) {
       columns = count;
       gutter = Number.parseFloat(style.columnGap) || 0;
@@ -324,9 +311,9 @@ function MEASURE() {
   const headerStyle = header ? getComputedStyle(header) : null;
   const coveredByHeader = Boolean(
     header &&
-      headerStyle?.position === "fixed" &&
-      firstTextTop !== null &&
-      header.getBoundingClientRect().bottom > firstTextTop + 2,
+    headerStyle?.position === "fixed" &&
+    firstTextTop !== null &&
+    header.getBoundingClientRect().bottom > firstTextTop + 2,
   );
 
   return {
@@ -342,98 +329,5 @@ function MEASURE() {
     headerPosition: headerStyle?.position ?? null,
     firstTextTop: firstTextTop === null ? null : Math.round(firstTextTop),
     scrollHeight: doc.scrollHeight,
-  };
-}
-
-/* ── minimal CDP client ─────────────────────────────────────────────────── */
-
-async function connect(url) {
-  const socket = new WebSocket(url);
-  await new Promise((resolve, reject) => {
-    socket.addEventListener("open", resolve, { once: true });
-    socket.addEventListener("error", reject, { once: true });
-  });
-
-  let nextId = 1;
-  const pending = new Map();
-  const events = new Map();
-  const errors = [];
-
-  socket.addEventListener("message", (message) => {
-    const payload = JSON.parse(message.data);
-    if (payload.id) {
-      const entry = pending.get(payload.id);
-      if (!entry) return;
-      pending.delete(payload.id);
-      if (payload.error) entry.reject(new Error(payload.error.message));
-      else entry.resolve(payload.result);
-      return;
-    }
-    if (payload.method === "Runtime.exceptionThrown") {
-      errors.push(payload.params.exceptionDetails?.text ?? "exception");
-    }
-    if (payload.method === "Runtime.consoleAPICalled" && payload.params.type === "error") {
-      errors.push(payload.params.args.map((arg) => arg.value ?? arg.description).join(" "));
-    }
-    if (payload.method === "Network.loadingFailed") {
-      errors.push(`network: ${payload.params.errorText}`);
-    }
-    const waiters = events.get(payload.method);
-    if (waiters?.length) waiters.shift()(payload.params);
-  });
-
-  const send = (method, params = {}) =>
-    new Promise((resolve, reject) => {
-      const id = nextId++;
-      const timer = setTimeout(() => {
-        pending.delete(id);
-        reject(new Error(`${method} timed out`));
-      }, 20_000);
-      pending.set(id, {
-        resolve: (value) => {
-          clearTimeout(timer);
-          resolve(value);
-        },
-        reject: (error) => {
-          clearTimeout(timer);
-          reject(error);
-        },
-      });
-      socket.send(JSON.stringify({ id, method, params }));
-    });
-
-  const once = (method) =>
-    new Promise((resolve) => {
-      const waiters = events.get(method) ?? [];
-      waiters.push(resolve);
-      events.set(method, waiters);
-    });
-
-  await send("Page.enable");
-  await send("Runtime.enable");
-  await send("Network.enable");
-
-  return {
-    errors,
-    send,
-    close: () => socket.close(),
-    waitForLoad: async () => {
-      const promise = once("Page.loadEventFired");
-      await Promise.race([promise, sleep(15_000)]);
-      // A timed-out waiter must not absorb the next page's load event.
-      events.set("Page.loadEventFired", []);
-    },
-    evaluate: async (fn) => {
-      const expression = `(${fn.toString()})()`;
-      const result = await send("Runtime.evaluate", {
-        expression,
-        returnByValue: true,
-        awaitPromise: true,
-      });
-      if (result.exceptionDetails) {
-        throw new Error(result.exceptionDetails.exception?.description ?? "evaluate failed");
-      }
-      return result.result.value;
-    },
   };
 }

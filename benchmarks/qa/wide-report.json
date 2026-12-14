@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-14T10:56:28.413Z",
+  "measuredAt": "2026-12-14T12:32:14.424Z",
   "widths": [
     1440,
     1920
@@ -39,7 +39,7 @@
       "headerBottom": 52,
       "headerPosition": "sticky",
       "firstTextTop": 76,
-      "scrollHeight": 810,
+      "scrollHeight": 848,
       "errors": [],
       "file": "benchmarks\\qa\\wide-1440-overview.png"
     },

@@ -577,7 +577,7 @@ export function Console({
                     <div className="empty-state__mark">
                       <Globe2 size={22} />
                     </div>
-                    <h3>Ask about an account, a fee or a document.</h3>
+                    <h2>Ask about an account, a fee or a document.</h2>
                     <p>
                       Try a product question, a charge, a document checklist or a process. If the
                       answer is not in the indexed pages, Sahaj says so.

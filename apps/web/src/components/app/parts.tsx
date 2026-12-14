@@ -110,7 +110,7 @@ export function Empty({
   return (
     <div className="empty">
       <span className="empty__icon">{icon ?? <Inbox size={18} />}</span>
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       <p>{body}</p>
       {action ? (
         <Link className="button button--primary button--small" to={action.to}>

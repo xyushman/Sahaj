@@ -77,6 +77,9 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#app-content">
+        Skip to content
+      </a>
       <aside className={`app-sidebar ${open ? "is-open" : ""}`}>
         <div className="app-sidebar__head">
           <Link to="/app" className="app-sidebar__brand" onClick={() => setOpen(false)}>
@@ -185,8 +188,9 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
           <span className="env-pill">Demo data</span>
 
           <details className="user-menu">
-            <summary aria-label="Workspace menu">
+            <summary>
               <span className="user-menu__avatar">SA</span>
+              <span className="visually-hidden">Workspace menu</span>
             </summary>
             <div className="user-menu__panel">
               <strong>Sahaj workspace</strong>
@@ -200,7 +204,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
           </details>
         </header>
 
-        <main className="app-content">{children}</main>
+        <main className="app-content" id="app-content" tabIndex={-1}>{children}</main>
       </div>
     </div>
   );

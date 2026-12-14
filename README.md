@@ -558,6 +558,32 @@ Node's event loop alive so a finished run could never exit. Both are fixed in
 
 ---
 
+## Accessibility
+
+`pnpm qa:a11y` drives the same real Chrome at 1280×900. axe-core is pushed into the page before
+navigation, so every surface is audited in its loaded state; then the harness walks the keyboard
+itself, opens the widget, and computes the design-token contrast table in Node:
+
+- **axe-core** — zero violations at critical, serious, moderate or minor on all ten surfaces,
+  including the open widget panel inside its shadow root.
+- **Keyboard** — 208 Tab stops across the ten surfaces, each with a visible focus ring and inside
+  the viewport. A skip link is the first stop on the landing page, the workspace and the console.
+- **Widget dialog** — focus moves to the question box on open, Escape closes the panel, and focus
+  returns to “Ask Sahaj” when it does.
+- **Tokens** — every pair in the table meets 4.5:1. The old `--faint` (3.14:1) and the admin
+  `--dim` (3.96:1) failed and were replaced.
+
+Measured on 14 Dec 2026: 10 surfaces, 0 violations, 0 missing rings
+([report and screenshots](./benchmarks/qa/a11y-report.json)). The run found real defects, all
+fixed: four inputs removed the focus outline, the widget had no focus style, focus move or Escape
+handling, the workspace had no skip link, three pages skipped a heading level, the knowledge table
+had an empty header cell, and the console's 8 px labels used the failing `--dim`.
+
+The contrast table is computed from the tokens, not from a screenshot, so a future palette change
+fails the same run rather than slipping through.
+
+---
+
 ## Motion and promo
 
 The product film is _Receipts, not promises._ Direction, visual system and beat sheet live in
@@ -596,6 +622,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm db:migrate` / `db:seed` | Apply SQL migrations / dev seed              |
 | `pnpm load`                   | SSE load probe against `/v1/chat`            |
 | `pnpm qa:wide`                | Wide-screen layout QA over CDP               |
+| `pnpm qa:a11y`                | axe-core, keyboard walk, widget dialog and token contrast |
 | `pnpm prove:crawl`            | Crawl → publish → cite proof on a fixture    |
 | `pnpm prove:provider`         | Chat + embedding adapters against a local OpenAI-compatible fixture |
 

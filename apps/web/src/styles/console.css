@@ -364,7 +364,7 @@
   color: var(--red);
 }
 
-.empty-state h3 {
+.empty-state h2 {
   margin-top: 12px;
   font-family: var(--display);
   font-size: 18px;
@@ -373,7 +373,7 @@
   line-height: 1.35;
 }
 
-.empty-state h3 span {
+.empty-state h2 span {
   color: var(--muted);
   font-weight: 600;
 }
@@ -950,7 +950,6 @@
   max-height: 120px;
   padding: 7px 0;
   border: 0;
-  outline: 0;
   background: transparent;
   font-size: 13px;
   line-height: 1.5;
@@ -1222,7 +1221,7 @@
     display: none;
   }
 
-  .empty-state h3 {
+  .empty-state h2 {
     margin-top: 0;
   }
 

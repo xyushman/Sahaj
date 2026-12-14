@@ -1,0 +1,1654 @@
+{
+  "measuredAt": "2026-12-14T12:31:19.990Z",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "axeVersion": "4.14.1",
+  "rows": [
+    {
+      "slug": "landing",
+      "url": "http://localhost:5173/",
+      "violations": [],
+      "incomplete": 0,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Skip to the console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "SahajAU Bank public information",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Products",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "How it works",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Guardrails",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Developers",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Workspace",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "input",
+          "name": "Ask Sahaj a question",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Ask",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Documents to open an account",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Minimum balance",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "FD rates for 2–3 years",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Documents Required to Open an Account au.bank.in / personal-banking / accounts",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "English",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "हिंदी",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Hinglish",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "New chat",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "WEBSavings Accounts 4 chunks",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "WEBDigital Savings Account 3 chunks",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "WEBSalary Account 2 chunks",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "WEBDocuments Required to Open an Account3 chunks",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "name": "Browse indexed pages",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Minimum balance for a savings account?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Documents to open an account?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "FD rate for 2–3 years",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "How do I block a lost card?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "How do I report UPI fraud?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "textarea",
+          "name": "Your question",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Start voice input",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "AccountsSavings AccountsStandard, digital and salary savings accounts, eligibili",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "AccountsDocuments Required to Open an AccountPAN, address proof, photographs and",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "PricingSchedule of ChargesBalance shortfall, cash handling, cards, statements, c",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "DepositsFixed DepositTenure, rate card, senior-citizen addition, premature withd",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "DepositsRecurring DepositMonthly instalments from ₹500, tenure, missed instalmen",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "CardsDebit CardsDaily limits, contactless, card lock, replacement and ATM fees.3",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "LoansHome LoansIncome eligibility, rates, processing fee and the document checkl",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "DigitalUPI and Digital BankingUPI limits, safety rules, fraud reporting and the ",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open the console",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        }
+      ],
+      "ringFailures": 0,
+      "widget": null
+    },
+    {
+      "slug": "overview",
+      "url": "http://localhost:5173/app",
+      "violations": [],
+      "incomplete": 2,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Skip to content",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Sahajfor AU Bank",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Overview",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Knowledge",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Evaluations",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Insights",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Developers",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Guardrails",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Public site",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Operations console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "input",
+          "name": "Search the knowledge base",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "summary",
+          "name": "SAWorkspace menu",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Browse knowledge",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask a question",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "All questions",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Minimum balance for a savings account?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Documents to open an account?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "FD rate for 2–3 years",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Or open the console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Report",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        }
+      ],
+      "ringFailures": 0,
+      "widget": null
+    },
+    {
+      "slug": "ask",
+      "url": "http://localhost:5173/app/ask",
+      "violations": [],
+      "incomplete": 2,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Skip to content",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Sahajfor AU Bank",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Overview",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Knowledge",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Evaluations",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Insights",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Developers",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Guardrails",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Public site",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Operations console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "input",
+          "name": "Search the knowledge base",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "summary",
+          "name": "SAWorkspace menu",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "English",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "हिंदी",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Hinglish",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "New chat",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "WEBSavings Accounts 4 chunks",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "WEBDigital Savings Account 3 chunks",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "WEBSalary Account 2 chunks",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "WEBDocuments Required to Open an Account3 chunks",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Browse indexed pages",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Minimum balance for a savings account?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Documents to open an account?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "FD rate for 2–3 years",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "How do I block a lost card?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "How do I report UPI fraud?",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "textarea",
+          "name": "Your question",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Start voice input",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        }
+      ],
+      "ringFailures": 0,
+      "widget": null
+    },
+    {
+      "slug": "knowledge",
+      "url": "http://localhost:5173/app/knowledge",
+      "violations": [],
+      "incomplete": 2,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Skip to content",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Sahajfor AU Bank",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Overview",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Knowledge",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Evaluations",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Insights",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Developers",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Guardrails",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Public site",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Operations console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "input",
+          "name": "Search the knowledge base",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "summary",
+          "name": "SAWorkspace menu",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "input",
+          "name": "Filter pages",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "All",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Accounts",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Pricing",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Deposits",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Business",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Cards",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Loans",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Digital",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Support",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Security",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "NRI",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Payments",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Insurance",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Savings Accounts",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open page",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Digital Savings Account",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open page",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Salary Account",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open page",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Documents Required to Open an Account",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open page",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Schedule of Charges",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open page",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Fixed Deposit",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open page",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Recurring Deposit",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        }
+      ],
+      "ringFailures": 0,
+      "widget": null
+    },
+    {
+      "slug": "evaluations",
+      "url": "http://localhost:5173/app/evaluations",
+      "violations": [],
+      "incomplete": 2,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Skip to content",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Sahajfor AU Bank",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Overview",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Knowledge",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Evaluations",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Insights",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Developers",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Guardrails",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Public site",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Operations console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "input",
+          "name": "Search the knowledge base",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "summary",
+          "name": "SAWorkspace menu",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open admin console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "All",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "English",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "button",
+          "name": "हिंदी",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Hinglish",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        }
+      ],
+      "ringFailures": 0,
+      "widget": null
+    },
+    {
+      "slug": "insights",
+      "url": "http://localhost:5173/app/insights",
+      "violations": [],
+      "incomplete": 2,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Skip to content",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Sahajfor AU Bank",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Overview",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Knowledge",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Evaluations",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Insights",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Developers",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Guardrails",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Public site",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Operations console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "input",
+          "name": "Search the knowledge base",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "summary",
+          "name": "SAWorkspace menu",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        }
+      ],
+      "ringFailures": 0,
+      "widget": null
+    },
+    {
+      "slug": "developers",
+      "url": "http://localhost:5173/app/developers",
+      "violations": [],
+      "incomplete": 2,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Skip to content",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Sahajfor AU Bank",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Overview",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Knowledge",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Evaluations",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Insights",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Developers",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Guardrails",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Public site",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Operations console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "input",
+          "name": "Search the knowledge base",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "summary",
+          "name": "SAWorkspace menu",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Copy base",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Read the API contract",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Widget playground",
+          "ring": true,
+          "visible": true,
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "name": "Operations console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        }
+      ],
+      "ringFailures": 0,
+      "widget": null
+    },
+    {
+      "slug": "guardrails",
+      "url": "http://localhost:5173/app/guardrails",
+      "violations": [],
+      "incomplete": 2,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Skip to content",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Sahajfor AU Bank",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Overview",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Knowledge",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Evaluations",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Insights",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Developers",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Guardrails",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Public site",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Operations console",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "input",
+          "name": "Search the knowledge base",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "summary",
+          "name": "SAWorkspace menu",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "See them tested",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        }
+      ],
+      "ringFailures": 0,
+      "widget": null
+    },
+    {
+      "slug": "admin",
+      "url": "http://localhost:5174/",
+      "violations": [],
+      "incomplete": 1,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Skip to content",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "sahajoperations",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "OverviewHealth, telemetry, gaps",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "RoutingIntent and retrieval debugger",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Content gapsWhat the corpus could not answer",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "EvaluationRun and inspect the ground-truth bench",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "SourcesCorpus inventory and reindexing",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Open web",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Refresh",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Inspect",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Go to evaluation",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "All gaps",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        }
+      ],
+      "ringFailures": 0,
+      "widget": null
+    },
+    {
+      "slug": "widget",
+      "url": "http://localhost:5175/",
+      "violations": [],
+      "incomplete": 0,
+      "focus": [
+        {
+          "tag": "a",
+          "name": "Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "name": "Developers ↗",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "name": "Ask Sahaj",
+          "ring": true,
+          "visible": true,
+          "inViewport": true
+        }
+      ],
+      "ringFailures": 0,
+      "widget": {
+        "opened": true,
+        "inside": {
+          "active": true,
+          "tag": "textarea",
+          "name": "Your question",
+          "isSkip": false,
+          "ring": true,
+          "visible": true,
+          "inViewport": true,
+          "top": 803.25,
+          "left": 870
+        },
+        "shadow": {
+          "violations": []
+        },
+        "closed": {
+          "closed": true
+        },
+        "returned": {
+          "active": true,
+          "tag": "button",
+          "name": "Ask Sahaj",
+          "isSkip": false,
+          "ring": true,
+          "visible": true,
+          "inViewport": true,
+          "top": 828,
+          "left": 1105.65625
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "ink on white",
+      "ratio": 17.96298032485245,
+      "large": false
+    },
+    {
+      "name": "ink-2 on white",
+      "ratio": 10.96412338386183,
+      "large": false
+    },
+    {
+      "name": "muted on white",
+      "ratio": 5.715468767550853,
+      "large": false
+    },
+    {
+      "name": "faint on white",
+      "ratio": 4.834490081424352,
+      "large": false
+    },
+    {
+      "name": "faint on bg-sub",
+      "ratio": 4.510068726149737,
+      "large": false
+    },
+    {
+      "name": "red on white",
+      "ratio": 5.297264400792077,
+      "large": false
+    },
+    {
+      "name": "white on red",
+      "ratio": 5.297264400792077,
+      "large": false
+    },
+    {
+      "name": "green on green-soft",
+      "ratio": 5.373151850905481,
+      "large": false
+    },
+    {
+      "name": "amber on amber-soft",
+      "ratio": 4.901023419513162,
+      "large": false
+    },
+    {
+      "name": "red-dark on red-soft",
+      "ratio": 6.65219973719593,
+      "large": false
+    },
+    {
+      "name": "muted on bg-sub",
+      "ratio": 5.331928809381719,
+      "large": false
+    }
+  ],
+  "problems": []
+}

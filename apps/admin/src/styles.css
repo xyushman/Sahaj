@@ -6,7 +6,7 @@
   --ink: #f4f5f0;
   --ink-soft: #d8dce5;
   --muted: #9aa1b2;
-  --dim: #6b7280;
+  --dim: #7b8394;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.14);
   --violet: #a78bfa;
@@ -64,6 +64,29 @@ a {
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
   min-height: 100vh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 100;
+  transform: translateY(-200%);
+  padding: 9px 13px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
@@ -586,10 +609,10 @@ a {
 .mini span {
   display: block;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 .mini strong {

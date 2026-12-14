@@ -19,6 +19,7 @@
     "prove:crawl": "node scripts/prove-crawl.mjs",
     "prove:provider": "node scripts/prove-provider.mjs",
     "qa:wide": "node scripts/qa-wide.mjs",
+    "qa:a11y": "node scripts/qa-a11y.mjs",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "vitest run",
@@ -41,6 +42,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "axe-core": "^4.14.1",
     "dotenv": "^16.4.7",
     "pg": "^8.13.1",
     "prettier": "^3.4.2",

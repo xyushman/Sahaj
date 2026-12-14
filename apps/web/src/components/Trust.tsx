@@ -40,7 +40,7 @@ export function Trust(): ReactNode {
           {GUARDRAILS.map((guard, index) => (
             <Reveal delay={Math.min(index * 0.03, 0.15)} key={guard.title}>
               <article className="guard">
-                <h4>{guard.title}</h4>
+                <h3 className="guard__title">{guard.title}</h3>
                 <p>{guard.body}</p>
               </article>
             </Reveal>
