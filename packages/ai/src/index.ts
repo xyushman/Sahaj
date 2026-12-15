@@ -1,4 +1,4 @@
-import { LexicalReranker } from "./rerank";
+import { FlashRankReranker, LexicalReranker } from "./rerank";
 import { BedrockChatProvider, BedrockEmbeddingProvider } from "./bedrock";
 import { GeminiChatProvider, GeminiEmbeddingProvider } from "./gemini";
 import {
@@ -115,6 +115,8 @@ function createEmbeddingProvider(cfg: AiConfig): EmbeddingProvider {
 
 function createRerankProvider(cfg: AiConfig): RerankProvider {
   switch (cfg.rerankProvider) {
+    case "flashrank":
+      return new FlashRankReranker(cfg.flashrankUrl ?? "http://127.0.0.1:8095/rerank");
     case "lexical":
       return new LexicalReranker();
     case "mock":

@@ -343,6 +343,20 @@ Errors use the standard shape:
 Hybrid retrieval reranks a shortlist using normalized query term coverage in
 passage titles and text. Set `RERANK_PROVIDER=none` to compare with rank fusion alone.
 
+To benchmark the optional multilingual FlashRank cross-encoder on loopback:
+
+```bash
+python3 -m venv .venv-retrieval
+.venv-retrieval/bin/pip install flashrank==0.2.10
+.venv-retrieval/bin/python scripts/retrieval-models.py --cache-dir /tmp/sahaj-models
+# In another terminal with the benchmark database configured
+RERANK_PROVIDER=flashrank pnpm bench:held-out
+```
+
+The default stays lexical. In the original 12-case held-out comparison, multilingual
+FlashRank cited 7 of 12 gold passages versus 10 of 12 for lexical. All four Hindi
+gold passages entered its shortlist, and none survived its final ranking.
+
 ```bash
 pnpm bench              # evaluate the running API
 pnpm bench:offline      # validate dataset fields, uniqueness and coverage

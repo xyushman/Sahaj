@@ -37,14 +37,14 @@ try {
     throw new Error("Benchmark requires the curated snapshot seeded into Postgres");
   const probe = await retrieve("minimum average monthly balance savings account", "en", {
     indexVersion: index.indexVersion,
-    strictProvider: candidate,
+    strictProvider: candidate || ai.rerank.name === "flashrank",
   });
   if (probe.source !== "db")
     throw new Error("Postgres retrieval did not serve the benchmark index");
   const evaluation = await runBenchmark({
     ablations: flags.has("--ablations") || flags.has("--gate"),
     heldOut,
-    strictProvider: candidate,
+    strictProvider: candidate || ai.rerank.name === "flashrank",
     indexVersion: index.indexVersion,
     gitSha: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
   });

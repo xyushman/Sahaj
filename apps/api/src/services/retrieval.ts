@@ -165,6 +165,8 @@ export async function retrieve(
     limit,
     options.indexVersion,
     mode,
+    rawQuery,
+    options.strictProvider,
   );
   if (fromDb && (fromDb.live || fromDb.chunks.length > 0)) {
     return {
@@ -259,7 +261,14 @@ export async function retrieve(
     });
   }
 
-  const selected = await rankCandidates(normalized.expandedTokens, chunks, limit, mode);
+  const selected = await rankCandidates(
+    rawQuery,
+    normalized.expandedTokens,
+    chunks,
+    limit,
+    mode,
+    options.strictProvider,
+  );
   return {
     chunks: selected,
     candidateIds: chunks.map(({ id }) => id),
@@ -571,15 +580,25 @@ function candidateLimit(limit: number, mode: RetrievalMode): number {
   return mode === "hybrid" && ai.rerank.name !== "none" ? Math.max(limit, 20) : limit;
 }
 
-function rankCandidates(
+async function rankCandidates(
+  query: string,
   terms: string[],
   chunks: RetrievedChunk[],
   limit: number,
   mode: RetrievalMode,
+  strict = false,
 ) {
-  return mode === "hybrid"
-    ? ai.rerank.rerank(terms.join(" "), chunks, limit)
-    : chunks.slice(0, limit);
+  if (mode !== "hybrid") return chunks.slice(0, limit);
+  try {
+    return await ai.rerank.rerank(
+      ai.rerank.name === "flashrank" ? query : terms.join(" "),
+      chunks,
+      limit,
+    );
+  } catch (error) {
+    if (strict) throw error;
+    return chunks.slice(0, limit);
+  }
 }
 
 function selectCitations(citations: Map<string, Citation>, chunks: RetrievedChunk[]) {
@@ -593,6 +612,8 @@ async function retrieveFromDb(
   limit: number,
   selectedVersion?: number,
   mode: RetrievalMode = "hybrid",
+  rawQuery = "",
+  strict = false,
 ): Promise<
   | (Omit<
       RetrievalResult,
@@ -718,7 +739,7 @@ async function retrieveFromDb(
       });
     }
 
-    const selected = await rankCandidates(expandedTokens, chunks, limit, mode);
+    const selected = await rankCandidates(rawQuery, expandedTokens, chunks, limit, mode, strict);
     const facts = await loadDbFacts(
       indexVersion,
       selected.map((chunk) => chunk.id),
@@ -731,6 +752,7 @@ async function retrieveFromDb(
       live,
     };
   } catch (error) {
+    if (strict) throw error;
     if (!warnedDb) {
       warnedDb = true;
       const message = error instanceof Error ? error.message : "unknown error";

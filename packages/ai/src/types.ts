@@ -91,12 +91,13 @@ export interface AiProviders {
 
 export type ChatProviderName = "mock" | "gemini" | "grok" | "openai" | "bedrock" | "unsloth";
 export type EmbeddingProviderName = "mock" | "gemini" | "openai" | "bedrock";
-export type RerankProviderName = "none" | "bedrock" | "mock" | "lexical";
+export type RerankProviderName = "none" | "bedrock" | "mock" | "lexical" | "flashrank";
 
 export interface AiConfig {
   chatProvider: ChatProviderName;
   embeddingProvider: EmbeddingProviderName;
   rerankProvider: RerankProviderName;
+  flashrankUrl?: string;
   geminiApiKey?: string;
   geminiChatModel: string;
   geminiEmbeddingModel: string;

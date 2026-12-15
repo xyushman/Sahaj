@@ -39,7 +39,8 @@ const EnvSchema = z.object({
 
   CHAT_PROVIDER: z.enum(["mock", "gemini", "grok", "openai", "bedrock", "unsloth"]).default("mock"),
   EMBEDDING_PROVIDER: z.enum(["mock", "gemini", "openai", "bedrock"]).default("mock"),
-  RERANK_PROVIDER: z.enum(["none", "bedrock", "mock", "lexical"]).default("lexical"),
+  RERANK_PROVIDER: z.enum(["none", "bedrock", "mock", "lexical", "flashrank"]).default("lexical"),
+  FLASHRANK_URL: z.string().url().default("http://127.0.0.1:8095/rerank"),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1024),
 
   GEMINI_API_KEY: z.string().optional(),
@@ -109,6 +110,7 @@ export const aiConfig: AiConfig = {
   chatProvider: env.CHAT_PROVIDER,
   embeddingProvider: env.EMBEDDING_PROVIDER,
   rerankProvider: env.RERANK_PROVIDER,
+  flashrankUrl: env.FLASHRANK_URL,
   geminiApiKey: env.GEMINI_API_KEY,
   geminiChatModel: env.GEMINI_CHAT_MODEL,
   geminiEmbeddingModel: env.GEMINI_EMBEDDING_MODEL,

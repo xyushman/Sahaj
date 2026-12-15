@@ -35,3 +35,34 @@ export class LexicalReranker implements RerankProvider {
       .map(({ chunk }) => chunk);
   }
 }
+
+/** Calls the local FlashRank adapter and keeps the original evidence objects. */
+export class FlashRankReranker implements RerankProvider {
+  readonly name = "flashrank";
+
+  constructor(private readonly endpoint: string) {}
+
+  async rerank(query: string, chunks: RetrievedChunk[], topN: number): Promise<RetrievedChunk[]> {
+    if (!chunks.length) return [];
+    const response = await fetch(this.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(5000),
+      body: JSON.stringify({
+        query,
+        passages: chunks.map(({ id, title, text }) => ({ id, text: title + "\n" + text })),
+      }),
+    });
+    if (!response.ok) throw new Error(`FlashRank returned HTTP ${response.status}`);
+    const { ids } = (await response.json()) as { ids: unknown };
+    const byId = new Map(chunks.map((chunk) => [chunk.id, chunk]));
+    if (
+      !Array.isArray(ids) ||
+      ids.length !== byId.size ||
+      new Set(ids).size !== ids.length ||
+      ids.some((id) => typeof id !== "string" || !byId.has(id))
+    )
+      throw new Error("FlashRank returned an invalid ordering");
+    return ids.slice(0, topN).map((id) => byId.get(id)!);
+  }
+}
