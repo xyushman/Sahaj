@@ -65,7 +65,7 @@ export default function slide08(T) {
 
   T.txt(
     s,
-    "Sources: real FAQ pages · team-written · LLM-synthesised then human-reviewed · all 11 problem-statement scenarios included verbatim, plus variants.",
+    "Sources: the curated 19-page snapshot · answers and gold passages written against it · each case carries an expected verdict, gold answer points and, where answerable, gold sources.",
     0.55, 4.78, 5.42, 0.4,
     { size: 6.3, color: C.muted, lh: 1.08 },
   );

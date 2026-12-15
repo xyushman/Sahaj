@@ -314,8 +314,10 @@ export async function answerQuestion(
   let generated: GenerationResult | null = null;
   let failureReason: "timeout" | "upstream" | "circuit_open" | null = null;
   let attempts = 0;
-  // One failing turn must not be enough to open the circuit: a retry is part of
-  // the same user request, so the threshold counts turns, not attempts.
+  // `LLM_BREAKER_FAILURES` counts failed attempts, and a failed turn can make
+  // more than one, because a retry that also fails is still the provider
+  // failing. The threshold is therefore reached in fewer user turns than the
+  // number suggests; `.env.example` says so next to the setting.
   let turnFailures = 0;
   const maxAttempts = options.evaluation?.strictProvider ? 1 : env.LLM_RETRIES + 1;
 
@@ -336,9 +338,13 @@ export async function answerQuestion(
         const detail = error instanceof Error ? error.message : "unknown provider error";
         console.warn(`[answer] chat provider attempt ${attempt}/${maxAttempts} failed: ${detail}`);
         // Benchmarks must see the failure, and text already on screen cannot be
-        // safely retried without duplicating it.
+        // safely retried without duplicating it. A stream that dies mid-answer is
+        // still the provider failing, so it must count toward the breaker.
         if (options.evaluation?.strictProvider) throw error;
-        if (emitted > 0) throw error;
+        if (emitted > 0) {
+          for (let i = 0; i < Math.max(turnFailures, 1); i += 1) recordProviderFailure();
+          throw error;
+        }
         failureReason = /timed out/i.test(detail) ? "timeout" : "upstream";
         if (attempt === maxAttempts) break;
         await sleep(backoffMs(attempt));

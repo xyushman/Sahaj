@@ -257,7 +257,7 @@ Each chat call has a hard deadline (`LLM_TIMEOUT_MS`, 12 s). A failed call is re
 - no generated prose, `tokensFrom: "none"`, `costUsd: 0`;
 - a `done.fallback` object naming `timeout`, `upstream` or `circuit_open` and the attempt count.
 
-After `LLM_BREAKER_FAILURES` failed turns the in-process circuit opens for
+After `LLM_BREAKER_FAILURES` failed attempts the in-process circuit opens for
 `LLM_BREAKER_COOLDOWN_MS`, and requests skip the provider entirely (8 ms instead of a timeout).
 One half-open probe is allowed after the cooldown; success closes the circuit. `/v1/health` reports
 `breaker.status`, `failures` and `retryAfterMs`, and marks the service `degraded` while it is open.

@@ -65,8 +65,8 @@ export function InsightsPage(): ReactNode {
           <div className="grid-3">
             <Card title="Verdicts, not guesses">
               <p className="card-copy">
-                Every turn ends as answered, cannot-find, refused or handed off. A safe stop counts
-                as a result, not a failure.
+                Every turn ends as answered, cannot-find, refused, handed off or search-only. A safe
+                stop counts as a result, not a failure.
               </p>
             </Card>
             <Card title="Time from the stream">
