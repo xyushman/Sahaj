@@ -13,7 +13,7 @@ import {
   type CorpusChunk,
   type CorpusFact,
 } from "@sahaj/corpus";
-import { ai, embeddingModelId } from "../ai";
+import { ai, embeddingModelId, usesMultilingualE5 } from "../ai";
 import { query as dbQuery } from "../db";
 import { PUBLIC_FACT, PUBLIC_PASSAGE } from "./fact-policy";
 import { normalizeQuery, tokenize, LOCAL_STOPWORDS, LOCAL_TERM_WORDS } from "./normalize";
@@ -157,7 +157,10 @@ export async function retrieve(
   const queryVector =
     mode === "lexical-only"
       ? []
-      : await embedQuery(normalized.expandedText, options.strictProvider);
+      : await embedQuery(
+          usesMultilingualE5 ? rawQuery : normalized.expandedText,
+          options.strictProvider,
+        );
 
   const fromDb = await retrieveFromDb(
     normalized.expandedTokens,
@@ -533,7 +536,7 @@ function tokenizeForIndex(text: string): string[] {
 
 async function embedQuery(text: string, strict = false): Promise<number[]> {
   try {
-    const [vector] = await ai.embeddings.embed([text]);
+    const [vector] = await ai.embeddings.embed([text], "query");
     if (!vector?.length && strict) throw new Error("Embedding provider returned no query vector");
     return vector ?? [];
   } catch (error) {
@@ -666,10 +669,18 @@ async function retrieveFromDb(
              JOIN pages p ON p.id = c.page_id
              LEFT JOIN crawl_index_pages ip ON ip.index_version = c.index_version AND ip.page_id = c.page_id
             WHERE c.index_version = $1 AND c.embedding IS NOT NULL AND ${PUBLIC_PASSAGE}
-              AND (NOT $3::boolean OR (c.embedding_model = $4 AND c.embedding <=> $2::vector <= 0.88))
+              AND (c.embedding_model = $4 OR (NOT $3::boolean AND NOT $5::boolean AND c.embedding_model = $6))
+              AND (NOT $3::boolean OR c.embedding <=> $2::vector <= 0.88)
             ORDER BY c.embedding <=> $2::vector, c.corpus_id, c.id
             LIMIT 30`,
-          [indexVersion, vectorLiteral, live, embeddingModelId],
+          [
+            indexVersion,
+            vectorLiteral,
+            live,
+            embeddingModelId,
+            usesMultilingualE5,
+            ai.embeddings.name,
+          ],
         )
       : Promise.resolve({ rows: [] as DbChunkRow[] });
 

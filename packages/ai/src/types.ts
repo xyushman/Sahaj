@@ -75,7 +75,7 @@ export type SegmentSink = (segment: GeneratedSegment, index: number) => void | P
 export interface EmbeddingProvider {
   readonly name: string;
   readonly dimensions: number;
-  embed(texts: string[]): Promise<number[][]>;
+  embed(texts: string[], purpose?: "query" | "passage"): Promise<number[][]>;
 }
 
 export interface RerankProvider {

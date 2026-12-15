@@ -357,6 +357,13 @@ The default stays lexical. In the original 12-case held-out comparison, multilin
 FlashRank cited 7 of 12 gold passages versus 10 of 12 for lexical. All four Hindi
 gold passages entered its shortlist, and none survived its final ranking.
 
+To try multilingual E5, place the official [ONNX weights and tokenizer](https://huggingface.co/intfloat/multilingual-e5-small/tree/main/onnx) in a local directory as `model.onnx` and `tokenizer.json`, then run
+`.venv-retrieval/bin/python scripts/e5-embeddings.py --model-dir /path/to/model`.
+Configure the OpenAI-compatible embedding adapter with
+`EMBEDDING_PROVIDER=openai OPENAI_API_KEY=local OPENAI_BASE_URL=http://127.0.0.1:8096/v1 OPENAI_EMBEDDING_MODEL=intfloat/multilingual-e5-small`
+and run `pnpm bench:held-out --candidate` against a benchmark database.
+The benchmark rebuilds the index for the chosen model.
+
 ```bash
 pnpm bench              # evaluate the running API
 pnpm bench:offline      # validate dataset fields, uniqueness and coverage

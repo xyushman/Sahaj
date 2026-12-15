@@ -17,6 +17,7 @@ import type {
 } from "./types";
 
 export * from "./types";
+export { MULTILINGUAL_E5 } from "./openai-compatible";
 export * from "./prompt";
 export * from "./pricing";
 export * from "./usage";

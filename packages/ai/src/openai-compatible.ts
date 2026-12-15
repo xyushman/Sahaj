@@ -11,6 +11,8 @@ import { GROUNDED_SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
 import { GenerationAssembler, parseGenerationText, ssePayloads } from "./stream";
 import { estimateResultUsage } from "./usage";
 
+export const MULTILINGUAL_E5 = "intfloat/multilingual-e5-small";
+
 interface OpenAiCompatibleConfig {
   label: string;
   apiKey: string;
@@ -150,7 +152,7 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
     this.dimensions = cfg.embeddingDimensions;
   }
 
-  async embed(texts: string[]): Promise<number[][]> {
+  async embed(texts: string[], purpose: "query" | "passage" = "passage"): Promise<number[][]> {
     if (!this.cfg.apiKey) {
       throw new AiProviderError(`${this.cfg.label} API key is not configured`);
     }
@@ -170,6 +172,7 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
         model: this.cfg.embeddingModel,
         input: texts,
         dimensions: this.dimensions,
+        ...(this.cfg.embeddingModel === MULTILINGUAL_E5 ? { input_type: purpose } : {}),
       }),
     }).catch((error: unknown) => {
       throw transportError(error, this.cfg.label, this.cfg.timeoutMs);

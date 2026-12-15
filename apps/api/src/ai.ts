@@ -1,4 +1,5 @@
 import {
+  MULTILINGUAL_E5,
   MockChatProvider,
   MockEmbeddingProvider,
   NoopRerankProvider,
@@ -70,6 +71,10 @@ export const embeddingModelId = [
 ]
   .filter(Boolean)
   .join(":");
+
+export const usesMultilingualE5 =
+  ai.embeddings.name === "openai" && resolved.openaiEmbeddingModel === MULTILINGUAL_E5;
+export const curatedEmbeddingModelId = usesMultilingualE5 ? embeddingModelId : ai.embeddings.name;
 
 /** The model the chat adapter will actually call, for pricing and health. */
 export const chatModelId =

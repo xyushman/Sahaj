@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { CORPUS_FACTS, CORPUS_PAGES, allChunks } from "@sahaj/corpus";
-import { ai } from "../ai";
+import { ai, curatedEmbeddingModelId } from "../ai";
 import { getPool } from "../db";
 import { AppError } from "../lib/errors";
 
@@ -104,7 +104,7 @@ export async function reindexCorpus(): Promise<ReindexReport> {
               item.text,
               item.text.split(/\s+/).length,
               `[${vector.join(",")}]`,
-              ai.embeddings.name,
+              curatedEmbeddingModelId,
             ],
           );
           ord += 1;
