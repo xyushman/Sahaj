@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-15T06:56:02.375Z",
+  "measuredAt": "2026-12-15T08:04:26.715Z",
   "widths": [
     375,
     768,
@@ -98,7 +98,7 @@
       "headerBottom": 52,
       "headerPosition": "sticky",
       "firstTextTop": 68,
-      "scrollHeight": 15808,
+      "scrollHeight": 16294,
       "errors": [],
       "file": "benchmarks\\qa\\wide-375-evaluations.png"
     },
@@ -168,13 +168,13 @@
       "longestLine": 289.15625,
       "longestOn": "p.muted",
       "contentRatio": 1,
-      "columns": 2,
-      "gutter": 1,
+      "columns": 3,
+      "gutter": 9,
       "coveredByHeader": false,
       "headerBottom": 274,
       "headerPosition": "static",
       "firstTextTop": 153,
-      "scrollHeight": 2186,
+      "scrollHeight": 2319,
       "errors": [],
       "file": "benchmarks\\qa\\wide-375-admin.png"
     },
@@ -288,7 +288,7 @@
       "headerBottom": 52,
       "headerPosition": "sticky",
       "firstTextTop": 72,
-      "scrollHeight": 15241,
+      "scrollHeight": 15654,
       "errors": [],
       "file": "benchmarks\\qa\\wide-768-evaluations.png"
     },
@@ -359,12 +359,12 @@
       "longestOn": "p.muted",
       "contentRatio": 1,
       "columns": 3,
-      "gutter": 1,
+      "gutter": 9,
       "coveredByHeader": false,
       "headerBottom": 274,
       "headerPosition": "static",
       "firstTextTop": 153,
-      "scrollHeight": 1807,
+      "scrollHeight": 1919,
       "errors": [],
       "file": "benchmarks\\qa\\wide-768-admin.png"
     },
@@ -478,7 +478,7 @@
       "headerBottom": 52,
       "headerPosition": "sticky",
       "firstTextTop": 76,
-      "scrollHeight": 14955,
+      "scrollHeight": 15368,
       "errors": [],
       "file": "benchmarks\\qa\\wide-1440-evaluations.png"
     },
@@ -554,7 +554,7 @@
       "headerBottom": 126,
       "headerPosition": "static",
       "firstTextTop": 40,
-      "scrollHeight": 1011,
+      "scrollHeight": 1030,
       "errors": [],
       "file": "benchmarks\\qa\\wide-1440-admin.png"
     },
@@ -668,7 +668,7 @@
       "headerBottom": 52,
       "headerPosition": "sticky",
       "firstTextTop": 76,
-      "scrollHeight": 14955,
+      "scrollHeight": 15368,
       "errors": [],
       "file": "benchmarks\\qa\\wide-1920-evaluations.png"
     },

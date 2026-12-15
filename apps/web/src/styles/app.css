@@ -1350,6 +1350,7 @@
   font-size: 11.5px;
   font-weight: 700;
   color: var(--ink);
+  max-width: 82ch;
 }
 
 .read-list li span {
@@ -1358,6 +1359,7 @@
   font-size: 11.5px;
   line-height: 1.6;
   color: var(--muted);
+  max-width: 82ch;
 }
 
 /* Insights */

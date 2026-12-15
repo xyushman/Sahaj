@@ -30,6 +30,33 @@ describe("bench runner", () => {
     expect(report.summary.total).toBe(1);
     expect(report.summary.verdictAccuracy).toBe(1);
     expect(report.summary.meanCitationRecall).toBe(0.5);
+    expect(report.safety.meanCitationPrecision).toBe(1);
+    expect(report.safety.citationGroundingRate).toBe(1);
+    expect(report.safety.verdictAccuracyCi[0]).toBeLessThanOrEqual(1);
+    expect(report.safety.verdictAccuracyCi[1]).toBe(1);
+  });
+
+  it("aggregates verifier outcomes instead of re-deriving them", async () => {
+    const two: BenchCase[] = [...cases, { ...cases[0]!, id: "b", lang: "hi", goldSources: [] }];
+    const report = await runBench(
+      two,
+      async (testCase) => ({
+        verdict: "answered",
+        text: "x",
+        citations: testCase.id === "a" ? ["c1", "outside"] : ["c9"],
+        latencyMs: 100,
+        verification: { citationAccuracy: 1, numericFidelity: 0.5, segmentsDropped: 1 },
+        segmentsChecked: 4,
+      }),
+      { datasetVersion: "test", gitSha: "sha" },
+    );
+
+    // 'a' cited one gold and one non-gold page; 'b' has no gold sources.
+    expect(report.cases[0]?.citationPrecision).toBe(0.5);
+    expect(report.cases[1]?.citationPrecision).toBeNull();
+    expect(report.safety.meanCitationPrecision).toBe(0.5);
+    expect(report.safety.unsupportedClaimRate).toBe(0.25);
+    expect(report.safety.numericFidelity).toBe(0.5);
   });
 
   it("returns 1 when there are no gold sources", () => {

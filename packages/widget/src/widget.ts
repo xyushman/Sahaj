@@ -256,8 +256,7 @@ export class SahajWidget extends LitElement {
       overflow-y: auto;
       padding: 18px 16px 8px;
       background:
-        radial-gradient(circle at 100% 0%, rgba(210, 31, 38, 0.04), transparent 45%),
-        var(--surface);
+        radial-gradient(circle at 100% 0%, rgba(210, 31, 38, 0.04), transparent 45%), var(--surface);
       scroll-behavior: smooth;
     }
 
@@ -374,7 +373,8 @@ export class SahajWidget extends LitElement {
       border-color: #c4e9d6;
     }
 
-    .verdict--cannot_find {
+    .verdict--cannot_find,
+    .verdict--search_only {
       color: #9a5b06;
       background: #fdf3e2;
       border-color: #f0dcb8;
@@ -1181,10 +1181,7 @@ export class SahajWidget extends LitElement {
   render(): TemplateResult {
     if (!this.open) {
       return html`
-        <button
-          class="launcher"
-          @click=${() => (this.open = true)}
-        >
+        <button class="launcher" @click=${() => (this.open = true)}>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-5 4V5.5Z"
@@ -1427,6 +1424,7 @@ export class SahajWidget extends LitElement {
 function verdictLabel(verdict: Verdict): string {
   if (verdict === "cannot_find") return "not found";
   if (verdict === "handoff") return "handoff";
+  if (verdict === "search_only") return "search only";
   return verdict;
 }
 

@@ -111,6 +111,10 @@ async function runCase(
       citations:
         last?.done.verdict === "answered" ? last.citations.map((citation) => citation.id) : [],
       latencyMs: Date.now() - startedAt,
+      verification: last?.done.verification,
+      segmentsChecked: last
+        ? last.segments.length + (last.done.verification?.segmentsDropped ?? 0)
+        : undefined,
     };
   } finally {
     clearSession(sessionId);

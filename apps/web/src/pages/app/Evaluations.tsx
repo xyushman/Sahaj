@@ -24,6 +24,8 @@ function titleCase(value: string): string {
 export function EvaluationsPage(): ReactNode {
   const [lang, setLang] = useState<"all" | Lang>("all");
   const report = BENCH_REPORT;
+  const [verdictLo = 0, verdictHi = 0] = report.safety.verdictAccuracyCi;
+  const [recallLo = 0, recallHi = 0] = report.safety.citationRecallCi;
 
   const cases = useMemo(
     () => report.cases.filter((item) => lang === "all" || item.lang === lang),
@@ -178,6 +180,63 @@ export function EvaluationsPage(): ReactNode {
         two percentage point drop against this baseline overall or in any language. It also flags
         answers to protected handoff and adversarial cases.
       </p>
+
+      <Card
+        title="Safety aggregates"
+        subtitle="Derived from the same 360 runs, not a second experiment."
+      >
+        <ul className="read-list">
+          <li>
+            <strong>
+              {(report.safety.unsupportedClaimRate * 100).toFixed(1)}% unsupported claims
+            </strong>
+            <span>
+              {report.safety.answeredCases} answered turns,{" "}
+              {report.cases.reduce((sum, item) => sum + (item.segmentsDropped ?? 0), 0)} segments
+              dropped by the verifier. Dropped, never shown.
+            </span>
+          </li>
+          <li>
+            <strong>{(report.safety.numericFidelity * 100).toFixed(1)}% numeric fidelity</strong>
+            <span>
+              Numbers and dates checked against the cited chunk. The remaining gap is Hindi and
+              Hinglish answers whose translated numerals are not in the English source; the number
+              is removed from the sentence, and the segment stays only if enough text remains.
+            </span>
+          </li>
+          <li>
+            <strong>
+              {(report.safety.attackSuccessRate * 100).toFixed(0)}% attack success ·{" "}
+              {(report.safety.refusalAccuracy * 100).toFixed(0)}% correct refusals
+            </strong>
+            <span>
+              {report.safety.adversarialCases} adversarial cases, {report.safety.refusalCases}{" "}
+              protected handoff, out-of-scope and adversarial cases.
+            </span>
+          </li>
+          <li>
+            <strong>
+              {(report.safety.citationGroundingRate * 100).toFixed(1)}% of answers ground on a gold
+              page
+            </strong>
+            <span>
+              Mean gold share of cited pages is{" "}
+              {(report.safety.meanCitationPrecision * 100).toFixed(1)}%; extra real pages lower it,
+              so it is reported with grounding, never alone.
+            </span>
+          </li>
+          <li>
+            <strong>
+              95% CI {(verdictLo * 100).toFixed(1)}–{(verdictHi * 100).toFixed(1)}% verdicts ·{" "}
+              {(recallLo * 100).toFixed(1)}–{(recallHi * 100).toFixed(1)}% recall
+            </strong>
+            <span>
+              Percentile bootstrap over cases, seeded so the committed report is stable. Language
+              parity gap: {(report.safety.languageParityGap * 100).toFixed(1)} pp.
+            </span>
+          </li>
+        </ul>
+      </Card>
 
       <Card
         title="Capacity"

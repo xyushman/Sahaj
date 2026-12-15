@@ -1,7 +1,9 @@
 import { LANGS } from "@sahaj/types";
-import type { BenchReport, ScoreSummary } from "@sahaj/eval";
+import type { BenchReport, SafetySummary, ScoreSummary } from "@sahaj/eval";
 
-export type RegressionBaseline = Pick<BenchReport, "datasetVersion" | "summary" | "byLanguage">;
+export type RegressionBaseline = Pick<BenchReport, "datasetVersion" | "summary" | "byLanguage"> & {
+  safety?: Pick<SafetySummary, "unsupportedClaimRate" | "numericFidelity">;
+};
 
 export function benchRegressions(
   current: RegressionBaseline,
@@ -25,6 +27,29 @@ export function benchRegressions(
   };
   compare("All", current.summary, baseline.summary);
   for (const lang of LANGS) compare(lang, current.byLanguage[lang], baseline.byLanguage[lang]);
+
+  // Safety aggregates move in the opposite direction: unsupported claims and
+  // dropped segments may not rise, numeric fidelity may not fall.
+  if (current.safety && baseline.safety) {
+    const unsupported = current.safety.unsupportedClaimRate;
+    const referenceUnsupported = baseline.safety.unsupportedClaimRate;
+    if (unsupported !== null && referenceUnsupported !== null) {
+      if (unsupported - referenceUnsupported > 0.02 + Number.EPSILON) {
+        regressions.push(
+          `unsupported claim rate: ${(referenceUnsupported * 100).toFixed(1)}% → ${(unsupported * 100).toFixed(1)}%`,
+        );
+      }
+    }
+    const fidelity = current.safety.numericFidelity;
+    const referenceFidelity = baseline.safety.numericFidelity;
+    if (fidelity !== null && referenceFidelity !== null) {
+      if (referenceFidelity - fidelity > 0.02 + Number.EPSILON) {
+        regressions.push(
+          `numeric fidelity: ${(referenceFidelity * 100).toFixed(1)}% → ${(fidelity * 100).toFixed(1)}%`,
+        );
+      }
+    }
+  }
   return regressions;
 }
 
