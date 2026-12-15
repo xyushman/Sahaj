@@ -519,14 +519,14 @@ always match the verified answer.
 
 ---
 
-## Wide-screen QA
+## Layout QA at four widths
 
-The in-app browser is fixed at one viewport, so wide layouts are checked by driving a real Chrome
-over the DevTools Protocol at exact widths. The harness measures what actually breaks on a wide
-monitor, writes screenshots, and exits non-zero on a hard failure:
+The in-app browser is fixed at one viewport, so layouts are checked by driving a real Chrome over
+the DevTools Protocol at exact widths, with a phone viewport (375×812), a tablet (768×1024) and two
+desktop sizes (1440×810, 1920×1080):
 
 ```bash
-pnpm qa:wide              # 1440 and 1920
+pnpm qa:wide              # 375, 768, 1440 and 1920
 pnpm qa:wide 1280 1440    # explicit widths
 ```
 
@@ -536,23 +536,27 @@ little of a wide screen, content under a fixed header, grid column counts, and c
 errors. It also opens the widget's shadow DOM, clicks the launcher, and asserts the panel mounts at
 a usable size in the product red.
 
-Measured on 14 Dec 2026, both widths, zero problems
+Measured on 15 Dec 2026, four widths, 40 page loads, zero problems
 ([report and screenshots](./benchmarks/qa/wide-report.json)):
 
-| Check                          | 1440                            | 1920                            |
-| ------------------------------ | ------------------------------- | ------------------------------- |
-| Horizontal overflow            | 0 px on all 10 pages            | 0 px on all 10 pages            |
-| Longest text line              | 692 px (evaluations note)       | 707 px (landing hero)           |
-| Console / network errors       | 0                               | 0                               |
-| Widget launcher                | opens, 388×620, `rgb(210,31,38)` | opens, 388×620, `rgb(210,31,38)` |
+| Check                    | 375              | 768              | 1440                            | 1920                            |
+| ------------------------ | ---------------- | ---------------- | ------------------------------- | ------------------------------- |
+| Horizontal overflow      | 0 px, 10 pages   | 0 px, 10 pages   | 0 px, 10 pages                  | 0 px, 10 pages                  |
+| Longest text line        | 345 px           | 710 px           | 692 px (evaluations note)        | 707 px (landing hero)           |
+| Console / network errors | 0                | 0                | 0                               | 0                               |
+| Widget panel             | 351×620, 12 px inset | 388×620, 20 px inset | 388×620, `rgb(210,31,38)` | 388×620, `rgb(210,31,38)` |
 
-The run found three real UI issues: a 10.5 px footnote stretched to 1,093 px on the evaluations
-page, a widget playground that filled 38% of a 1920 screen, and a widget and operations console
-carrying a separate violet palette. All three are fixed: the footnote is 12 px and capped at 82ch,
-the playground is a two-column product page, and both secondary surfaces now use the product's one
-red. The widget's brand colour is published through the same versioned config path the console uses.
-The harness itself had two bugs worth naming, because both made earlier runs lie: it measured a
-section box instead of the first rendered text when checking the header, and a spawned Chrome kept
+On a phone the product is single-column, the knowledge table becomes a stacked list, and the widget
+fills the width with a 12 px inset. On a tablet the workspace nav collapses to the menu button and
+the widget keeps its fixed panel.
+
+The wide pass found three real UI issues: a 10.5 px footnote stretched to 1,093 px on the
+evaluations page, a widget playground that filled 38% of a 1920 screen, and a widget and operations
+console carrying a separate violet palette. All three are fixed: the footnote is 12 px and capped at
+82ch, the playground is a two-column product page, and both secondary surfaces now use the product's
+one red. The widget's brand colour is published through the same versioned config path the console
+uses. The harness itself had two bugs worth naming, because both made earlier runs lie: it measured
+a section box instead of the first rendered text when checking the header, and a spawned Chrome kept
 Node's event loop alive so a finished run could never exit. Both are fixed in
 [`scripts/qa-wide.mjs`](./scripts/qa-wide.mjs).
 
@@ -621,7 +625,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm db:up` / `db:down`      | Compose Postgres (pgvector) + Redis + PgBouncer on :6432 |
 | `pnpm db:migrate` / `db:seed` | Apply SQL migrations / dev seed              |
 | `pnpm load`                   | SSE load probe against `/v1/chat`            |
-| `pnpm qa:wide`                | Wide-screen layout QA over CDP               |
+| `pnpm qa:wide`                | Layout QA at 375/768/1440/1920 over CDP      |
 | `pnpm qa:a11y`                | axe-core, keyboard walk, widget dialog and token contrast |
 | `pnpm prove:crawl`            | Crawl → publish → cite proof on a fixture    |
 | `pnpm prove:provider`         | Chat + embedding adapters against a local OpenAI-compatible fixture |

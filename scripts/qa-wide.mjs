@@ -18,7 +18,7 @@ import { join } from "node:path";
 import { launchChrome } from "./lib/cdp.mjs";
 
 const WIDTHS = process.argv.slice(2).map(Number).filter(Boolean);
-const TARGETS = WIDTHS.length ? WIDTHS : [1440, 1920];
+const TARGETS = WIDTHS.length ? WIDTHS : [375, 768, 1440, 1920];
 
 const PAGES = [
   ["landing", "http://localhost:5173/"],
@@ -35,6 +35,13 @@ const PAGES = [
 
 const OUT = "benchmarks/qa";
 await mkdir(OUT, { recursive: true });
+
+/** Phone portrait, tablet 4:3, desktop 16:9. */
+function viewportHeight(width) {
+  if (width <= 480) return 812;
+  if (width <= 1024) return Math.round((width * 4) / 3);
+  return Math.round(width * 0.5625);
+}
 
 const { cdp, chrome } = await launchChrome({
   port: 9333,
@@ -63,9 +70,10 @@ for (const width of TARGETS) {
     const before = cdp.errors.length;
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width,
-      height: Math.round(width * 0.5625),
+      height: viewportHeight(width),
       deviceScaleFactor: 1,
-      mobile: false,
+      // Real touch layout: phones get the touch viewport, desktops keep hover.
+      mobile: width <= 480,
     });
     const loaded = cdp.waitForLoad();
     await cdp.send("Page.navigate", { url });
