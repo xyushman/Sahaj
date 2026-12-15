@@ -156,11 +156,18 @@ export async function retrieve(
       !QUERY_WORDS.has(token) &&
       !corpusVocabulary.has(token),
   );
+  const translatedTerms = normalized.expandedTokens.filter(
+    (term) => /^[a-z][a-z0-9]+$/u.test(term) && !normalized.tokens.includes(term),
+  );
+  const semanticQuery =
+    lang !== "en" && translatedTerms.length > 0
+      ? `${rawQuery}\n${translatedTerms.join(" ")}`
+      : rawQuery;
   const queryVector =
     mode === "lexical-only"
       ? []
       : await embedQuery(
-          usesMultilingualE5 ? rawQuery : normalized.expandedText,
+          usesMultilingualE5 ? semanticQuery : normalized.expandedText,
           options.strictProvider,
         );
 
@@ -442,13 +449,27 @@ async function retrieveSubQueries(
   const ranked = [...merged.values()]
     .sort((a, b) => b.score - a.score || a.bestRank - b.bestRank)
     .map((entry) => ({ ...entry.chunk, score: round(Math.min(1, entry.score)) }));
-  const top = ranked.slice(0, limit);
+  const orderedByPart = attempts.map((results, i) => {
+    const candidates = [
+      ...new Map(results.flatMap(({ chunks }) => chunks.map((chunk) => [chunk.id, chunk]))).values(),
+    ];
+    const anchored = candidates.filter((chunk) => strongestEvidence(anchors[i]!, [chunk]));
+    return anchored.length ? anchored : candidates;
+  });
+  // Put each sub-question's best evidence in the first slots of the context.
+  const balanced = [0, 1].flatMap((rank) =>
+    orderedByPart.flatMap((candidates) => candidates[rank] ?? []),
+  );
+  const top = [...new Map([...balanced, ...ranked].map((chunk) => [chunk.id, chunk])).values()].slice(
+    0,
+    limit,
+  );
   const missing = checkCoverage
     ? anchors.filter((terms) => terms.length > 0 && !strongestEvidence(terms, top))
     : [];
   const replacements = missing.flatMap((terms) => strongestEvidence(terms, ranked) ?? []);
   const chunks = [
-    ...new Map([...replacements, ...ranked].map((chunk) => [chunk.id, chunk])).values(),
+    ...new Map([...replacements, ...top].map((chunk) => [chunk.id, chunk])).values(),
   ].slice(0, limit);
   const ids = new Set(chunks.map((chunk) => chunk.id));
   const citations = new Map<string, Citation>();

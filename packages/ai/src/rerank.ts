@@ -20,15 +20,33 @@ export class LexicalReranker implements RerankProvider {
     const matches = (term: string, tokens: string[]) =>
       tokens.some((token) => token === term || (term.length >= 4 && token.startsWith(term)));
 
+    const passages = chunks.map((chunk) => ({
+      title: words(chunk.title),
+      heading: words(chunk.title.split(" — ").at(-1) ?? chunk.title),
+      text: words(chunk.text),
+    }));
+    const weightedTerms = terms.map((term) => {
+      const frequency = passages.filter(
+        ({ title, text }) => matches(term, title) || matches(term, text),
+      ).length;
+      return { term, weight: frequency > 0 ? 1 + Math.log(chunks.length / frequency) : 0 };
+    });
+    const totalWeight = weightedTerms.reduce((sum, { weight }) => sum + weight, 0) || 1;
+
     return chunks
       .map((chunk, rank) => {
-        const title = words(chunk.title);
-        const passage = words(chunk.text);
-        const coverage = terms.reduce(
-          (sum, term) => sum + (matches(term, title) ? 1 : matches(term, passage) ? 0.65 : 0),
-          0,
-        );
-        return { chunk, score: 0.7 / (1 + 0.12 * rank) + (0.3 * coverage) / terms.length };
+        const passage = passages[rank]!;
+        const coverage = weightedTerms.reduce((sum, { term, weight }) => {
+          const match = matches(term, passage.heading)
+            ? 1
+            : matches(term, passage.title)
+              ? 0.85
+              : matches(term, passage.text)
+                ? 0.6
+                : 0;
+          return sum + weight * match;
+        }, 0);
+        return { chunk, score: 0.48 / (1 + 0.08 * rank) + (0.52 * coverage) / totalWeight };
       })
       .sort((a, b) => b.score - a.score)
       .slice(0, topN)

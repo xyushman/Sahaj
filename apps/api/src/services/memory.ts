@@ -63,18 +63,22 @@ export function resolveFollowUp(sessionId: string, message: string): { query: st
 
   const text = message.trim().toLowerCase();
   const isConnector =
-    /^(and|also|what about|how about|iska|iske|uska|uske|aur|toh|then|for (that|this)|same for)\b/.test(
-      text,
-    );
-  const hasPronoun = /\b(it|this|that|its|iska|iske|uska|uske|usme|usmein|wo|voh)\b/.test(text);
+    /^(and|also|what about|how about|instead|iska|iske|uska|uske|aur|toh|then|for (that|this)|same for)\b/u.test(text) ||
+    /^(?:और|इसके बजाय|उसके लिए)(?=\s|$)/u.test(text);
+  const hasPronoun =
+    /\b(it|this|that|its|iska|iski|iske|uska|uske|usme|usmein|wo|voh|us account)\b/u.test(text) ||
+    /(?:^|\s)(?:उस|उसका|उसकी|उसके|उसमें|उसे|इसका|इसकी|इसके|इसमें|इसे)(?=[\s।!?]|$)/u.test(text);
+  const dependsOnPriorAmount =
+    /\b(?:still charged|fee lagegi|every month|har mahin(?:e|a))\b/iu.test(text) ||
+    /(?:^|\s)(?:हर महीने|बाद भी)(?=\s|$)/u.test(text);
   const isShort = text.split(/\s+/).length <= 5;
 
-  if (!(isConnector || hasPronoun || isShort)) {
+  if (!(isConnector || hasPronoun || dependsOnPriorAmount || isShort)) {
     return { query: message, isFollowUp: false };
   }
 
   return {
-    query: `${lastUser.content} ${message}`,
+    query: `${message} ${lastUser.content}`,
     isFollowUp: true,
   };
 }

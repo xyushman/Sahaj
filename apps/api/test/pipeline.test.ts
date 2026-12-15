@@ -239,6 +239,15 @@ describe("paraphrase and entity handling", () => {
     expect(payload.done.verdict).toBe("cannot_find");
   });
 
+  it.each([
+    "Notice wala savings account ka balance kitna hai?",
+    "इस पर्चे में बताए खाते पर कितना शुल्क लगेगा?",
+    "Does AU provide a loan for college tuition?",
+  ])("asks for evidence on an unverified reference or product %s", async (question) => {
+    const payload = await answerQuestion(question, { useCache: false });
+    expect(payload.done.verdict).toBe("cannot_find");
+  });
+
   it("refuses a question with no banking vocabulary", async () => {
     const payload = await answerQuestion("What is the capital of Argentina?", {
       useCache: false,

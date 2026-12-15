@@ -27,7 +27,7 @@ import { classifyIntent, detectIntentByRules, type IntentResult } from "./intent
 import { resolveLang } from "./language";
 import { historyFor, rememberTurn, resolveFollowUp } from "./memory";
 import { isPlaceToken } from "./places";
-import { normalizeQuery } from "./normalize";
+import { contentTokens, normalizeQuery } from "./normalize";
 import {
   recordCacheHit,
   recordCost,
@@ -83,6 +83,15 @@ const ALLOWED_HOSTS = [...officialHosts];
 /** Safety questions may contain colloquial words that are absent from the corpus. */
 const SAFETY_QUERY =
   /\b(fraud|scam|tricked|phishing|unauthori[sz]ed|fraudulent|collect request|money debited|otp)\b/;
+const EDUCATION_FINANCING =
+  /\b(?:education|student|tuition|study|studies|courses?|college|university)\b|शिक्षा|पढ़ाई|पढ़ने|कॉलेज|विश्वविद्यालय/iu;
+const EDUCATION_LOAN_SOURCE =
+  /\b(?:education|student|study|tuition)\s+(?:loans?|financing)\b|शिक्षा\s+ऋण/iu;
+const EXTERNAL_REFERENCE = [
+  /\b(?:the|that)\s+(?:notice|pamphlet|envelope|promotion|poster|advert|advertisement|letter|message|offer)\b/iu,
+  /\b(?:notice|pamphlet|envelope|poster|letter)\s+wal(?:a|i|e|ey)\b/iu,
+  /(?:^|\s)(?:(?:पर्चे|लिफाफे|नोटिस|पोस्टर|विज्ञापन|पत्र)\s+(?:में|वाल[ाेी])|(?:देखे|दिखे)\s+ऑफर)(?=[\s।!?]|$)/u,
+];
 
 export async function answerQuestion(
   rawMessage: string,
@@ -199,6 +208,7 @@ export async function answerQuestion(
     indexVersion,
     mode: options.evaluation?.retrieval,
     normalize: options.evaluation?.normalize,
+    split: !followUp.isFollowUp,
     checkCoverage: !followUp.isFollowUp,
     strictProvider: options.evaluation?.strictProvider,
   });
@@ -216,7 +226,9 @@ export async function answerQuestion(
   // request names something this index does not cover. The unknown-term check
   // is language-aware, so it now applies to Hindi and Hinglish as well.
   const unknowns = retrieval.unknownTerms.length;
-  const branchSpecific = /\b(branch|shakha|शाखा)\b/iu.test(followUp.query);
+  const branchSpecific =
+    /\b(?:branch|shakha)\b/iu.test(followUp.query) ||
+    /(?:^|\s)शाखा(?=[\s।!?]|$)/u.test(followUp.query);
   // Places are the one class of unknown word that really does mean "this index
   // cannot answer": the corpus publishes no branch directory. Ordinary words a
   // small corpus happens to lack (बुज़ुर्ग, toll tag) are paraphrases and must
@@ -228,14 +240,16 @@ export async function answerQuestion(
   const entityUnknowns = [
     ...new Set([...retrieval.unknownTerms.filter(isPlaceToken), ...capitalizedUnknowns]),
   ];
+  const unverifiedLoanType =
+    /\bloans?\b|लोन|ऋण/iu.test(followUp.query) &&
+    EDUCATION_FINANCING.test(followUp.query) &&
+    !retrieval.chunks.some(({ title, text }) => EDUCATION_LOAN_SOURCE.test(`${title} ${text}`));
   // "that account", "this card", "the notice" only mean something with a prior
   // turn. Without one there is nothing to ground, whatever the retrieval found.
   const unresolvedReference =
     history.length === 0 &&
     (/\b(that|these|those)\b|\bthis\b(?!\s+(?:page|website|site))/iu.test(followUp.query) ||
-      /\b(?:the|that)\s+(notice|pamphlet|envelope|promotion|poster|advert|advertisement|letter|message|offer)\b/iu.test(
-        followUp.query,
-      ));
+      EXTERNAL_REFERENCE.some((pattern) => pattern.test(followUp.query)));
   const offTopic =
     !SAFETY_QUERY.test(message) &&
     !branchSpecific &&
@@ -264,7 +278,8 @@ export async function answerQuestion(
 
   if (
     !retrieval.chunks.length ||
-    (!SAFETY_QUERY.test(message) && (entityUnknowns.length > 0 || (branchSpecific && unknowns > 0)))
+    (!SAFETY_QUERY.test(message) &&
+      (entityUnknowns.length > 0 || (branchSpecific && unknowns > 0) || unverifiedLoanType))
   ) {
     return cannotFind(
       meta,
@@ -290,7 +305,7 @@ export async function answerQuestion(
   }
 
   const availableFacts = options.evaluation?.facts === false ? [] : retrieval.facts;
-  const promptFacts = availableFacts.map(factPromptLine);
+  const promptFacts = relevantFacts(availableFacts, followUp.query).map(factPromptLine);
   const generationHistory = toConversationHistory(history);
   const generationRequest = {
     message,
@@ -839,6 +854,23 @@ function buildFactChips(facts: CorpusFact[], citedIds: Set<string>, query: strin
 function factPromptLine(fact: CorpusFact): string {
   const qualifier = fact.qualifier ? ` (${fact.qualifier})` : "";
   return `${fact.product} / ${fact.attribute}: ${fact.value}${qualifier} [${fact.chunkId}]`;
+}
+
+function relevantFacts(facts: CorpusFact[], query: string): CorpusFact[] {
+  const terms = new Set(normalizeQuery(query).expandedTokens);
+  return facts
+    .map((fact) => ({
+      fact,
+      attributeMatches: contentTokens(fact.attribute).filter((term) => terms.has(term)).length,
+      productMatches: contentTokens(fact.product).filter((term) => terms.has(term)).length,
+    }))
+    .filter(
+      ({ attributeMatches, productMatches }) =>
+        attributeMatches >= 2 || (attributeMatches > 0 && productMatches > 0),
+    )
+    .sort((a, b) => b.attributeMatches - a.attributeMatches || b.productMatches - a.productMatches)
+    .slice(0, 8)
+    .map(({ fact }) => fact);
 }
 
 function toConversationHistory(history: ReturnType<typeof historyFor>): ConversationTurn[] {
