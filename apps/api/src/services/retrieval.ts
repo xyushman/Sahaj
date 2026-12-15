@@ -32,6 +32,7 @@ export interface RetrievalResult {
   recognizedTerms: string[];
   /** Sub-questions when the request asked for more than one thing. */
   parts: string[];
+  uncoveredParts?: string[];
   source: "corpus" | "db";
   tookMs: number;
 }
@@ -114,6 +115,7 @@ export async function retrieve(
     strictProvider?: boolean;
     /** Internal: prevents recursive splitting inside mergeSubQueries. */
     split?: boolean;
+    checkCoverage?: boolean;
   } = {},
 ): Promise<RetrievalResult> {
   if (options.split !== false) {
@@ -314,7 +316,13 @@ const MAX_PARTS = 3;
  * explicit joiners and merging per-part rankings keeps both answers citable.
  */
 export function splitSubQueries(rawQuery: string): string[] {
-  let parts = [rawQuery];
+  const comparison =
+    /^(?:compare\s+(.+?)\s+(?:with|versus|vs\.?)\s+(.+)|(?:what is the )?difference between (.+?) and (.+))\??$/iu.exec(
+      rawQuery.trim(),
+    );
+  let parts = comparison
+    ? [comparison[1] ?? comparison[3]!, comparison[2] ?? comparison[4]!]
+    : [rawQuery];
   for (const splitter of SUB_QUERY_SPLITTERS) {
     parts = parts.flatMap((part) => part.split(splitter));
   }
@@ -336,6 +344,37 @@ function contentWordCount(text: string): number {
   return tokenize(text).filter((token) => token.length > 2 && !EN_STOPWORDS.has(token)).length;
 }
 
+const GENERIC_EVIDENCE_TERMS = new Set([
+  "bank",
+  "au",
+  "account",
+  "product",
+  "official",
+  "information",
+]);
+
+function evidenceTerms(query: string): string[] {
+  return normalizeQuery(query).expandedTokens.filter(
+    (term) =>
+      /^[a-z][a-z0-9]+$/u.test(term) && !QUERY_WORDS.has(term) && !GENERIC_EVIDENCE_TERMS.has(term),
+  );
+}
+
+function strongestEvidence(terms: string[], chunks: RetrievedChunk[]): RetrievedChunk | undefined {
+  if (!terms.length) return undefined;
+  let best: RetrievedChunk | undefined;
+  let bestHits = 0;
+  for (const chunk of chunks) {
+    const words = new Set(tokenize(`${chunk.title} ${chunk.text}`));
+    const hits = terms.filter((term) => words.has(term)).length;
+    if (hits > bestHits) {
+      best = chunk;
+      bestHits = hits;
+    }
+  }
+  return best;
+}
+
 async function retrieveSubQueries(
   parts: string[],
   lang: Lang,
@@ -346,13 +385,33 @@ async function retrieveSubQueries(
     mode?: RetrievalMode;
     normalize?: boolean;
     strictProvider?: boolean;
+    checkCoverage?: boolean;
   },
 ): Promise<RetrievalResult> {
   const startedAt = Date.now();
   const limit = options.limit ?? 6;
-  const results = await Promise.all(
-    parts.map((part) => retrieve(part, lang, { ...options, split: false })),
+  const partTerms = parts.map(evidenceTerms);
+  const checkCoverage = options.checkCoverage !== false;
+  const anchors = partTerms.map((terms, i) => {
+    const unique = terms.filter(
+      (term) => !partTerms.some((other, j) => j !== i && other.includes(term)),
+    );
+    return unique.length ? unique : terms;
+  });
+  const attempts = await Promise.all(
+    parts.map(async (part, i) => {
+      const initial = await retrieve(part, lang, { ...options, split: false });
+      const terms = anchors[i]!;
+      // Retry only uncovered queries using the focused normalized vocabulary.
+      if (!checkCoverage || !terms.length || strongestEvidence(terms, initial.chunks))
+        return [initial];
+      const retryQuery = terms.join(" ");
+      if (!retryQuery || retryQuery === part.toLowerCase().trim()) return [initial];
+      const retry = await retrieve(retryQuery, lang, { ...options, split: false });
+      return [initial, retry];
+    }),
   );
+  const results = attempts.flat();
 
   const merged = new Map<
     string,
@@ -380,14 +439,17 @@ async function retrieveSubQueries(
     });
   }
 
-  const ordered = [...merged.values()]
+  const ranked = [...merged.values()]
     .sort((a, b) => b.score - a.score || a.bestRank - b.bestRank)
-    .slice(0, limit);
-
-  const chunks = ordered.map((entry) => ({
-    ...entry.chunk,
-    score: round(Math.min(1, entry.score)),
-  }));
+    .map((entry) => ({ ...entry.chunk, score: round(Math.min(1, entry.score)) }));
+  const top = ranked.slice(0, limit);
+  const missing = checkCoverage
+    ? anchors.filter((terms) => terms.length > 0 && !strongestEvidence(terms, top))
+    : [];
+  const replacements = missing.flatMap((terms) => strongestEvidence(terms, ranked) ?? []);
+  const chunks = [
+    ...new Map([...replacements, ...ranked].map((chunk) => [chunk.id, chunk])).values(),
+  ].slice(0, limit);
   const ids = new Set(chunks.map((chunk) => chunk.id));
   const citations = new Map<string, Citation>();
   for (const result of results) {
@@ -410,9 +472,12 @@ async function retrieveSubQueries(
     citations,
     facts: fromDb ? [...factsById.values()] : factsForChunks(chunks.map((chunk) => chunk.id)),
     bestScore: chunks[0]?.score ?? 0,
-    unknownTerms: intersectUnknown(results),
+    unknownTerms: intersectUnknown(attempts.map(([initial]) => initial!)),
     recognizedTerms: [...new Set(results.flatMap((result) => result.recognizedTerms))],
     parts,
+    uncoveredParts: checkCoverage
+      ? parts.filter((_, i) => anchors[i]!.length > 0 && !strongestEvidence(anchors[i]!, chunks))
+      : [],
     source: fromDb ? "db" : "corpus",
     tookMs: Date.now() - startedAt,
   };

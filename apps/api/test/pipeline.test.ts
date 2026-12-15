@@ -317,3 +317,12 @@ describe("multilingual account boundary", () => {
       expect(result.handoff?.url).toMatch(/^https:\/\/www\.au\.bank\.in\//u);
   });
 });
+
+it("flags an uncovered part without dropping the evidence for the supported part", async () => {
+  const question =
+    "What is the average monthly savings balance? Also, explain asteroid launch countdown.";
+  const result = await retrieve(question, "en");
+  expect(result.chunks.map(({ id }) => id)).toContain("savings.balance");
+  expect(result.uncoveredParts).toEqual(["explain asteroid launch countdown."]);
+  expect((await answerQuestion(question, { useCache: false })).done.verdict).toBe("cannot_find");
+});

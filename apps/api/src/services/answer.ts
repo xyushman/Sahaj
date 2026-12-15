@@ -199,6 +199,7 @@ export async function answerQuestion(
     indexVersion,
     mode: options.evaluation?.retrieval,
     normalize: options.evaluation?.normalize,
+    checkCoverage: !followUp.isFollowUp,
     strictProvider: options.evaluation?.strictProvider,
   });
   if (options.evaluation?.strictProvider && retrieval.source !== "db") {
@@ -272,6 +273,18 @@ export async function answerQuestion(
       followUp.query,
       retrieval,
       "unknown_entity",
+      !!options.evaluation,
+    );
+  }
+
+  if (retrieval.uncoveredParts?.length) {
+    return cannotFind(
+      meta,
+      startedAt,
+      lang,
+      followUp.query,
+      retrieval,
+      "missing_part_evidence",
       !!options.evaluation,
     );
   }
