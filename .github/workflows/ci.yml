@@ -72,6 +72,7 @@ jobs:
         env:
           CHAT_PROVIDER: mock
           EMBEDDING_PROVIDER: mock
+          RERANK_PROVIDER: lexical
           INTENT_PROVIDER: rules
           BENCH_REPORT: ${{ runner.temp }}/sahaj-bench.json
         run: pnpm bench:ci

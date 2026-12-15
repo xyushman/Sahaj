@@ -38,3 +38,34 @@ seven of the expanded holdout's Hindi gold source occurrences after they reached
 shortlist. The 360-case FlashRank attempt hit its original five-second deadline and
 stopped. The 36-case run used a 15-second deadline and finished with zero case errors.
 The application defaults to lexical reranking.
+
+The two E5 misses on the expanded holdout were the Hinglish questions about
+chequebook fees and home-loan processing fees. Both gold passages reached final
+retrieval. Both turns returned `cannot_find`.
+
+## Local generation
+
+The same 36 cases with Ollama `qwen2.5:0.5b`, E5 embeddings and lexical reranking
+produced these results.
+
+| Cases | Verdict accuracy | Citation recall | English recall | Hindi recall | Hinglish recall | Grounded answers | Gold citation precision | p95 latency |
+| ----: | ---------------: | --------------: | -------------: | -----------: | --------------: | ---------------: | ----------------------: | ----------: |
+| 36 | 72.2% | 57.6% | 63.6% | 45.5% | 63.6% | 82.6% | 34.9% | 14,921 ms |
+
+The system answered 23 cases, abstained on nine, handed off three and recorded one
+generation timeout. The final retrieval set contained every gold passage, and 14 gold
+source occurrences went uncited. An earlier attempt with `qwen3:4b` stopped on a
+generation timeout before it could score the full holdout.
+
+Start E5 as described in the README and an Ollama server with `qwen2.5:0.5b`
+installed. Run the frozen holdout with the default lexical reranker and a local
+benchmark database.
+
+```bash
+export EMBEDDING_PROVIDER=openai OPENAI_API_KEY=local
+export OPENAI_BASE_URL=http://127.0.0.1:8096/v1
+export OPENAI_EMBEDDING_MODEL=intfloat/multilingual-e5-small EMBEDDING_TIMEOUT_MS=30000
+export CHAT_PROVIDER=unsloth UNSLOTH_BASE_URL=http://127.0.0.1:11434/v1
+export UNSLOTH_CHAT_MODEL=qwen2.5:0.5b UNSLOTH_MAX_TOKENS=260 LLM_TIMEOUT_MS=30000
+BENCH_REPORT=/tmp/sahaj-local-heldout.json pnpm bench:extended --candidate --record-errors
+```

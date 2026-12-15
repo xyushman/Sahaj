@@ -186,7 +186,7 @@ Chat and embeddings are separate providers behind one interface:
 ```bash
 CHAT_PROVIDER=mock        # mock | gemini | grok | openai | bedrock
 EMBEDDING_PROVIDER=mock   # mock | gemini | openai | bedrock
-RERANK_PROVIDER=none      # none | mock | bedrock
+RERANK_PROVIDER=lexical   # lexical | flashrank | none | mock | bedrock
 ```
 
 | Provider         | Chat | Embeddings | Notes                                                             |
@@ -379,7 +379,7 @@ typos and colloquialisms, out-of-scope, handoff, and adversarial requests. The g
 citations refer to passages in the curated snapshot.
 
 The expanded holdout preserves the original 12 cases and adds eight per language. It
-includes single-source questions, multi-source comparisons and handoffs. Use
+includes single-source questions, multi-part questions and handoffs. Use
 `pnpm bench:extended --candidate` to score a configured chat or embedding provider. Set
 `BENCH_REPORT` to save the results, including gold passage IDs at the candidate, final
 retrieval and verified citation stages. Provider errors stop a candidate run by default.

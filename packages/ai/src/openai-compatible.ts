@@ -7,7 +7,7 @@ import type {
   SegmentSink,
   TokenUsage,
 } from "./types";
-import { GROUNDED_SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
+import { GROUNDED_JSON_SYSTEM_PROMPT, GROUNDED_SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
 import { GenerationAssembler, parseGenerationText, ssePayloads } from "./stream";
 import { estimateResultUsage } from "./usage";
 
@@ -90,7 +90,7 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
           // on the non-streaming path.
           ...(stream ? {} : { response_format: { type: "json_object" } }),
           messages: [
-            { role: "system", content: GROUNDED_SYSTEM_PROMPT },
+            { role: "system", content: stream ? GROUNDED_SYSTEM_PROMPT : GROUNDED_JSON_SYSTEM_PROMPT },
             { role: "user", content: buildUserPrompt(req) },
           ],
         }),

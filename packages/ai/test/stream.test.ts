@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { OpenAiCompatibleChatProvider } from "../src/openai-compatible";
 import type { GenerationRequest } from "../src/types";
 import { GenerationAssembler, parseGenerationText } from "../src/stream";
 
@@ -78,4 +79,32 @@ describe("generation assembler", () => {
     expect(result.segments).toHaveLength(0);
     expect(result.confidence).toBe(0);
   });
+});
+
+it("asks for a single structured document when JSON mode is enabled", async () => {
+  const response = {
+    segments: [{ text: "Metro minimum is ₹2,500.", citations: ["savings.balance"] }],
+    followUps: [],
+    confidence: 0.9,
+  };
+  const fetchResponse = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    Response.json({ choices: [{ message: { content: JSON.stringify(response) } }] }),
+  );
+  try {
+    const chat = new OpenAiCompatibleChatProvider({
+      label: "local",
+      apiKey: "local",
+      baseUrl: "http://localhost/v1",
+      chatModel: "local-model",
+      embeddingDimensions: 1024,
+      timeoutMs: 1000,
+    });
+    const result = await chat.generate(request);
+    expect(result.segments).toEqual(response.segments);
+    const body = JSON.parse(fetchResponse.mock.calls[0]?.[1]?.body as string);
+    expect(body.response_format).toEqual({ type: "json_object" });
+    expect(body.messages[0].content).toContain("one JSON object with a segments array");
+  } finally {
+    fetchResponse.mockRestore();
+  }
 });
