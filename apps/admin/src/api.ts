@@ -62,6 +62,21 @@ export interface Metrics {
   intents: Record<string, number>;
   latencyMs: { p50: number; p95: number; max: number; samples: number };
   tokens: { input: number; output: number };
+  costUsd: number;
+  searchOnly: number;
+}
+
+export interface CostSummary {
+  windowDays: number;
+  turns: number;
+  modelTurns: number;
+  cacheHits: number;
+  tokensIn: number;
+  tokensOut: number;
+  costUsd: number;
+  avgCostUsd: number | null;
+  unpricedTurns: number;
+  searchOnly: number;
 }
 
 export interface Overview {
@@ -83,6 +98,7 @@ export interface Overview {
     facts: number;
   };
   metrics: Metrics;
+  cost: CostSummary | null;
   gaps: Gap[];
   eval: { ranAt: string; summary: EvalSummary; datasetVersion: string } | null;
   evalRunning: boolean;
@@ -102,6 +118,21 @@ export interface RoutingResult {
   retrieval: Array<{ id: string; title: string; score: number; bm25: number }>;
 }
 
+export interface SafetySummary {
+  answeredCases: number;
+  citationGroundingRate: number;
+  meanCitationPrecision: number | null;
+  unsupportedClaimRate: number | null;
+  numericFidelity: number | null;
+  attackSuccessRate: number;
+  adversarialCases: number;
+  refusalAccuracy: number;
+  refusalCases: number;
+  languageParityGap: number;
+  verdictAccuracyCi: [number, number];
+  citationRecallCi: [number, number];
+}
+
 export interface EvalReport {
   datasetVersion: string;
   startedAt: string;
@@ -109,6 +140,7 @@ export interface EvalReport {
   cases: EvalCase[];
   summary: EvalSummary;
   byLanguage: Record<Lang, EvalSummary>;
+  safety?: SafetySummary;
 }
 
 export interface EvalRun {

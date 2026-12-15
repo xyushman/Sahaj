@@ -8,6 +8,7 @@ import type {
   RetrievedChunk,
   SegmentSink,
 } from "./types";
+import { estimateResultUsage } from "./usage";
 
 /**
  * Deterministic offline providers. They keep the whole stack runnable with no
@@ -34,6 +35,7 @@ export class MockChatProvider implements ChatProvider {
       segments,
       followUps: followUpsFor(req),
       confidence,
+      usage: estimateResultUsage(req, { segments }),
     };
   }
 

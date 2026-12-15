@@ -1,7 +1,10 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { env } from "../src/config";
 import { closeDb } from "../src/db";
+import { ai } from "../src/ai";
 import { closeRedis } from "../src/redis";
 import { answerQuestion } from "../src/services/answer";
+import { resetBreaker } from "../src/services/breaker";
 import { retrieve } from "../src/services/retrieval";
 import { verifyAnswer } from "../src/services/verifier";
 import { detectLang } from "../src/services/language";
@@ -251,6 +254,37 @@ describe("paraphrase and entity handling", () => {
     });
     expect(payload.done.verdict).toBe("cannot_find");
   });
+});
+
+describe("degradation to search-only", () => {
+  it("returns ranked official pages when the provider is unavailable", async () => {
+    const failure = vi.spyOn(ai.chat, "generate").mockRejectedValue(new Error("upstream 503"));
+    try {
+      const payload = await answerQuestion("What is the minimum balance for a savings account?", {
+        useCache: false,
+        lang: "en",
+      });
+
+      expect(payload.done.verdict).toBe("search_only");
+      expect(payload.done.fallback).toEqual({
+        reason: "upstream",
+        attempts: env.LLM_RETRIES + 1,
+      });
+      // No model call, no bill, and the zero is explicit rather than absent.
+      expect(payload.done.usage).toMatchObject({
+        costUsd: 0,
+        tokensFrom: "none",
+        priceSource: "none",
+      });
+      expect(payload.citations.length).toBeGreaterThan(0);
+      expect(payload.segments.filter((segment) => segment.citations.length > 0).length).toBe(
+        payload.citations.length,
+      );
+    } finally {
+      failure.mockRestore();
+      resetBreaker();
+    }
+  }, 10_000);
 });
 
 describe("rule intent router", () => {

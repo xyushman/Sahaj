@@ -24,7 +24,14 @@ export const INTENTS = [
 ] as const;
 export type Intent = (typeof INTENTS)[number];
 
-export const VERDICTS = ["answered", "cannot_find", "handoff", "refused", "error"] as const;
+export const VERDICTS = [
+  "answered",
+  "cannot_find",
+  "handoff",
+  "refused",
+  "search_only",
+  "error",
+] as const;
 export type Verdict = (typeof VERDICTS)[number];
 
 export const ROLES = ["admin", "content_editor", "analyst"] as const;

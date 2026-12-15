@@ -17,6 +17,8 @@ import type {
 
 export * from "./types";
 export * from "./prompt";
+export * from "./pricing";
+export * from "./usage";
 export * from "./router";
 export { GenerationAssembler, parseGenerationText, ssePayloads } from "./stream";
 export {
@@ -48,6 +50,7 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
         chatModel: cfg.geminiChatModel,
         embeddingModel: cfg.geminiEmbeddingModel,
         embeddingDimensions: cfg.embeddingDimensions,
+        timeoutMs: cfg.chatTimeoutMs,
       });
     case "grok":
       return new OpenAiCompatibleChatProvider({
@@ -56,6 +59,7 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
         baseUrl: cfg.xaiBaseUrl,
         chatModel: cfg.xaiChatModel,
         embeddingDimensions: cfg.embeddingDimensions,
+        timeoutMs: cfg.chatTimeoutMs,
       });
     case "openai":
       return new OpenAiCompatibleChatProvider({
@@ -65,6 +69,7 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
         chatModel: cfg.openaiChatModel,
         embeddingModel: cfg.openaiEmbeddingModel,
         embeddingDimensions: cfg.embeddingDimensions,
+        timeoutMs: cfg.chatTimeoutMs,
       });
     case "unsloth":
       return new OpenAiCompatibleChatProvider({
@@ -73,6 +78,7 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
         baseUrl: cfg.unslothBaseUrl,
         chatModel: cfg.unslothChatModel,
         embeddingDimensions: cfg.embeddingDimensions,
+        timeoutMs: cfg.chatTimeoutMs,
       });
     case "bedrock":
       return new BedrockChatProvider();
@@ -89,6 +95,7 @@ function createEmbeddingProvider(cfg: AiConfig): EmbeddingProvider {
         chatModel: cfg.geminiChatModel,
         embeddingModel: cfg.geminiEmbeddingModel,
         embeddingDimensions: cfg.embeddingDimensions,
+        timeoutMs: cfg.embeddingTimeoutMs,
       });
     case "openai":
       return new OpenAiEmbeddingProvider({
@@ -98,6 +105,7 @@ function createEmbeddingProvider(cfg: AiConfig): EmbeddingProvider {
         chatModel: cfg.openaiChatModel,
         embeddingModel: cfg.openaiEmbeddingModel,
         embeddingDimensions: cfg.embeddingDimensions,
+        timeoutMs: cfg.embeddingTimeoutMs,
       });
     case "bedrock":
       return new BedrockEmbeddingProvider();

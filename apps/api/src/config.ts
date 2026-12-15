@@ -60,6 +60,19 @@ const EnvSchema = z.object({
   UNSLOTH_API_KEY: z.string().default("local"),
   UNSLOTH_CHAT_MODEL: z.string().default("local-model"),
 
+  /** Hard per-call deadlines. A slow model must degrade, not hold a request open. */
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(12_000),
+  EMBEDDING_TIMEOUT_MS: z.coerce.number().int().positive().default(8_000),
+  /** Extra attempts after the first failure, each with jittered backoff. */
+  LLM_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
+  /** Consecutive failures that open the circuit. */
+  LLM_BREAKER_FAILURES: z.coerce.number().int().positive().default(5),
+  /** How long an open circuit skips the model before one probe is allowed. */
+  LLM_BREAKER_COOLDOWN_MS: z.coerce.number().int().positive().default(30_000),
+  /** Override the built-in list price for the configured chat model, USD per 1M tokens. */
+  CHAT_INPUT_USD_PER_MTOK: z.coerce.number().nonnegative().optional(),
+  CHAT_OUTPUT_USD_PER_MTOK: z.coerce.number().nonnegative().optional(),
+
   // Optional fine-tuned intent router served through the same local endpoint.
   INTENT_PROVIDER: z.enum(["rules", "local"]).default("rules"),
   INTENT_BASE_URL: z.string().optional(),
@@ -89,9 +102,7 @@ export const officialHosts = env.OFFICIAL_HOSTS.split(",")
 /** True when a host is an official page host or a subdomain of one. */
 export function isOfficialHost(host: string): boolean {
   const value = host.toLowerCase();
-  return officialHosts.some(
-    (candidate) => value === candidate || value.endsWith(`.${candidate}`),
-  );
+  return officialHosts.some((candidate) => value === candidate || value.endsWith(`.${candidate}`));
 }
 
 export const aiConfig: AiConfig = {
@@ -112,4 +123,6 @@ export const aiConfig: AiConfig = {
   unslothApiKey: env.UNSLOTH_API_KEY,
   unslothChatModel: env.UNSLOTH_CHAT_MODEL,
   embeddingDimensions: env.EMBEDDING_DIMENSIONS,
+  chatTimeoutMs: env.LLM_TIMEOUT_MS,
+  embeddingTimeoutMs: env.EMBEDDING_TIMEOUT_MS,
 };

@@ -5,9 +5,11 @@ import type {
   GenerationRequest,
   GenerationResult,
   SegmentSink,
+  TokenUsage,
 } from "./types";
 import { GROUNDED_SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
 import { GenerationAssembler, parseGenerationText, ssePayloads } from "./stream";
+import { estimateResultUsage } from "./usage";
 
 interface OpenAiCompatibleConfig {
   label: string;
@@ -16,6 +18,7 @@ interface OpenAiCompatibleConfig {
   chatModel: string;
   embeddingModel?: string;
   embeddingDimensions: number;
+  timeoutMs: number;
 }
 
 /**
@@ -32,53 +35,63 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
   }
 
   async generate(req: GenerationRequest): Promise<GenerationResult> {
-    const text = await this.call(req, false);
-    return parseGenerationText(typeof text === "string" ? text : "", req);
+    const { text, usage } = await this.call(req, false);
+    const result = parseGenerationText(text, req);
+    return { ...result, usage: usage ?? estimateResultUsage(req, result) };
   }
 
   async generateStream(req: GenerationRequest, onSegment: SegmentSink): Promise<GenerationResult> {
     const assembler = new GenerationAssembler(req);
     let index = 0;
 
-    await this.call(req, true, async (chunk) => {
+    const { usage } = await this.call(req, true, async (chunk) => {
       for (const segment of assembler.push(chunk)) {
         await onSegment(segment, index);
         index += 1;
       }
     });
 
-    return assembler.finish();
+    const result = assembler.finish();
+    return { ...result, usage: usage ?? estimateResultUsage(req, result) };
   }
 
   private async call(
     req: GenerationRequest,
     stream: boolean,
     onText?: (chunk: string) => Promise<void>,
-  ): Promise<string | void> {
+  ): Promise<{ text: string; usage?: TokenUsage }> {
     if (!this.cfg.apiKey) {
       throw new AiProviderError(`${this.cfg.label} API key is not configured`);
     }
 
-    const res = await fetch(`${trimSlash(this.cfg.baseUrl)}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        accept: stream ? "text/event-stream" : "application/json",
-        authorization: `Bearer ${this.cfg.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: this.cfg.chatModel,
-        temperature: 0.2,
-        stream,
-        // JSON mode forces one document and blocks NDJSON, so only ask for it
-        // on the non-streaming path.
-        ...(stream ? {} : { response_format: { type: "json_object" } }),
-        messages: [
-          { role: "system", content: GROUNDED_SYSTEM_PROMPT },
-          { role: "user", content: buildUserPrompt(req) },
-        ],
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch(`${trimSlash(this.cfg.baseUrl)}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: stream ? "text/event-stream" : "application/json",
+          authorization: `Bearer ${this.cfg.apiKey}`,
+        },
+        signal: AbortSignal.timeout(this.cfg.timeoutMs),
+        body: JSON.stringify({
+          model: this.cfg.chatModel,
+          temperature: 0.2,
+          stream,
+          // Ask the endpoint to report token usage on the final SSE chunk.
+          ...(stream ? { stream_options: { include_usage: true } } : {}),
+          // JSON mode forces one document and blocks NDJSON, so only ask for it
+          // on the non-streaming path.
+          ...(stream ? {} : { response_format: { type: "json_object" } }),
+          messages: [
+            { role: "system", content: GROUNDED_SYSTEM_PROMPT },
+            { role: "user", content: buildUserPrompt(req) },
+          ],
+        }),
+      });
+    } catch (error) {
+      throw transportError(error, this.cfg.label, this.cfg.timeoutMs);
+    }
 
     if (!res.ok) {
       throw new AiProviderError(
@@ -89,28 +102,40 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
     if (!stream) {
       const json = (await res.json()) as {
         choices?: Array<{ message?: { content?: string } }>;
+        usage?: OpenAiUsage;
       };
-      return json.choices?.[0]?.message?.content ?? "";
+      return {
+        text: json.choices?.[0]?.message?.content ?? "",
+        usage: readUsage(json.usage),
+      };
     }
 
     let sawContent = false;
-    for await (const payload of ssePayloads(res.body)) {
-      if (!payload || payload === "[DONE]") continue;
-      let parsed: { choices?: Array<{ delta?: { content?: string } }> };
-      try {
-        parsed = JSON.parse(payload) as typeof parsed;
-      } catch {
-        continue;
+    let usage: TokenUsage | undefined;
+    try {
+      for await (const payload of ssePayloads(res.body)) {
+        if (!payload || payload === "[DONE]") continue;
+        let parsed: { choices?: Array<{ delta?: { content?: string } }>; usage?: OpenAiUsage };
+        try {
+          parsed = JSON.parse(payload) as typeof parsed;
+        } catch {
+          continue;
+        }
+        usage = readUsage(parsed.usage) ?? usage;
+        const text = parsed.choices?.[0]?.delta?.content ?? "";
+        if (text.length === 0) continue;
+        sawContent = true;
+        await onText?.(text);
       }
-      const text = parsed.choices?.[0]?.delta?.content ?? "";
-      if (text.length === 0) continue;
-      sawContent = true;
-      await onText?.(text);
+    } catch (error) {
+      throw transportError(error, this.cfg.label, this.cfg.timeoutMs);
     }
 
     if (!sawContent) {
       throw new AiProviderError(`${this.cfg.label} stream produced no content`);
     }
+
+    return { text: "", usage };
   }
 }
 
@@ -140,11 +165,14 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
         "content-type": "application/json",
         authorization: `Bearer ${this.cfg.apiKey}`,
       },
+      signal: AbortSignal.timeout(this.cfg.timeoutMs),
       body: JSON.stringify({
         model: this.cfg.embeddingModel,
         input: texts,
         dimensions: this.dimensions,
       }),
+    }).catch((error: unknown) => {
+      throw transportError(error, this.cfg.label, this.cfg.timeoutMs);
     });
 
     if (!res.ok) {
@@ -160,6 +188,35 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
 
 function trimSlash(value: string): string {
   return value.replace(/\/+$/, "");
+}
+
+interface OpenAiUsage {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+}
+
+function readUsage(usage: OpenAiUsage | undefined): TokenUsage | undefined {
+  if (!usage) return undefined;
+  const inputTokens = nonNegative(usage.prompt_tokens);
+  const outputTokens = nonNegative(usage.completion_tokens);
+  if (inputTokens === undefined || outputTokens === undefined) return undefined;
+  return { inputTokens, outputTokens, source: "provider" };
+}
+
+function nonNegative(value: number | undefined): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? Math.round(value)
+    : undefined;
+}
+
+function transportError(error: unknown, label: string, timeoutMs: number): AiProviderError {
+  if (error instanceof AiProviderError) return error;
+  const name = error instanceof Error ? error.name : "";
+  if (name === "TimeoutError" || name === "AbortError") {
+    return new AiProviderError(`${label} timed out after ${timeoutMs} ms`);
+  }
+  const detail = error instanceof Error ? error.message : String(error);
+  return new AiProviderError(`${label} transport failed: ${detail}`);
 }
 
 async function safeText(res: Response): Promise<string> {

@@ -22,6 +22,8 @@ const config: AiConfig = {
   unslothApiKey: "local",
   unslothChatModel: "local-model",
   embeddingDimensions: 1024,
+  chatTimeoutMs: 12_000,
+  embeddingTimeoutMs: 8_000,
 };
 
 describe("mock AI providers", () => {

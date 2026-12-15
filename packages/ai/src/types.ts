@@ -42,11 +42,20 @@ export interface GeneratedHandoff {
   reason: string;
 }
 
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+  /** "provider" when the endpoint reported usage, "estimated" otherwise. */
+  source: "provider" | "estimated";
+}
+
 export interface GenerationResult {
   segments: GeneratedSegment[];
   followUps: string[];
   confidence: number;
   handoff?: GeneratedHandoff;
+  /** Token counts for cost accounting, when the caller needs them. */
+  usage?: TokenUsage;
 }
 
 export interface ChatProvider {
@@ -80,13 +89,7 @@ export interface AiProviders {
   rerank: RerankProvider;
 }
 
-export type ChatProviderName =
-  | "mock"
-  | "gemini"
-  | "grok"
-  | "openai"
-  | "bedrock"
-  | "unsloth";
+export type ChatProviderName = "mock" | "gemini" | "grok" | "openai" | "bedrock" | "unsloth";
 export type EmbeddingProviderName = "mock" | "gemini" | "openai" | "bedrock";
 export type RerankProviderName = "none" | "bedrock" | "mock";
 
@@ -109,6 +112,10 @@ export interface AiConfig {
   unslothApiKey: string;
   unslothChatModel: string;
   embeddingDimensions: number;
+  /** Hard deadline for one chat call, including body streaming. */
+  chatTimeoutMs: number;
+  /** Hard deadline for one embeddings call. */
+  embeddingTimeoutMs: number;
 }
 
 export class AiProviderError extends Error {

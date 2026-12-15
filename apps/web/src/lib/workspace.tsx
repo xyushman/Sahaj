@@ -18,6 +18,8 @@ export interface WorkspaceQuery {
   citations: Array<{ title: string; url: string; pageType: string }>;
   facts: Array<{ label: string; value: string }>;
   latencyMs: number;
+  /** List-price cost of the model call; null when the model is unpriced. */
+  costUsd?: number | null;
   at: string;
   source: "site" | "app";
   mode: "live" | "demo";
@@ -29,9 +31,12 @@ export interface WorkspaceStats {
   cannotFind: number;
   refused: number;
   handoff: number;
+  searchOnly: number;
   citedRate: number;
   p50LatencyMs: number;
   languages: number;
+  costUsd: number;
+  costPerAnswerUsd: number | null;
 }
 
 interface WorkspaceValue {
@@ -149,6 +154,12 @@ export function summarize(queries: WorkspaceQuery[]): WorkspaceStats {
         ? (latencies[middle] ?? 0)
         : Math.round(((latencies[middle - 1] ?? 0) + (latencies[middle] ?? 0)) / 2);
   const languages = new Set(queries.map((query) => query.lang)).size;
+  const priced = queries.filter(
+    (query): query is WorkspaceQuery & { costUsd: number } =>
+      typeof query.costUsd === "number" && Number.isFinite(query.costUsd),
+  );
+  const costUsd = priced.reduce((sum, query) => sum + query.costUsd, 0);
+  const pricedAnswers = priced.filter((query) => query.verdict === "answered").length;
 
   return {
     total,
@@ -156,9 +167,12 @@ export function summarize(queries: WorkspaceQuery[]): WorkspaceStats {
     cannotFind: count("cannot_find"),
     refused: count("refused"),
     handoff: count("handoff"),
+    searchOnly: count("search_only"),
     citedRate: answered > 0 ? cited / answered : 0,
     p50LatencyMs: p50,
     languages,
+    costUsd,
+    costPerAnswerUsd: pricedAnswers > 0 ? costUsd / pricedAnswers : null,
   };
 }
 
@@ -166,6 +180,7 @@ export function verdictLabel(verdict: string): string {
   if (verdict === "cannot_find") return "Cannot find";
   if (verdict === "handoff") return "Handoff";
   if (verdict === "refused") return "Refused";
+  if (verdict === "search_only") return "Search only";
   if (verdict === "answered") return "Answered";
   return "Error";
 }

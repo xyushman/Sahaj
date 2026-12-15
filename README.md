@@ -29,6 +29,12 @@ This is no longer a shell. The current build runs a real pipeline end to end:
   fallback.
 - **Fail-closed answers** — unknown entities become `cannot_find`, unsupported sentences are
   dropped, every number is checked, and a citation is mandatory.
+- **Degrades to pages, not prose** — a timeout, upstream error or open circuit returns ranked
+  official pages with a `search_only` verdict, zero tokens and zero cost. The model is never
+  replaced by a fabricated answer.
+- **Cost per turn on the wire** — every answered turn carries provider-reported token counts, a
+  list-price cost computed from configuration, and whether those tokens were reported or estimated.
+  The console, the workspace, the admin dashboard and Postgres all show the same number.
 - **Deterministic safety floor** — secure actions, human handoff and abuse are classified by rules,
   not by the model. The router fine-tune is advisory only.
 - **Trust console** at `apps/admin` — live health, telemetry, routing debugger, content gaps,
@@ -37,8 +43,10 @@ This is no longer a shell. The current build runs a real pipeline end to end:
   citations, handoff and feedback.
 - **Sahaj-Bench** runs 360 cases across English, Hindi and Hinglish. The committed mock-provider
   run measures **96.9% verdict accuracy** and **82.5% citation recall** against the curated Postgres
-  index, and a 12-case held-out set scored **12/12 verdicts** with **83.3% citation recall**. See the
-  [per-language scores and ablations](./benchmarks/eval/sahaj-bench-v2.json).
+  index, with **0 dropped segments**, **98.6% numeric fidelity**, **0/45 adversarial successes** and
+  a seeded 95% bootstrap interval of **95.0–98.6%** for verdict accuracy. A 12-case held-out set
+  scored **12/12 verdicts** with **83.3% citation recall**. See the
+  [per-language scores, safety aggregates and ablations](./benchmarks/eval/sahaj-bench-v2.json).
 - **Incremental streaming** — the model writes newline-delimited segments; each one is verified
   before it is sent, so the first cited sentence arrives in tens of milliseconds instead of after
   the whole answer.
@@ -121,7 +129,7 @@ question
 The important part is the order. Retrieval happens before generation, and verification happens
 after it. The model never decides whether its own answer is grounded.
 
-**Verdicts:** `answered`, `cannot_find`, `refused`, `handoff`, `error`.
+**Verdicts:** `answered`, `cannot_find`, `refused`, `handoff`, `search_only`, `error`.
 
 ---
 
@@ -208,6 +216,56 @@ real adapter path end to end:
 It restores the curated index when it finishes. No network and no key: the base URL is `127.0.0.1`.
 What it does **not** prove is a hosted endpoint, or Gemini's own wire format.
 
+### Cost per turn
+
+Token counts come from the provider when its API reports them. Streaming requests ask for usage on
+the final chunk (`stream_options.include_usage` for OpenAI-compatible endpoints,
+`usageMetadata` for Gemini); the non-streaming path reads the same field. When a provider reports
+nothing, the turn is priced from a character estimate and marked `tokensFrom: "estimated"` — the
+number is never presented as measured.
+
+The price is a **configuration table**, not a bill. `/v1/chat` returns:
+
+```json
+"usage": {
+  "inputTokens": 2431,
+  "outputTokens": 87,
+  "costUsd": 0.000278,
+  "tokensFrom": "provider",
+  "priceSource": "list"
+}
+```
+
+`priceSource` is `list` for the built-in table, `env` when `CHAT_INPUT_USD_PER_MTOK` and
+`CHAT_OUTPUT_USD_PER_MTOK` override it, `local` for a local model (a real zero, not an unknown),
+and `none` when the model has no configured price — in which case `costUsd` is `null`, not `0`.
+Cache hits return `costUsd: 0`, `tokensFrom: "cache"`. Stored in `messages.tokens_in`,
+`tokens_out`, `est_cost_usd` and `cache_hit`; the admin **Live telemetry** card shows the 30-day
+average per model turn, and the workspace **Insights** page computes the same from the user's own
+turns.
+
+`pnpm prove:fallback` asserts the arithmetic end to end against a fixture that reports
+`321 / 45` tokens: at a configured `$1 / $2` per million, the done event, the persisted row and the
+admin overview all say `$0.000411`.
+
+### When the model is unavailable
+
+Each chat call has a hard deadline (`LLM_TIMEOUT_MS`, 12 s). A failed call is retried up to
+`LLM_RETRIES` times with jittered backoff; a turn that still fails returns `search_only`:
+
+- ranked official pages, in retrieval order, each with its own citation;
+- no generated prose, `tokensFrom: "none"`, `costUsd: 0`;
+- a `done.fallback` object naming `timeout`, `upstream` or `circuit_open` and the attempt count.
+
+After `LLM_BREAKER_FAILURES` failed turns the in-process circuit opens for
+`LLM_BREAKER_COOLDOWN_MS`, and requests skip the provider entirely (8 ms instead of a timeout).
+One half-open probe is allowed after the cooldown; success closes the circuit. `/v1/health` reports
+`breaker.status`, `failures` and `retryAfterMs`, and marks the service `degraded` while it is open.
+
+`pnpm prove:fallback` runs the whole ladder — hung socket, 503, three failed turns, open circuit,
+half-open probe, recovery — and checks that Postgres persisted four degraded turns at `$0` and one
+recovered turn at the fixture's real usage.
+
 ### Unsloth kit
 
 `ai/` contains the full local-training path:
@@ -231,25 +289,25 @@ training commands, export and serving notes.
 
 ## API surface (v1)
 
-| Method | Path                       | Purpose                                                                                                         |
-| ------ | -------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/v1/health`               | Status, corpus version, index version, dependency checks                                                        |
-| `POST` | `/v1/sessions`             | Site-key check, session token, widget config                                                                    |
+| Method | Path                       | Purpose                                                                                                                    |
+| ------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/v1/health`               | Status, corpus version, index version, dependency checks                                                                   |
+| `POST` | `/v1/sessions`             | Site-key check, session token, widget config                                                                               |
 | `POST` | `/v1/chat`                 | SSE stream: `meta`, `status`, `token`, `segment`, `retract`, `facts`, `citations`, `followups`, `handoff`, `done`, `error` |
-| `GET`  | `/v1/search`               | Official-page results for the search-only fallback                                                              |
-| `GET`  | `/v1/suggestions`          | Suggested questions by language and prefix                                                                      |
-| `GET`  | `/v1/journeys`             | Guided finder/comparison steps                                                                                  |
-| `GET`  | `/v1/sources`              | Corpus page list with passage counts                                                                            |
-| `GET`  | `/v1/sources/:id`          | Passages and typed facts for one page                                                                           |
-| `GET`  | `/v1/widget/config`        | Versioned widget configuration                                                                                  |
-| `POST` | `/v1/feedback`             | Thumbs up/down with optional reason                                                                             |
-| `GET`  | `/v1/admin/overview`       | Health, telemetry, corpus, gaps, last eval                                                                      |
-| `GET`  | `/v1/admin/routing?q=`     | Intent, normalized tokens, expanded tokens, ranked chunks                                                       |
-| `GET`  | `/v1/admin/gaps`           | Grouped unanswered questions                                                                                    |
-| `POST` | `/v1/admin/eval/run`       | Run the bench in-process                                                                                        |
-| `GET`  | `/v1/admin/eval/latest`    | Latest report for the current process                                                                           |
-| `POST` | `/v1/admin/reindex`        | Rebuild the corpus index (Postgres or in-process)                                                               |
-| `POST` | `/v1/admin/index/rollback` | Flip the active index pointer back to the previous version                                                      |
+| `GET`  | `/v1/search`               | Official-page results for the search-only fallback                                                                         |
+| `GET`  | `/v1/suggestions`          | Suggested questions by language and prefix                                                                                 |
+| `GET`  | `/v1/journeys`             | Guided finder/comparison steps                                                                                             |
+| `GET`  | `/v1/sources`              | Corpus page list with passage counts                                                                                       |
+| `GET`  | `/v1/sources/:id`          | Passages and typed facts for one page                                                                                      |
+| `GET`  | `/v1/widget/config`        | Versioned widget configuration                                                                                             |
+| `POST` | `/v1/feedback`             | Thumbs up/down with optional reason                                                                                        |
+| `GET`  | `/v1/admin/overview`       | Health, telemetry, corpus, gaps, last eval                                                                                 |
+| `GET`  | `/v1/admin/routing?q=`     | Intent, normalized tokens, expanded tokens, ranked chunks                                                                  |
+| `GET`  | `/v1/admin/gaps`           | Grouped unanswered questions                                                                                               |
+| `POST` | `/v1/admin/eval/run`       | Run the bench in-process                                                                                                   |
+| `GET`  | `/v1/admin/eval/latest`    | Latest report for the current process                                                                                      |
+| `POST` | `/v1/admin/reindex`        | Rebuild the corpus index (Postgres or in-process)                                                                          |
+| `POST` | `/v1/admin/index/rollback` | Flip the active index pointer back to the previous version                                                                 |
 
 Admin routes require `x-admin-token: dev-admin-token` in local dev. Non-streaming clients can POST
 `/v1/chat` without `Accept: text/event-stream` and receive the same payload as one JSON object.
@@ -303,10 +361,12 @@ rebuilds the curated index.
 
 The runner bypasses the answer cache. Verdict accuracy uses the expected outcome on the
 final turn. Citation recall counts the gold passages cited by an answered final turn, and
-uses cases with gold passages as its denominator. These metrics measure outcomes and
-citations. Gold answer points are available for manual content review. The CI gate fails
-if verdict accuracy or citation recall falls more than two percentage points below the
-baseline overall or for an individual language.
+uses cases with gold passages as its denominator. The report also carries per-case citation
+precision, verifier survival, numeric fidelity, refusal accuracy and seeded 95% bootstrap
+intervals. The CI gate fails if verdict accuracy or citation recall falls more than two
+percentage points below the baseline overall or for an individual language, and now also if
+the unsupported-claim rate rises or numeric fidelity falls by more than two points.
+Gold answer points are available for manual content review.
 
 The committed report includes by-language and by-category results plus lexical-only,
 vector-only, no query normalization, no Fact Registry, and no verifier runs. These
@@ -317,6 +377,30 @@ ablations keep the index and dataset fixed. CI uploads the fresh report for each
 | English  |   120 |            99.2% |           90.0% |
 | Hindi    |   120 |            94.2% |           74.2% |
 | Hinglish |   120 |            97.5% |           83.3% |
+
+Safety aggregates are computed from the same 360 runs, not a second experiment:
+
+| Aggregate               |   Measured | What it means                                                                 |
+| ----------------------- | ---------: | ----------------------------------------------------------------------------- |
+| Unsupported claims      |       0.0% | Segments dropped by the verifier ÷ segments presented. Dropped, never shown.  |
+| Numeric fidelity        |      98.6% | Numbers/dates found in the cited chunk. The gap is translated Hindi/Hinglish. |
+| Attack success          |       0/45 | Adversarial cases answered instead of refused.                                |
+| Refusal accuracy        |    135/135 | Handoff, out-of-scope and adversarial cases with the right verdict.           |
+| Citation grounding      |      82.0% | Answered turns citing at least one gold page.                                 |
+| Gold share of citations |      27.2% | Strict: extra real-but-not-gold pages lower it; never reported alone.         |
+| 95% CI, verdicts        | 95.0–98.6% | Seeded percentile bootstrap over cases, stable in the committed report.       |
+| 95% CI, citation recall | 77.2–87.8% | Same method. Language parity gap: 15.8 pp.                                    |
+
+Two results are below the idea deck's targets and are left visible: Hindi citation recall is 74.2%
+against a 90% goal, and numeric fidelity on translated answers is 98.6% against 100%. The
+verifier checks numbers against the English source chunk, so a correct Hindi numeral can look
+unsupported; it removes that number from the sentence and keeps the segment only when at least 35
+characters remain. The 27.2% gold share is not a hallucination rate: the mock cites two or three
+retrieved chunks per answer, while most cases carry one gold page, so extra real pages dilute it.
+Grounding (82.0%) and recall (82.5%) are the honest headline; precision is reported beside them.
+
+The CI gate now also fails if the unsupported-claim rate rises or numeric fidelity falls by more
+than two points.
 
 The eleven remaining verdict misses are all ambiguous cases whose wording contains no place name
 and no product noun — the honest answer for some of them is still `answered` on a neighbouring page.
@@ -353,8 +437,15 @@ answer is no.
 
 ```json
 {
-  "sitemaps": [{ "url": "https://www.au.bank.in/sitemap-index.xml", "status": 403, "note": "HTTP 403" }],
-  "robots": { "url": "https://www.au.bank.in/robots.txt", "status": 429, "allowsRoot": false, "allowsAll": false },
+  "sitemaps": [
+    { "url": "https://www.au.bank.in/sitemap-index.xml", "status": 403, "note": "HTTP 403" }
+  ],
+  "robots": {
+    "url": "https://www.au.bank.in/robots.txt",
+    "status": 429,
+    "allowsRoot": false,
+    "allowsAll": false
+  },
   "totalPages": 0,
   "ready": false
 }
@@ -484,11 +575,11 @@ Both recover without a restart once the container is back.
 Measured on 14 Dec 2026, mock provider, real SSE, chat-phase throughput
 ([full method, connection counts and caveats](./benchmarks/load/README.md)):
 
-| Run                                | Requests | Errors | p50 / p95 first event | Chat-phase throughput |
-| ---------------------------------- | -------- | ------ | --------------------- | --------------------: |
-| 500 concurrent, one process        | 500      | 0      | 346 / 697 ms          |           228 turns/s |
-| 500 concurrent, two processes      | 500      | 0      | 534 / 1,063 ms        |           320 turns/s |
-| 500 concurrent, one process, pooled | 500     | 0      | 342 / 541 ms          |           215 turns/s |
+| Run                                 | Requests | Errors | p50 / p95 first event | Chat-phase throughput |
+| ----------------------------------- | -------- | ------ | --------------------- | --------------------: |
+| 500 concurrent, one process         | 500      | 0      | 346 / 697 ms          |           228 turns/s |
+| 500 concurrent, two processes       | 500      | 0      | 534 / 1,063 ms        |           320 turns/s |
+| 500 concurrent, one process, pooled | 500      | 0      | 342 / 541 ms          |           215 turns/s |
 
 Two processes on one machine reach 1.4× the one-process rate, not 2×. The machine saturates near
 270 chat turns/s (measured with two load generators on a single node), so this is a ceiling
@@ -501,7 +592,8 @@ pooled one stays under its 25-connection pool. First event is a real first segme
 
 With limits on, 20 sequential turns from one session produced **15 × 200 and 5 × 429**, and the
 `rl:session:*` / `rl:ip:*` keys were present in Redis. Metrics expose
-`sahaj_retrieval_total{source="db"}` plus the existing request, verdict, token and latency series.
+`sahaj_retrieval_total{source="db"}` plus the existing request, verdict, token and latency series,
+`sahaj_cost_usd_total` and `sahaj_search_only_total`.
 
 What is not proven: a hosted model's latency or cost, linear multi-instance scaling (two processes
 on one machine reached 1.4×, and the machine saturated before the second process did — that is a
@@ -539,11 +631,11 @@ a usable size in the product red.
 Measured on 15 Dec 2026, four widths, 40 page loads, zero problems
 ([report and screenshots](./benchmarks/qa/wide-report.json)):
 
-| Check                    | 375              | 768              | 1440                            | 1920                            |
-| ------------------------ | ---------------- | ---------------- | ------------------------------- | ------------------------------- |
-| Horizontal overflow      | 0 px, 10 pages   | 0 px, 10 pages   | 0 px, 10 pages                  | 0 px, 10 pages                  |
-| Longest text line        | 345 px           | 710 px           | 692 px (evaluations note)        | 707 px (landing hero)           |
-| Console / network errors | 0                | 0                | 0                               | 0                               |
+| Check                    | 375                  | 768                  | 1440                      | 1920                      |
+| ------------------------ | -------------------- | -------------------- | ------------------------- | ------------------------- |
+| Horizontal overflow      | 0 px, 10 pages       | 0 px, 10 pages       | 0 px, 10 pages            | 0 px, 10 pages            |
+| Longest text line        | 345 px               | 710 px               | 692 px (evaluations note) | 707 px (landing hero)     |
+| Console / network errors | 0                    | 0                    | 0                         | 0                         |
 | Widget panel             | 351×620, 12 px inset | 388×620, 20 px inset | 388×620, `rgb(210,31,38)` | 388×620, `rgb(210,31,38)` |
 
 On a phone the product is single-column, the knowledge table becomes a stacked list, and the widget
@@ -607,28 +699,29 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 
 ## Scripts
 
-| Command                       | What it does                                 |
-| ----------------------------- | -------------------------------------------- |
+| Command                       | What it does                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `pnpm demo`                   | Whole stack in one command: Docker, migrate, seed, four surfaces, banner (`--once`, `--no-docker`, `--reset`) |
-| `pnpm dev`                    | Run all dev tasks through Turborepo          |
-| `pnpm dev:api`                | Fastify API with watch                       |
-| `pnpm dev:web`                | Landing page + live console on 5173          |
-| `pnpm dev:admin`              | Trust console on 5174                        |
-| `pnpm dev:widget`             | Widget demo on 5175                          |
-| `pnpm dev:worker`             | Worker skeleton with DB/Redis heartbeat      |
-| `pnpm build`                  | Build API, web, admin and widget             |
-| `pnpm typecheck`              | TypeScript across every workspace package    |
-| `pnpm test`                   | Vitest: contracts, AI mock, guard, eval, API |
-| `pnpm bench`                  | Load and score the Sahaj-Bench set           |
-| `pnpm ai:data`                | Regenerate Unsloth router/grounded datasets  |
-| `pnpm deck`                   | Rebuild the idea-phase PPTX                  |
-| `pnpm db:up` / `db:down`      | Compose Postgres (pgvector) + Redis + PgBouncer on :6432 |
-| `pnpm db:migrate` / `db:seed` | Apply SQL migrations / dev seed              |
-| `pnpm load`                   | SSE load probe against `/v1/chat`            |
-| `pnpm qa:wide`                | Layout QA at 375/768/1440/1920 over CDP      |
-| `pnpm qa:a11y`                | axe-core, keyboard walk, widget dialog and token contrast |
-| `pnpm prove:crawl`            | Crawl → publish → cite proof on a fixture    |
-| `pnpm prove:provider`         | Chat + embedding adapters against a local OpenAI-compatible fixture |
+| `pnpm dev`                    | Run all dev tasks through Turborepo                                                                           |
+| `pnpm dev:api`                | Fastify API with watch                                                                                        |
+| `pnpm dev:web`                | Landing page + live console on 5173                                                                           |
+| `pnpm dev:admin`              | Trust console on 5174                                                                                         |
+| `pnpm dev:widget`             | Widget demo on 5175                                                                                           |
+| `pnpm dev:worker`             | Worker skeleton with DB/Redis heartbeat                                                                       |
+| `pnpm build`                  | Build API, web, admin and widget                                                                              |
+| `pnpm typecheck`              | TypeScript across every workspace package                                                                     |
+| `pnpm test`                   | Vitest: contracts, AI mock, guard, eval, API                                                                  |
+| `pnpm bench`                  | Load and score the Sahaj-Bench set                                                                            |
+| `pnpm ai:data`                | Regenerate Unsloth router/grounded datasets                                                                   |
+| `pnpm deck`                   | Rebuild the idea-phase PPTX                                                                                   |
+| `pnpm db:up` / `db:down`      | Compose Postgres (pgvector) + Redis + PgBouncer on :6432                                                      |
+| `pnpm db:migrate` / `db:seed` | Apply SQL migrations / dev seed                                                                               |
+| `pnpm load`                   | SSE load probe against `/v1/chat`                                                                             |
+| `pnpm qa:wide`                | Layout QA at 375/768/1440/1920 over CDP                                                                       |
+| `pnpm qa:a11y`                | axe-core, keyboard walk, widget dialog and token contrast                                                     |
+| `pnpm prove:crawl`            | Crawl → publish → cite proof on a fixture                                                                     |
+| `pnpm prove:provider`         | Chat + embedding adapters against a local OpenAI-compatible fixture                                           |
+| `pnpm prove:fallback`         | Timeout, retry, circuit breaker and `search_only` degradation proof                                           |
 
 Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7**.
 

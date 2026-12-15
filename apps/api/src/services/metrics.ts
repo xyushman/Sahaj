@@ -12,6 +12,8 @@ interface Snapshot {
   detachment: number;
   latencyMs: { p50: number; p95: number; max: number; samples: number };
   tokens: { input: number; output: number };
+  costUsd: number;
+  searchOnly: number;
 }
 
 const counters = {
@@ -21,6 +23,8 @@ const counters = {
   cacheHits: 0,
   tokensIn: 0,
   tokensOut: 0,
+  costUsd: 0,
+  searchOnly: 0,
 };
 
 const verdicts = new Map<string, number>();
@@ -68,6 +72,14 @@ export function recordTokens(input: number, output: number): void {
   counters.tokensOut += output;
 }
 
+export function recordCost(usd: number | null): void {
+  if (usd !== null && Number.isFinite(usd) && usd > 0) counters.costUsd += usd;
+}
+
+export function recordSearchOnly(): void {
+  counters.searchOnly += 1;
+}
+
 export function metricsSnapshot(): Snapshot {
   const sorted = [...latencies].sort((a, b) => a - b);
   return {
@@ -87,6 +99,8 @@ export function metricsSnapshot(): Snapshot {
       samples: sorted.length,
     },
     tokens: { input: counters.tokensIn, output: counters.tokensOut },
+    costUsd: round(counters.costUsd),
+    searchOnly: counters.searchOnly,
   };
 }
 
@@ -114,6 +128,12 @@ export function prometheusMetrics(): string {
     "# TYPE sahaj_tokens_total counter",
     `sahaj_tokens_total{direction="input"} ${snapshot.tokens.input}`,
     `sahaj_tokens_total{direction="output"} ${snapshot.tokens.output}`,
+    "# HELP sahaj_cost_usd_total Model cost in USD, at configured prices.",
+    "# TYPE sahaj_cost_usd_total counter",
+    `sahaj_cost_usd_total ${snapshot.costUsd}`,
+    "# HELP sahaj_search_only_total Turns served as ranked pages without the model.",
+    "# TYPE sahaj_search_only_total counter",
+    `sahaj_search_only_total ${snapshot.searchOnly}`,
   ];
   for (const [verdict, count] of Object.entries(snapshot.verdicts)) {
     lines.push(`sahaj_verdict_total{verdict="${verdict}"} ${count}`);

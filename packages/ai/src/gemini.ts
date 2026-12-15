@@ -5,9 +5,11 @@ import type {
   GenerationRequest,
   GenerationResult,
   SegmentSink,
+  TokenUsage,
 } from "./types";
 import { GROUNDED_SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
 import { GenerationAssembler, parseGenerationText, ssePayloads } from "./stream";
+import { estimateResultUsage } from "./usage";
 
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -16,6 +18,7 @@ interface GeminiConfig {
   chatModel: string;
   embeddingModel: string;
   embeddingDimensions: number;
+  timeoutMs: number;
 }
 
 /**
@@ -31,8 +34,9 @@ export class GeminiChatProvider implements ChatProvider {
   }
 
   async generate(req: GenerationRequest): Promise<GenerationResult> {
-    const text = await this.call(req, false);
-    return parseGenerationText(typeof text === "string" ? text : "", req);
+    const { text, usage } = await this.call(req, false);
+    const result = parseGenerationText(text, req);
+    return { ...result, usage: usage ?? estimateResultUsage(req, result) };
   }
 
   async generateStream(req: GenerationRequest, onSegment: SegmentSink): Promise<GenerationResult> {
@@ -45,15 +49,16 @@ export class GeminiChatProvider implements ChatProvider {
       }
     };
 
-    await this.call(req, true, consume);
-    return assembler.finish();
+    const { usage } = await this.call(req, true, consume);
+    const result = assembler.finish();
+    return { ...result, usage: usage ?? estimateResultUsage(req, result) };
   }
 
   private async call(
     req: GenerationRequest,
     stream: boolean,
     onText?: (chunk: string) => Promise<void>,
-  ): Promise<string | void> {
+  ): Promise<{ text: string; usage?: TokenUsage }> {
     if (!this.cfg.apiKey) {
       throw new AiProviderError("GEMINI_API_KEY is not configured");
     }
@@ -73,14 +78,20 @@ export class GeminiChatProvider implements ChatProvider {
       },
     };
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        accept: stream ? "text/event-stream" : "application/json",
-      },
-      body: JSON.stringify(body),
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: stream ? "text/event-stream" : "application/json",
+        },
+        signal: AbortSignal.timeout(this.cfg.timeoutMs),
+        body: JSON.stringify(body),
+      });
+    } catch (error) {
+      throw transportError(error, this.cfg.timeoutMs);
+    }
 
     if (!res.ok) {
       throw new AiProviderError(`Gemini chat failed (${res.status}): ${await safeText(res)}`);
@@ -88,27 +99,39 @@ export class GeminiChatProvider implements ChatProvider {
 
     if (!stream) {
       const json = (await res.json()) as GeminiChatResponse;
-      return json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+      return {
+        text: json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "",
+        usage: readUsage(json.usageMetadata),
+      };
     }
 
     let sawContent = false;
-    for await (const payload of ssePayloads(res.body)) {
-      if (!payload || payload === "[DONE]") continue;
-      let parsed: GeminiStreamChunk;
-      try {
-        parsed = JSON.parse(payload) as GeminiStreamChunk;
-      } catch {
-        continue;
+    let usage: TokenUsage | undefined;
+    try {
+      for await (const payload of ssePayloads(res.body)) {
+        if (!payload || payload === "[DONE]") continue;
+        let parsed: GeminiStreamChunk;
+        try {
+          parsed = JSON.parse(payload) as GeminiStreamChunk;
+        } catch {
+          continue;
+        }
+        usage = readUsage(parsed.usageMetadata) ?? usage;
+        const text =
+          parsed.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+        if (text.length === 0) continue;
+        sawContent = true;
+        await onText?.(text);
       }
-      const text = parsed.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-      if (text.length === 0) continue;
-      sawContent = true;
-      await onText?.(text);
+    } catch (error) {
+      throw transportError(error, this.cfg.timeoutMs);
     }
 
     if (!sawContent) {
       throw new AiProviderError("Gemini stream produced no content");
     }
+
+    return { text: "", usage };
   }
 }
 
@@ -141,7 +164,10 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
     const res = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
+      signal: AbortSignal.timeout(this.cfg.timeoutMs),
       body: JSON.stringify(body),
+    }).catch((error: unknown) => {
+      throw transportError(error, this.cfg.timeoutMs);
     });
 
     if (!res.ok) {
@@ -155,12 +181,42 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
 
 interface GeminiChatResponse {
   candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  usageMetadata?: GeminiUsageMetadata;
 }
 
 type GeminiStreamChunk = GeminiChatResponse;
 
+interface GeminiUsageMetadata {
+  promptTokenCount?: number;
+  candidatesTokenCount?: number;
+}
+
 interface GeminiEmbeddingResponse {
   embeddings?: Array<{ values?: number[] }>;
+}
+
+function readUsage(metadata: GeminiUsageMetadata | undefined): TokenUsage | undefined {
+  if (!metadata) return undefined;
+  const inputTokens = nonNegative(metadata.promptTokenCount);
+  const outputTokens = nonNegative(metadata.candidatesTokenCount);
+  if (inputTokens === undefined || outputTokens === undefined) return undefined;
+  return { inputTokens, outputTokens, source: "provider" };
+}
+
+function nonNegative(value: number | undefined): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? Math.round(value)
+    : undefined;
+}
+
+function transportError(error: unknown, timeoutMs: number): AiProviderError {
+  if (error instanceof AiProviderError) return error;
+  const name = error instanceof Error ? error.name : "";
+  if (name === "TimeoutError" || name === "AbortError") {
+    return new AiProviderError(`Gemini timed out after ${timeoutMs} ms`);
+  }
+  const detail = error instanceof Error ? error.message : String(error);
+  return new AiProviderError(`Gemini transport failed: ${detail}`);
 }
 
 async function safeText(res: Response): Promise<string> {

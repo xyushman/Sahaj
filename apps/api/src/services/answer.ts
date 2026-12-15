@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 import type {
   Citation,
   Disclaimer,
@@ -14,11 +15,12 @@ import type {
 } from "@sahaj/types";
 import { checkOutput, injectionScore, scrubInput } from "@sahaj/guard";
 import type { ConversationTurn, GeneratedSegment, GenerationResult } from "@sahaj/ai";
-import { MockChatProvider } from "@sahaj/ai";
+import { estimateResultUsage, resolvePrice, usageCost } from "@sahaj/ai";
 import { CORPUS_FACTS, CORPUS_SUGGESTIONS, citationForChunk, type CorpusFact } from "@sahaj/corpus";
-import { ai } from "../ai";
+import { ai, chatModelId } from "../ai";
 import { env, isOfficialHost, officialHosts } from "../config";
 import { getIndexContext } from "../db";
+import { allowProviderCall, recordProviderFailure, recordProviderSuccess } from "./breaker";
 import { cacheKey, getCached, setCached } from "./cache";
 import { recordGap } from "./gaps";
 import { classifyIntent, detectIntentByRules, type IntentResult } from "./intent";
@@ -28,9 +30,11 @@ import { isPlaceToken } from "./places";
 import { normalizeQuery } from "./normalize";
 import {
   recordCacheHit,
+  recordCost,
   recordIntent,
   recordLatency,
   recordRetrievalSource,
+  recordSearchOnly,
   recordTokens,
   recordVerdict,
 } from "./metrics";
@@ -78,7 +82,6 @@ const ALLOWED_HOSTS = [...officialHosts];
 /** Safety questions may contain colloquial words that are absent from the corpus. */
 const SAFETY_QUERY =
   /\b(fraud|scam|tricked|phishing|unauthori[sz]ed|fraudulent|collect request|money debited|otp)\b/;
-const fallbackProvider = new MockChatProvider();
 
 export async function answerQuestion(
   rawMessage: string,
@@ -175,6 +178,13 @@ export async function answerQuestion(
           disclaimer: needsDisclaimer(intent) ? "general_info" : "none",
           latencyMs: Date.now() - startedAt,
           verification: cached.verification,
+          usage: {
+            inputTokens: 0,
+            outputTokens: 0,
+            costUsd: 0,
+            tokensFrom: "cache",
+            priceSource: "none",
+          },
         },
       };
     }
@@ -205,9 +215,7 @@ export async function answerQuestion(
   // small corpus happens to lack (बुज़ुर्ग, toll tag) are paraphrases and must
   // still retrieve.
   const unknownSet = new Set(retrieval.unknownTerms);
-  const capitalizedUnknowns = [
-    ...new Set(rawMessage.match(/\b\p{Lu}[\p{L}]{2,}\b/gu) ?? []),
-  ]
+  const capitalizedUnknowns = [...new Set(rawMessage.match(/\b\p{Lu}[\p{L}]{2,}\b/gu) ?? [])]
     .map((word) => word.toLowerCase())
     .filter((word) => unknownSet.has(word));
   const entityUnknowns = [
@@ -249,8 +257,7 @@ export async function answerQuestion(
 
   if (
     !retrieval.chunks.length ||
-    (!SAFETY_QUERY.test(message) &&
-      (entityUnknowns.length > 0 || (branchSpecific && unknowns > 0)))
+    (!SAFETY_QUERY.test(message) && (entityUnknowns.length > 0 || (branchSpecific && unknowns > 0)))
   ) {
     return cannotFind(
       meta,
@@ -272,9 +279,7 @@ export async function answerQuestion(
     chunks: retrieval.chunks,
     facts: promptFacts,
     history: generationHistory,
-    ...(retrieval.parts.length > 1
-      ? { coverage: Math.min(4, retrieval.parts.length * 2) }
-      : {}),
+    ...(retrieval.parts.length > 1 ? { coverage: Math.min(4, retrieval.parts.length * 2) } : {}),
   };
 
   // One context drives both the streaming checks and the final verification, so
@@ -306,22 +311,58 @@ export async function answerQuestion(
         }
       : undefined;
 
-  let generated: GenerationResult;
-  try {
-    if (emit && ai.chat.generateStream) {
-      generated = await ai.chat.generateStream(generationRequest, emit);
-    } else {
-      generated = await ai.chat.generate(generationRequest);
+  let generated: GenerationResult | null = null;
+  let failureReason: "timeout" | "upstream" | "circuit_open" | null = null;
+  let attempts = 0;
+  // One failing turn must not be enough to open the circuit: a retry is part of
+  // the same user request, so the threshold counts turns, not attempts.
+  let turnFailures = 0;
+  const maxAttempts = options.evaluation?.strictProvider ? 1 : env.LLM_RETRIES + 1;
+
+  if (!allowProviderCall()) {
+    failureReason = "circuit_open";
+  } else {
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      attempts = attempt;
+      try {
+        generated =
+          emit && ai.chat.generateStream
+            ? await ai.chat.generateStream(generationRequest, emit)
+            : await ai.chat.generate(generationRequest);
+        recordProviderSuccess();
+        break;
+      } catch (error) {
+        turnFailures += 1;
+        const detail = error instanceof Error ? error.message : "unknown provider error";
+        console.warn(`[answer] chat provider attempt ${attempt}/${maxAttempts} failed: ${detail}`);
+        // Benchmarks must see the failure, and text already on screen cannot be
+        // safely retried without duplicating it.
+        if (options.evaluation?.strictProvider) throw error;
+        if (emitted > 0) throw error;
+        failureReason = /timed out/i.test(detail) ? "timeout" : "upstream";
+        if (attempt === maxAttempts) break;
+        await sleep(backoffMs(attempt));
+      }
     }
-  } catch (error) {
-    // Once text is on screen a silent fallback would duplicate the answer.
-    if (emitted > 0) throw error;
-    if (options.evaluation?.strictProvider) throw error;
-    const detail = error instanceof Error ? error.message : "unknown provider error";
-    console.warn(`[answer] chat provider failed, using extractive fallback: ${detail}`);
-    generated = await fallbackProvider.generate(generationRequest);
+  }
+
+  // Count the failed turn once, after its attempts are exhausted. A request
+  // refused by an already-open circuit must not extend the open window.
+  if (!generated) {
+    if (failureReason !== "circuit_open") {
+      for (let i = 0; i < Math.max(turnFailures, 1); i += 1) recordProviderFailure();
+    }
+    // Ranked pages are the degradation state, not a fabricated answer: no model
+    // prose is shown and nothing is billed.
+    return searchOnly(meta, startedAt, lang, retrieval, failureReason ?? "upstream", attempts);
   }
   const generateMs = Date.now() - generateStarted;
+  const usage = generated.usage ?? estimateResultUsage(generationRequest, generated);
+  const price = resolvePrice(ai.chat.name, chatModelId, {
+    inputPerMTok: env.CHAT_INPUT_USD_PER_MTOK,
+    outputPerMTok: env.CHAT_OUTPUT_USD_PER_MTOK,
+  });
+  const costUsd = usageCost(usage, price);
 
   const verifyStarted = Date.now();
   options.onStage?.("verifying");
@@ -405,6 +446,13 @@ export async function answerQuestion(
         verify: verifyMs,
         firstToken: firstSegmentMs ?? generateMs,
       },
+      usage: {
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        costUsd,
+        tokensFrom: usage.source,
+        priceSource: price?.source ?? "none",
+      },
     },
   };
 
@@ -426,7 +474,8 @@ export async function answerQuestion(
 
   recordVerdict("answered");
   recordLatency(Date.now() - startedAt);
-  recordTokens(estimateTokens(`${message} ${promptFacts.join(" ")}`), estimateTokens(outputText));
+  recordTokens(usage.inputTokens, usage.outputTokens);
+  recordCost(costUsd);
 
   return payload;
 }
@@ -584,6 +633,73 @@ function refused(
       confidence: 0.9,
       disclaimer: reason === "advice" ? "general_info" : "none",
       latencyMs: Date.now() - startedAt,
+    },
+  };
+}
+
+/**
+ * The provider is down, timed out or the circuit is open. Return ranked official
+ * pages and say plainly that no answer was written. No model prose, no billing,
+ * no invented number — and a distinct verdict so the console can tell this
+ * apart from a content gap.
+ */
+function searchOnly(
+  meta: MetaEvent,
+  startedAt: number,
+  lang: Lang,
+  retrieval: RetrievalResult,
+  reason: "timeout" | "upstream" | "circuit_open",
+  attempts: number,
+): AnswerPayload {
+  const nearest = [...retrieval.citations.values()].slice(0, 3);
+  const intro = textFor(lang, {
+    en: "The writing model is unavailable right now, so I haven't written an answer. These are the closest official AU Bank pages, in retrieval order.",
+    hi: "लेखन मॉडल अभी उपलब्ध नहीं है, इसलिए मैंने उत्तर नहीं लिखा है। नीचे रिट्रीवल क्रम में निकटतम आधिकारिक AU बैंक पेज हैं।",
+    hinglish:
+      "Writing model abhi available nahi hai, isliye maine answer nahi likha. Neeche retrieval order mein nearest official AU Bank pages hain.",
+  });
+
+  const segments: Segment[] = [
+    { id: "s1", text: intro, citations: [] },
+    ...nearest.map((citation, index) => ({
+      id: `s${index + 2}`,
+      text: `${citation.title} — ${excerpt(citation.snippet)}`,
+      citations: [citation.id],
+    })),
+  ];
+
+  recordVerdict("search_only");
+  recordLatency(Date.now() - startedAt);
+  recordSearchOnly();
+
+  return {
+    meta,
+    segments,
+    facts: [],
+    citations: nearest,
+    followups: [...CORPUS_SUGGESTIONS[lang].slice(0, 2)],
+    handoff:
+      nearest.length > 0
+        ? {
+            kind: "official_page",
+            label: "Contact AU Bank support",
+            url: SUPPORT_LINK,
+            reason: "The writing model is temporarily unavailable.",
+          }
+        : null,
+    done: {
+      verdict: "search_only",
+      confidence: 0.3,
+      disclaimer: "none",
+      latencyMs: Date.now() - startedAt,
+      usage: {
+        inputTokens: 0,
+        outputTokens: 0,
+        costUsd: 0,
+        tokensFrom: "none",
+        priceSource: "none",
+      },
+      fallback: { reason, attempts },
     },
   };
 }
@@ -746,8 +862,18 @@ function textFor(lang: Lang, variants: Record<Lang, string>): string {
   return variants[lang] ?? variants.en;
 }
 
-function estimateTokens(text: string): number {
-  return Math.ceil(text.length / 4);
+/** Exponential backoff with jitter, capped so a retry never blocks the request. */
+function backoffMs(attempt: number): number {
+  return Math.min(1200, 150 * 2 ** (attempt - 1)) + Math.floor(Math.random() * 100);
+}
+
+/** Collapse a source snippet to one readable line for the degraded page list. */
+function excerpt(text: string, max = 220): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max);
+  const boundary = cut.lastIndexOf(" ");
+  return `${cut.slice(0, boundary > max * 0.6 ? boundary : max).trimEnd()}…`;
 }
 
 function needsDisclaimer(intent: Intent): boolean {

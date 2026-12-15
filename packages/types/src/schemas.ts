@@ -189,6 +189,26 @@ export const DoneEventSchema = z.object({
       firstToken: z.number().int().nonnegative().optional(),
     })
     .optional(),
+  /**
+   * Token and cost accounting for this turn. `costUsd` is null when the model
+   * has no configured price; zero is a real value (local model or cache hit).
+   */
+  usage: z
+    .object({
+      inputTokens: z.number().int().nonnegative(),
+      outputTokens: z.number().int().nonnegative(),
+      costUsd: z.number().nonnegative().nullable(),
+      tokensFrom: z.enum(["provider", "estimated", "cache", "none"]),
+      priceSource: z.enum(["list", "env", "local", "none"]),
+    })
+    .optional(),
+  /** Present only when the model was skipped or gave up and pages were ranked instead. */
+  fallback: z
+    .object({
+      reason: z.enum(["timeout", "upstream", "circuit_open"]),
+      attempts: z.number().int().nonnegative(),
+    })
+    .optional(),
 });
 export type DoneEvent = z.infer<typeof DoneEventSchema>;
 
@@ -273,6 +293,14 @@ export const HealthResponseSchema = z.object({
   }),
   provider: z.string().optional(),
   modeling: z.string().optional(),
+  /** Per-process circuit state for the chat provider. */
+  breaker: z
+    .object({
+      status: z.enum(["closed", "open", "half_open"]),
+      failures: z.number().int().nonnegative(),
+      retryAfterMs: z.number().int().nonnegative(),
+    })
+    .optional(),
   corpus: z
     .object({
       version: z.string(),

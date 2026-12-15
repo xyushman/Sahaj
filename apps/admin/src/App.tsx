@@ -126,7 +126,14 @@ export function App(): ReactElement {
       <aside className="side">
         <a className="side__brand" href={WEB_URL} target="_blank" rel="noreferrer">
           <span className="brandmark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg
+              viewBox="0 0 24 24"
+              width="17"
+              height="17"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
               <path d="M8.4 3.9H4.1v16.2h4.3" />
               <path d="M15.6 3.9h4.3v16.2h-4.3" />
               <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
@@ -336,7 +343,20 @@ function OverviewPanel({
             <Mini label="Cache hits" value={String(metrics.cacheHits)} />
             <Mini label="p50" value={metrics.latencyMs.samples ? ms(metrics.latencyMs.p50) : "—"} />
             <Mini label="p95" value={metrics.latencyMs.samples ? ms(metrics.latencyMs.p95) : "—"} />
+            <Mini
+              label="Cost / turn"
+              value={overview.cost?.avgCostUsd != null ? usd(overview.cost.avgCostUsd) : "—"}
+            />
+            <Mini label="Search-only" value={String(metrics.searchOnly)} />
           </div>
+          {overview.cost ? (
+            <p className="footnote">
+              {overview.cost.modelTurns} model turns in the last {overview.cost.windowDays} days ·{" "}
+              {overview.cost.cacheHits} cache hits · {overview.cost.unpricedTurns} unpriced ·{" "}
+              {overview.cost.tokensIn} in / {overview.cost.tokensOut} out tokens. Prices are list
+              prices, not a bill.
+            </p>
+          ) : null}
 
           <div className="bars">
             <span className="bars__label">Verdicts</span>
@@ -734,6 +754,34 @@ function EvalPanel({
         {error ? (
           <div className="alert alert--inline" role="alert">
             <AlertTriangle size={15} /> {error}
+          </div>
+        ) : null}
+        {report?.safety ? (
+          <div className="mini-grid">
+            <Mini
+              label="Unsupported claims"
+              value={
+                report.safety.unsupportedClaimRate === null
+                  ? "—"
+                  : pct(report.safety.unsupportedClaimRate)
+              }
+            />
+            <Mini
+              label="Numeric fidelity"
+              value={
+                report.safety.numericFidelity === null ? "—" : pct(report.safety.numericFidelity)
+              }
+            />
+            <Mini label="Attack success" value={pct(report.safety.attackSuccessRate)} />
+            <Mini label="Refusal accuracy" value={pct(report.safety.refusalAccuracy)} />
+            <Mini
+              label="Verdict 95% CI"
+              value={`${pct(report.safety.verdictAccuracyCi[0])}–${pct(report.safety.verdictAccuracyCi[1])}`}
+            />
+            <Mini
+              label="Citation 95% CI"
+              value={`${pct(report.safety.citationRecallCi[0])}–${pct(report.safety.citationRecallCi[1])}`}
+            />
           </div>
         ) : null}
         {report ? (
@@ -1167,8 +1215,15 @@ function shortDate(iso: string): string {
 function verdictTone(verdict: string): "mint" | "violet" | "saffron" | "rose" {
   if (verdict === "answered") return "mint";
   if (verdict === "refused" || verdict === "handoff") return "saffron";
+  if (verdict === "search_only") return "saffron";
   if (verdict === "cannot_find") return "rose";
   return "violet";
+}
+
+function usd(value: number): string {
+  if (value === 0) return "$0.00";
+  if (value < 0.01) return `$${value.toFixed(4)}`;
+  return `$${value.toFixed(2)}`;
 }
 
 function messageOf(cause: unknown): string {

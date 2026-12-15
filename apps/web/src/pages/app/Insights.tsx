@@ -12,6 +12,7 @@ export function InsightsPage(): ReactNode {
     { key: "cannot_find", label: "Cannot find", count: stats.cannotFind, tone: "warn" },
     { key: "refused", label: "Refused", count: stats.refused, tone: "red" },
     { key: "handoff", label: "Handoff", count: stats.handoff, tone: "neutral" },
+    { key: "search_only", label: "Search only", count: stats.searchOnly, tone: "warn" },
   ];
   const maxVerdict = Math.max(1, ...verdicts.map((item) => item.count));
 
@@ -88,7 +89,7 @@ export function InsightsPage(): ReactNode {
             <Stat
               label="Questions"
               value={stats.total}
-              hint="Last 80 kept"
+              hint={`Median ${stats.p50LatencyMs} ms end to end`}
               icon={<MessageSquareText size={15} />}
             />
             <Stat
@@ -103,14 +104,20 @@ export function InsightsPage(): ReactNode {
               hint="Refused, handed off or cannot-find"
             />
             <Stat
-              label="Median latency"
-              value={`${stats.p50LatencyMs} ms`}
-              hint="End to end, as reported by the stream"
+              label="Cost / answered turn"
+              value={
+                stats.costPerAnswerUsd === null
+                  ? "—"
+                  : stats.costPerAnswerUsd === 0
+                    ? "$0.00"
+                    : `$${stats.costPerAnswerUsd.toFixed(4)}`
+              }
+              hint="List price from tokens, not a bill"
             />
           </div>
 
           <div className="grid-2">
-            <Card title="Verdict mix" subtitle="Every turn ends in one of four outcomes.">
+            <Card title="Verdict mix" subtitle="Every turn ends in a named outcome.">
               <div className="bars">
                 {verdicts.map((item) => (
                   <div className="bar-row" key={item.key}>

@@ -19,6 +19,7 @@ import { reindexCorpus, rollbackIndex } from "../services/corpus-index";
 import { getLastBenchmark, isBenchmarkRunning, runBenchmark } from "../services/eval-runner";
 import { listGaps } from "../services/gaps";
 import { activeCrawl, listLiveSources, liveFactCount } from "../services/live-sources";
+import { costSummary } from "../services/cost";
 import { metricsSnapshot } from "../services/metrics";
 import { classifyIntent } from "../services/intent";
 import { normalizeQuery } from "../services/normalize";
@@ -73,6 +74,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
               facts: CORPUS_FACTS.length,
             },
       metrics: metricsSnapshot(),
+      cost: db === "ok" ? await costSummary() : null,
       gaps: listGaps(8),
       eval: benchmark
         ? {

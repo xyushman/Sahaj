@@ -19,8 +19,9 @@ export async function persistTurn(
 
     await query(
       `INSERT INTO messages
-         (session_id, role, content_redacted, lang, intent, answer_json, verdict, latency_ms)
-       VALUES ($1, 'assistant', $2, $3, $4, $5, $6, $7)`,
+         (session_id, role, content_redacted, lang, intent, answer_json, verdict, latency_ms,
+          tokens_in, tokens_out, est_cost_usd, cache_hit)
+       VALUES ($1, 'assistant', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
       [
         sessionId,
         payload.segments.map((segment) => segment.text).join("\n"),
@@ -28,7 +29,11 @@ export async function persistTurn(
         payload.meta.intent,
         JSON.stringify(payload),
         payload.done.verdict,
-        JSON.stringify({ totalMs: payload.done.latencyMs }),
+        JSON.stringify(payload.done.stageMs ?? { totalMs: payload.done.latencyMs }),
+        payload.done.usage?.inputTokens ?? 0,
+        payload.done.usage?.outputTokens ?? 0,
+        payload.done.usage?.costUsd ?? null,
+        payload.done.usage?.tokensFrom === "cache",
       ],
     );
 

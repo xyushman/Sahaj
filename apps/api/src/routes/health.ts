@@ -5,18 +5,24 @@ import { env } from "../config";
 import { getIndexVersion, pingDb } from "../db";
 import { pingRedis } from "../redis";
 import { ai } from "../ai";
+import { breakerSnapshot } from "../services/breaker";
 
 export async function healthRoutes(app: FastifyInstance): Promise<void> {
   app.get("/v1/health", async () => {
     const [db, redis, llm] = await Promise.all([pingDb(), pingRedis(), pingLlm()]);
     const indexVersion = db === "ok" ? await getIndexVersion() : 1;
+    const breaker = breakerSnapshot();
 
     return HealthResponseSchema.parse({
-      status: db === "ok" && redis === "ok" && llm === "ok" ? "ok" : "degraded",
+      status:
+        db === "ok" && redis === "ok" && llm === "ok" && breaker.status === "closed"
+          ? "ok"
+          : "degraded",
       indexVersion,
       deps: { db, redis, llm },
       provider: ai.chat.name,
       modeling: env.CHAT_PROVIDER === "unsloth" ? env.UNSLOTH_CHAT_MODEL : undefined,
+      breaker,
       corpus: {
         version: CORPUS_VERSION,
         pages: CORPUS_PAGES.length,

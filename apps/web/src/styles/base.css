@@ -371,6 +371,11 @@ h4 {
   color: var(--amber);
 }
 
+.verdict--search_only {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
 .verdict--refused {
   background: var(--red-soft);
   color: var(--red-dark);

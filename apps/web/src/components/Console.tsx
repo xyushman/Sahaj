@@ -70,6 +70,8 @@ interface ChatMessage {
   disclaimer?: "general_info" | "none";
   verification?: DoneEvent["verification"];
   stageMs?: DoneEvent["stageMs"];
+  usage?: DoneEvent["usage"];
+  fallback?: DoneEvent["fallback"];
   stage?: "retrieving" | "generating" | "verifying" | "streaming" | "done";
   feedback?: "up" | "down" | "sent";
   error?: string;
@@ -221,6 +223,7 @@ export function Console({
           latencyMs: done.stageMs
             ? done.stageMs.retrieve + done.stageMs.generate + done.stageMs.verify
             : 0,
+          costUsd: done.usage?.costUsd ?? null,
           at: new Date().toISOString(),
           source: variant,
           mode: "live",
@@ -300,6 +303,8 @@ export function Console({
                   disclaimer: done.disclaimer,
                   verification: done.verification,
                   stageMs: done.stageMs,
+                  usage: done.usage,
+                  fallback: done.fallback,
                 }));
               },
               onError: (error) => {
@@ -722,7 +727,7 @@ function AssistantMessage({
   busy: boolean;
 }): ReactNode {
   const tone =
-    message.verdict === "cannot_find"
+    message.verdict === "cannot_find" || message.verdict === "search_only"
       ? "warn"
       : message.verdict === "handoff" || message.verdict === "refused"
         ? "neutral"
@@ -856,9 +861,7 @@ function AssistantMessage({
               <>
                 {message.stageMs.firstToken !== undefined &&
                 message.stageMs.firstToken <
-                  message.stageMs.retrieve +
-                    message.stageMs.generate +
-                    message.stageMs.verify ? (
+                  message.stageMs.retrieve + message.stageMs.generate + message.stageMs.verify ? (
                   <span className="mono" title="Time until the first verified segment appeared">
                     first token {message.stageMs.firstToken}ms
                   </span>
@@ -866,6 +869,22 @@ function AssistantMessage({
                 <span className="mono">
                   {message.stageMs.retrieve + message.stageMs.generate + message.stageMs.verify}ms
                 </span>
+                {message.usage ? (
+                  <span
+                    className="mono"
+                    title={
+                      message.usage.tokensFrom === "cache"
+                        ? "Served from the answer cache. No model call, no bill."
+                        : `List price · ${message.usage.tokensFrom} tokens · ${message.usage.priceSource} price`
+                    }
+                  >
+                    {message.usage.tokensFrom === "cache"
+                      ? "cache"
+                      : message.usage.costUsd === null
+                        ? "unpriced"
+                        : formatCost(message.usage.costUsd)}
+                  </span>
+                ) : null}
               </>
             ) : null}
           </div>
@@ -1094,6 +1113,8 @@ function verdictNote(verdict: Verdict): string {
   switch (verdict) {
     case "cannot_find":
       return "No grounded answer · showing closest official pages";
+    case "search_only":
+      return "Model unavailable · ranked official pages only, nothing written";
     case "refused":
       return "Refused before retrieval · no model call";
     case "handoff":
@@ -1103,6 +1124,12 @@ function verdictNote(verdict: Verdict): string {
     default:
       return verdict.replace("_", " ");
   }
+}
+
+function formatCost(value: number): string {
+  if (value === 0) return "$0.00";
+  if (value < 0.01) return `$${value.toFixed(4)}`;
+  return `$${value.toFixed(2)}`;
 }
 
 /* ── Web Speech API typings (not in lib.dom for every browser) ──────────── */

@@ -58,6 +58,9 @@ try {
     OPENAI_BASE_URL: `${fixture.origin}/v1`,
     OPENAI_CHAT_MODEL: "fixture-gpt",
     EMBEDDING_PROVIDER: "mock",
+    // Deliberately simple prices so the cost arithmetic is checkable by hand.
+    CHAT_INPUT_USD_PER_MTOK: "1",
+    CHAT_OUTPUT_USD_PER_MTOK: "2",
   });
   const health = await getJson(`${api.base}/v1/health`);
   if (health.provider !== "openai") fail(`health reports provider=${health.provider}`);
@@ -122,6 +125,9 @@ try {
   }
   if (chat.body.model !== "fixture-gpt") fail(`model was ${chat.body.model}`);
   if (chat.body.stream !== true) fail("stream flag was not set");
+  if (chat.body.stream_options?.include_usage !== true) {
+    fail("streaming request did not ask for usage on the final chunk");
+  }
   if (chat.body.response_format !== undefined) {
     fail("streaming request asked for JSON mode, which blocks NDJSON");
   }
@@ -161,6 +167,19 @@ try {
   if (verification.numericFidelity !== 1) fail(`numericFidelity ${verification.numericFidelity}`);
   if (verification.segmentsDropped !== 0) fail(`segmentsDropped ${verification.segmentsDropped}`);
 
+  // Usage is read from the wire, priced from configuration, and stated with its basis.
+  const usage = done.data.usage;
+  if (!usage) fail("done event carried no usage");
+  if (usage.tokensFrom !== "provider") fail(`tokensFrom ${usage.tokensFrom}`);
+  if (usage.priceSource !== "env") fail(`priceSource ${usage.priceSource}`);
+  if (usage.inputTokens !== 321 || usage.outputTokens !== 45) {
+    fail(`usage was ${usage.inputTokens}/${usage.outputTokens}, fixture sent 321/45`);
+  }
+  const expectedCost = (321 * 1 + 45 * 2) / 1_000_000;
+  if (Math.abs(usage.costUsd - expectedCost) > 1e-9) {
+    fail(`costUsd ${usage.costUsd}, expected ${expectedCost}`);
+  }
+
   const citations = events.find((event) => event.name === "citations")?.data ?? [];
   if (!citations.some((citation) => citation.url === fixture.quote.url)) {
     fail(
@@ -188,6 +207,9 @@ try {
     })
   ).json();
   if (plain.done?.verdict !== "answered") fail(`non-stream verdict ${plain.done?.verdict}`);
+  if (plain.done?.usage?.tokensFrom !== "provider") {
+    fail(`non-stream usage was ${JSON.stringify(plain.done?.usage)}`);
+  }
   const plainRequest = fixture.chatRequests[1];
   if (!plainRequest) fail("the fixture saw no non-streaming request");
   if (plainRequest.body.stream !== false) fail("non-streaming request set stream=true");
@@ -353,7 +375,12 @@ async function startFakeOpenAi() {
           const grounded = answerFromPrompt(body);
           const content = `${JSON.stringify(grounded.segment)}\n${JSON.stringify(grounded.meta)}\n`;
           res.writeHead(200, { "content-type": "application/json" });
-          res.end(JSON.stringify({ choices: [{ message: { content } }] }));
+          res.end(
+            JSON.stringify({
+              choices: [{ message: { content } }],
+              usage: { prompt_tokens: 210, completion_tokens: 33 },
+            }),
+          );
         }
         return;
       }
@@ -427,6 +454,11 @@ async function streamChat(res, body, state) {
   await sleep(GAP_MS);
   res.write(delta({ content: `${JSON.stringify(grounded.meta)}\n` }));
   res.write(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: "stop" }] })}\r\n\r\n`);
+  // Usage arrives on a final chunk with an empty choices array, exactly as the
+  // OpenAI API sends it when stream_options.include_usage is set.
+  res.write(
+    `data: ${JSON.stringify({ choices: [], usage: { prompt_tokens: 321, completion_tokens: 45 } })}\r\n\r\n`,
+  );
   res.write("data: [DONE]\r\n\r\n");
   res.end();
 }

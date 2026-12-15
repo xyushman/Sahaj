@@ -18,6 +18,7 @@
     "crawl:plan": "pnpm --filter @sahaj/worker plan",
     "prove:crawl": "node scripts/prove-crawl.mjs",
     "prove:provider": "node scripts/prove-provider.mjs",
+    "prove:fallback": "node scripts/prove-fallback.mjs",
     "qa:wide": "node scripts/qa-wide.mjs",
     "qa:a11y": "node scripts/qa-a11y.mjs",
     "build": "turbo run build",

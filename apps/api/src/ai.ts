@@ -71,4 +71,16 @@ export const embeddingModelId = [
   .filter(Boolean)
   .join(":");
 
+/** The model the chat adapter will actually call, for pricing and health. */
+export const chatModelId =
+  resolved.chatProvider === "gemini"
+    ? resolved.geminiChatModel
+    : resolved.chatProvider === "grok"
+      ? resolved.xaiChatModel
+      : resolved.chatProvider === "openai"
+        ? resolved.openaiChatModel
+        : resolved.chatProvider === "unsloth"
+          ? resolved.unslothChatModel
+          : resolved.chatProvider;
+
 export { MockChatProvider, MockEmbeddingProvider, NoopRerankProvider };
