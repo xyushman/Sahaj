@@ -6,7 +6,7 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 type Parent = DefaultTreeAdapterTypes.ParentNode;
 type Node = DefaultTreeAdapterTypes.ChildNode;
-type Section = { heading: string; anchor: string | null; text: string };
+type Section = { heading: string; anchor: string | null; text: string; tableHeader?: string };
 export type Passage = Section;
 export type Document = {
   title: string;
@@ -115,6 +115,69 @@ function htmlDocument(source: string, url: string): Document {
   };
 }
 
+type PdfTextItem = {
+  str: string;
+  transform: number[];
+  width: number;
+  height: number;
+  hasEOL: boolean;
+};
+
+// PDF text arrives as positioned fragments. Retain line and column boundaries
+// before chunking so a numeric value stays next to its row and column labels.
+export function pdfPageSections(items: PdfTextItem[], pageNumber: number): Section[] {
+  const lines: Array<{ text: string; height: number }> = [];
+  let line = "";
+  let height = 0;
+  let previous: PdfTextItem | undefined;
+  const flush = () => {
+    if (line.trim()) lines.push({ text: tidy(line), height });
+    line = "";
+    height = 0;
+    previous = undefined;
+  };
+  for (const item of items) {
+    if (previous && Math.abs(item.transform[5]! - previous.transform[5]!) > Math.max(2, height / 2))
+      flush();
+    if (item.str.trim()) {
+      const gap = previous ? item.transform[4]! - previous.transform[4]! - previous.width : 0;
+      line += (line ? (gap > Math.max(10, item.height * 1.25) ? " | " : " ") : "") + item.str;
+      height = Math.max(height, item.height);
+      previous = item;
+    }
+    if (item.hasEOL) flush();
+  }
+  flush();
+  const page = `Page ${pageNumber}`;
+  const anchor = `page=${pageNumber}`;
+  const sizes = lines.map(({ height }) => height).sort((a, b) => a - b);
+  const bodySize = sizes[Math.floor(sizes.length / 2)] ?? 0;
+  const sections: Section[] = [];
+  let heading = page;
+  let prose: string[] = [];
+  const flushProse = () => {
+    if (prose.length) sections.push({ heading, anchor, text: prose.join(" ") });
+    prose = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const { text, height } = lines[i]!;
+    if (text.includes(" | ") && lines[i + 1]?.text.includes(" | ")) {
+      flushProse();
+      const rows = [text];
+      while (lines[i + 1]?.text.includes(" | ")) rows.push(lines[++i]!.text);
+      const tableHeader = !/\p{N}/u.test(text) ? rows.shift() : undefined;
+      sections.push({ heading, anchor, text: rows.join("\n"), tableHeader });
+    } else if (text.length <= 100 && height > bodySize * 1.25 && !text.includes(" | ")) {
+      flushProse();
+      heading = text;
+    } else {
+      prose.push(text);
+    }
+  }
+  flushProse();
+  return sections;
+}
+
 export async function extractDocument(
   bytes: Uint8Array<ArrayBuffer>,
   contentType: string,
@@ -142,9 +205,12 @@ export async function extractDocument(
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
         const page = await pdf.getPage(pageNumber);
         const { items } = await page.getTextContent();
-        const text = tidy(items.map((item) => ("str" in item ? item.str : "")).join(" "));
-        if (text)
-          sections.push({ heading: `Page ${pageNumber}`, anchor: `page=${pageNumber}`, text });
+        sections.push(
+          ...pdfPageSections(
+            items.filter((item) => "str" in item),
+            pageNumber,
+          ),
+        );
         page.cleanup();
       }
       return { title, kind: "pdf", lang: null, sections, links: [] };
@@ -161,7 +227,39 @@ export async function extractDocument(
 export function makePassages(document: Document): Passage[] {
   const passages: Passage[] = [];
   for (const section of document.sections) {
-    const words = section.text.split(/\s+/u).flatMap((word) => word.match(/.{1,500}/gu) ?? []);
+    if (
+      document.kind === "pdf" &&
+      (section.tableHeader || section.text.includes("\n")) &&
+      section.text
+        .split("\n")
+        .every((row) => row.length + (section.tableHeader?.length ?? 0) <= 1600)
+    ) {
+      const rows = section.text.split("\n");
+      let rowBatch: string[] = [];
+      let length = section.tableHeader?.length ?? 0;
+      const pushRows = () => {
+        if (rowBatch.length)
+          passages.push({
+            heading: section.heading,
+            anchor: section.anchor,
+            text: [section.tableHeader, ...rowBatch].filter(Boolean).join("\n"),
+          });
+        rowBatch = [];
+        length = section.tableHeader?.length ?? 0;
+      };
+      for (const row of rows) {
+        if (length + row.length > 1600) pushRows();
+        rowBatch.push(row);
+        length += row.length + 1;
+      }
+      pushRows();
+      continue;
+    }
+    const words = [section.tableHeader, section.text]
+      .filter(Boolean)
+      .join(" ")
+      .split(/\s+/u)
+      .flatMap((word) => word.match(/.{1,500}/gu) ?? []);
     let offset = 0;
     while (offset < words.length) {
       let end = offset;

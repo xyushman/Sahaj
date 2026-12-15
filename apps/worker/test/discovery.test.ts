@@ -6,7 +6,7 @@ import {
   normalizeUrl,
   robotsPolicy,
 } from "../src/discovery";
-import { documentHash, extractDocument, makePassages } from "../src/extract";
+import { documentHash, extractDocument, makePassages, pdfPageSections } from "../src/extract";
 
 const hosts = ["www.au.bank.in"];
 const origin = "https://www.au.bank.in";
@@ -15,9 +15,9 @@ describe("origin policy", () => {
   it("refuses http and ports unless the origin is explicitly a fixture", () => {
     expect(normalizeUrl("http://127.0.0.1:9099/page", ["127.0.0.1"])).toBeNull();
     expect(normalizeUrl("https://127.0.0.1:9099/page", ["127.0.0.1"])).toBeNull();
-    expect(
-      normalizeUrl("http://127.0.0.1:9099/page", ["127.0.0.1"], undefined, true),
-    ).toBe("http://127.0.0.1:9099/page");
+    expect(normalizeUrl("http://127.0.0.1:9099/page", ["127.0.0.1"], undefined, true)).toBe(
+      "http://127.0.0.1:9099/page",
+    );
     expect(normalizeUrl("http://evil.example/page", ["127.0.0.1"], undefined, true)).toBeNull();
   });
 
@@ -81,4 +81,29 @@ describe("sitemap crawl inputs", () => {
       documentHash(await extractDocument(bytes, "text/html", `${origin}/copy`)),
     );
   });
+});
+
+it("keeps a PDF table caption, column labels and values on the same cited page", () => {
+  const fragment = (str: string, x: number, y: number, height: number, hasEOL = false) => ({
+    str,
+    transform: [height, 0, 0, height, x, y],
+    width: str.length * 4,
+    height,
+    hasEOL,
+  });
+  const sections = pdfPageSections(
+    [
+      fragment("Daily limits", 20, 200, 16, true),
+      fragment("Channel", 20, 175, 10),
+      fragment("Limit", 150, 175, 10, true),
+      fragment("ATM", 20, 160, 10),
+      fragment("₹25,000", 150, 160, 10, true),
+    ],
+    3,
+  );
+  expect(
+    makePassages({ title: "Card terms", kind: "pdf", lang: null, links: [], sections }),
+  ).toEqual([
+    { heading: "Daily limits", anchor: "page=3", text: "Channel | Limit\nATM | ₹25,000" },
+  ]);
 });

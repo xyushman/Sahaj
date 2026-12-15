@@ -67,6 +67,18 @@ const COMMON_TYPOS: Record<string, string> = {
 };
 
 const LOCAL_TERMS: Record<string, string[]> = {
+  "औसत मासिक शेष": ["average monthly balance"],
+  "औसत मासिक बैलेंस": ["average monthly balance"],
+  "जमा बीमा": ["deposit insurance"],
+  "समय से पहले निकासी": ["premature withdrawal"],
+  "पते के प्रमाण": ["address proof"],
+  "निवास प्रमाण": ["address proof"],
+  "पूरा केवाईसी": ["full kyc"],
+  "बकाया राशि": ["outstanding balance"],
+  "परिपक्वता से पहले": ["premature withdrawal"],
+  "वार्षिक शुल्क": ["annual fee"],
+  "चुकौती की अवधि": ["repayment tenure"],
+  "कार्ड की सीमा": ["card limit"],
   "सावधि जमा": ["fixed deposit"],
   एफडी: ["fixed deposit"],
   "फ़िक्स्ड डिपॉज़िट": ["fixed deposit"],
@@ -588,4 +600,3 @@ export const LOCAL_STOPWORDS = new Set([
   "think",
   "approving",
 ]);
-
