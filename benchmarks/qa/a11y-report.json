@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-15T08:05:14.053Z",
+  "measuredAt": "2026-12-15T08:15:43.537Z",
   "viewport": {
     "width": 1280,
     "height": 900
@@ -220,7 +220,7 @@
           "name": "Your question",
           "ring": true,
           "visible": true,
-          "inViewport": true
+          "inViewport": false
         },
         {
           "tag": "button",
@@ -248,7 +248,7 @@
           "name": "PricingSchedule of ChargesBalance shortfall, cash handling, cards, statements, c",
           "ring": true,
           "visible": true,
-          "inViewport": true
+          "inViewport": false
         },
         {
           "tag": "button",

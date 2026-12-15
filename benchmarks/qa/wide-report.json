@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-15T08:04:26.715Z",
+  "measuredAt": "2026-12-15T08:14:54.717Z",
   "widths": [
     375,
     768,
@@ -117,7 +117,7 @@
       "headerBottom": 52,
       "headerPosition": "sticky",
       "firstTextTop": 68,
-      "scrollHeight": 894,
+      "scrollHeight": 914,
       "errors": [],
       "file": "benchmarks\\qa\\wide-375-insights.png"
     },
@@ -168,13 +168,13 @@
       "longestLine": 289.15625,
       "longestOn": "p.muted",
       "contentRatio": 1,
-      "columns": 3,
-      "gutter": 9,
+      "columns": 2,
+      "gutter": 1,
       "coveredByHeader": false,
       "headerBottom": 274,
       "headerPosition": "static",
       "firstTextTop": 153,
-      "scrollHeight": 2319,
+      "scrollHeight": 2317,
       "errors": [],
       "file": "benchmarks\\qa\\wide-375-admin.png"
     },
@@ -359,12 +359,12 @@
       "longestOn": "p.muted",
       "contentRatio": 1,
       "columns": 3,
-      "gutter": 9,
+      "gutter": 1,
       "coveredByHeader": false,
       "headerBottom": 274,
       "headerPosition": "static",
       "firstTextTop": 153,
-      "scrollHeight": 1919,
+      "scrollHeight": 1917,
       "errors": [],
       "file": "benchmarks\\qa\\wide-768-admin.png"
     },
