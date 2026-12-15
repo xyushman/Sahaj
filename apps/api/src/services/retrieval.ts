@@ -22,6 +22,7 @@ export type RetrievalMode = "hybrid" | "lexical-only" | "vector-only";
 
 export interface RetrievalResult {
   chunks: RetrievedChunk[];
+  candidateIds: string[];
   citations: Map<string, Citation>;
   facts: CorpusFact[];
   bestScore: number;
@@ -230,7 +231,10 @@ export async function retrieve(
   const strong = ranked.filter((entry) => entry.score >= minScore);
 
   // Keep a small nearest-page fallback for the honest cannot_find state.
-  const picked = (strong.length > 0 ? strong : ranked.slice(0, 3)).slice(0, limit);
+  const picked = (strong.length > 0 ? strong : ranked.slice(0, 3)).slice(
+    0,
+    candidateLimit(limit, mode),
+  );
 
   const chunks: RetrievedChunk[] = [];
   const citations = new Map<string, Citation>();
@@ -255,10 +259,12 @@ export async function retrieve(
     });
   }
 
+  const selected = await rankCandidates(normalized.expandedTokens, chunks, limit, mode);
   return {
-    chunks,
-    citations,
-    facts: factsForChunks(chunks.map((chunk) => chunk.id)),
+    chunks: selected,
+    candidateIds: chunks.map(({ id }) => id),
+    citations: selectCitations(citations, selected),
+    facts: factsForChunks(selected.map((chunk) => chunk.id)),
     bestScore: chunks[0]?.score ?? 0,
     unknownTerms,
     recognizedTerms: known,
@@ -302,7 +308,12 @@ export function splitSubQueries(rawQuery: string): string[] {
   }
 
   const cleaned = parts
-    .map((part) => part.replace(SPLIT_PREFIX, "").replace(/^[,;.\s]+/, "").trim())
+    .map((part) =>
+      part
+        .replace(SPLIT_PREFIX, "")
+        .replace(/^[,;.\s]+/, "")
+        .trim(),
+    )
     .filter((part) => part.length >= 8 && contentWordCount(part) >= 2);
 
   if (cleaned.length < 2) return [rawQuery];
@@ -383,10 +394,9 @@ async function retrieveSubQueries(
 
   return {
     chunks,
+    candidateIds: [...new Set(results.flatMap((result) => result.candidateIds))],
     citations,
-    facts: fromDb
-      ? [...factsById.values()]
-      : factsForChunks(chunks.map((chunk) => chunk.id)),
+    facts: fromDb ? [...factsById.values()] : factsForChunks(chunks.map((chunk) => chunk.id)),
     bestScore: chunks[0]?.score ?? 0,
     unknownTerms: intersectUnknown(results),
     recognizedTerms: [...new Set(results.flatMap((result) => result.recognizedTerms))],
@@ -557,6 +567,26 @@ interface DbFactRow {
   chunk_corpus_id: string | null;
 }
 
+function candidateLimit(limit: number, mode: RetrievalMode): number {
+  return mode === "hybrid" && ai.rerank.name !== "none" ? Math.max(limit, 20) : limit;
+}
+
+function rankCandidates(
+  terms: string[],
+  chunks: RetrievedChunk[],
+  limit: number,
+  mode: RetrievalMode,
+) {
+  return mode === "hybrid"
+    ? ai.rerank.rerank(terms.join(" "), chunks, limit)
+    : chunks.slice(0, limit);
+}
+
+function selectCitations(citations: Map<string, Citation>, chunks: RetrievedChunk[]) {
+  const ids = new Set(chunks.map(({ id }) => id));
+  return new Map([...citations].filter(([id]) => ids.has(id)));
+}
+
 async function retrieveFromDb(
   expandedTokens: string[],
   queryVector: number[],
@@ -649,7 +679,9 @@ async function retrieveFromDb(
       }
     });
 
-    const top = [...fused.values()].sort((a, b) => b.score - a.score).slice(0, limit);
+    const top = [...fused.values()]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, candidateLimit(limit, mode));
     const maxFused = top[0]?.score ?? 1;
 
     const chunks: RetrievedChunk[] = [];
@@ -686,12 +718,18 @@ async function retrieveFromDb(
       });
     }
 
+    const selected = await rankCandidates(expandedTokens, chunks, limit, mode);
     const facts = await loadDbFacts(
       indexVersion,
-      chunks.map((chunk) => chunk.id),
+      selected.map((chunk) => chunk.id),
     );
-
-    return { chunks, citations, facts, live };
+    return {
+      chunks: selected,
+      candidateIds: chunks.map(({ id }) => id),
+      citations: selectCitations(citations, selected),
+      facts,
+      live,
+    };
   } catch (error) {
     if (!warnedDb) {
       warnedDb = true;

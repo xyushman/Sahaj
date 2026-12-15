@@ -1,3 +1,4 @@
+import { LexicalReranker } from "./rerank";
 import { BedrockChatProvider, BedrockEmbeddingProvider } from "./bedrock";
 import { GeminiChatProvider, GeminiEmbeddingProvider } from "./gemini";
 import {
@@ -114,6 +115,8 @@ function createEmbeddingProvider(cfg: AiConfig): EmbeddingProvider {
 
 function createRerankProvider(cfg: AiConfig): RerankProvider {
   switch (cfg.rerankProvider) {
+    case "lexical":
+      return new LexicalReranker();
     case "mock":
       return new MockRerankProvider();
     case "none":

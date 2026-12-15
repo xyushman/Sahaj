@@ -58,6 +58,7 @@ try {
           provider: ai.chat.name,
           embeddingProvider: ai.embeddings.name,
           embeddingModel: embeddingModelId,
+          reranker: ai.rerank.name,
           indexVersion: index.indexVersion,
           ablations,
         },
@@ -67,6 +68,32 @@ try {
     );
 
   console.table(LANGS.map((lang) => ({ language: lang, ...report.byLanguage[lang] })));
+  console.table(
+    LANGS.map((lang) => {
+      const cases = report.cases.filter((item) => item.lang === lang && item.sourceTrace);
+      return {
+        language: lang,
+        cases: cases.length,
+        noRetrieval: cases.filter(({ sourceTrace }) => !sourceTrace?.retrievalAttempted).length,
+        missingCandidates: cases.reduce(
+          (count, item) =>
+            count +
+            (item.sourceTrace?.retrievalAttempted
+              ? item.sourceTrace.missingFromCandidates.length
+              : 0),
+          0,
+        ),
+        lostAfterRanking: cases.reduce(
+          (count, item) => count + (item.sourceTrace?.lostAfterRanking.length ?? 0),
+          0,
+        ),
+        leftUncited: cases.reduce(
+          (count, item) => count + (item.sourceTrace?.leftUncited.length ?? 0),
+          0,
+        ),
+      };
+    }),
+  );
   if (ablations.length)
     console.table(ablations.map(({ variant, summary }) => ({ variant, ...summary })));
   if (flags.has("--gate")) {

@@ -73,6 +73,7 @@ export interface AnswerOptions {
     facts?: boolean;
     verifier?: boolean;
     strictProvider?: boolean;
+    onRetrieval?: (candidateIds: string[], rankedIds: string[]) => void;
   };
 }
 
@@ -157,7 +158,8 @@ export async function answerQuestion(
     ? resolveFollowUp(options.sessionId, message)
     : { query: message, isFollowUp: false };
 
-  const key = cacheKey(followUp.query, lang, indexVersion, index.factRevision);
+  const key =
+    cacheKey(followUp.query, lang, indexVersion, index.factRevision) + ":" + ai.rerank.name;
   if (!followUp.isFollowUp && options.useCache !== false) {
     const cached = await getCached(key);
     if (cached) {
@@ -202,6 +204,10 @@ export async function answerQuestion(
   if (options.evaluation?.strictProvider && retrieval.source !== "db") {
     throw new Error("Benchmark retrieval lost the Postgres index");
   }
+  options.evaluation?.onRetrieval?.(
+    retrieval.candidateIds,
+    retrieval.chunks.map(({ id }) => id),
+  );
   recordRetrievalSource(retrieval.source);
 
   // One unfamiliar word can be ordinary conversational phrasing. Two unknown

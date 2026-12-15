@@ -39,7 +39,7 @@ const EnvSchema = z.object({
 
   CHAT_PROVIDER: z.enum(["mock", "gemini", "grok", "openai", "bedrock", "unsloth"]).default("mock"),
   EMBEDDING_PROVIDER: z.enum(["mock", "gemini", "openai", "bedrock"]).default("mock"),
-  RERANK_PROVIDER: z.enum(["none", "bedrock", "mock"]).default("none"),
+  RERANK_PROVIDER: z.enum(["none", "bedrock", "mock", "lexical"]).default("lexical"),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1024),
 
   GEMINI_API_KEY: z.string().optional(),

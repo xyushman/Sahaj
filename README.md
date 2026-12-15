@@ -340,6 +340,9 @@ Errors use the standard shape:
 
 ## Evaluation
 
+Hybrid retrieval reranks a shortlist using normalized query term coverage in
+passage titles and text. Set `RERANK_PROVIDER=none` to compare with rank fusion alone.
+
 ```bash
 pnpm bench              # evaluate the running API
 pnpm bench:offline      # validate dataset fields, uniqueness and coverage

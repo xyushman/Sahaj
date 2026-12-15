@@ -96,13 +96,20 @@ async function runCase(
   const sessionId = randomUUID();
   const startedAt = Date.now();
   let last: Awaited<ReturnType<typeof answerQuestion>> | null = null;
+  let retrieval: BenchAnswer["retrieval"];
   try {
     for (const turn of testCase.turns) {
+      retrieval = undefined;
       last = await answerQuestion(turn, {
         sessionId,
         lang: requestedLang(testCase),
         useCache: false,
-        evaluation,
+        evaluation: {
+          ...evaluation,
+          onRetrieval(candidateIds, rankedIds) {
+            retrieval = { candidateIds, rankedIds };
+          },
+        },
       });
     }
     return {
@@ -112,6 +119,7 @@ async function runCase(
         last?.done.verdict === "answered" ? last.citations.map((citation) => citation.id) : [],
       latencyMs: Date.now() - startedAt,
       verification: last?.done.verification,
+      retrieval,
       segmentsChecked: last
         ? last.segments.length + (last.done.verification?.segmentsDropped ?? 0)
         : undefined,

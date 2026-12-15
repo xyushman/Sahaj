@@ -91,7 +91,7 @@ export interface AiProviders {
 
 export type ChatProviderName = "mock" | "gemini" | "grok" | "openai" | "bedrock" | "unsloth";
 export type EmbeddingProviderName = "mock" | "gemini" | "openai" | "bedrock";
-export type RerankProviderName = "none" | "bedrock" | "mock";
+export type RerankProviderName = "none" | "bedrock" | "mock" | "lexical";
 
 export interface AiConfig {
   chatProvider: ChatProviderName;

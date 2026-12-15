@@ -39,6 +39,7 @@ export interface BenchAnswer {
   };
   /** Segments presented to the verifier (kept + dropped). */
   segmentsChecked?: number;
+  retrieval?: { candidateIds: string[]; rankedIds: string[] };
 }
 
 export interface CaseScore {
@@ -58,6 +59,12 @@ export interface CaseScore {
   segmentSurvival: number | null;
   numericFidelity: number | null;
   segmentsDropped: number | null;
+  sourceTrace?: {
+    missingFromCandidates: string[];
+    lostAfterRanking: string[];
+    leftUncited: string[];
+    retrievalAttempted: boolean;
+  };
 }
 
 export interface ScoreSummary {
@@ -195,6 +202,24 @@ export async function runBench(
       hasGoldSources: c.goldSources.length > 0,
       citationRecall: goldSourceRecall(c.goldSources, answer.citations),
       citationPrecision: goldSourcePrecision(c.goldSources, answer.citations),
+      ...(c.goldSources.length
+        ? {
+            sourceTrace: {
+              retrievalAttempted: !!answer.retrieval,
+              missingFromCandidates: c.goldSources.filter(
+                (id) => !answer.retrieval?.candidateIds.includes(id),
+              ),
+              lostAfterRanking: c.goldSources.filter(
+                (id) =>
+                  answer.retrieval?.candidateIds.includes(id) &&
+                  !answer.retrieval.rankedIds.includes(id),
+              ),
+              leftUncited: c.goldSources.filter(
+                (id) => answer.retrieval?.rankedIds.includes(id) && !answer.citations.includes(id),
+              ),
+            },
+          }
+        : {}),
       segmentSurvival:
         checked !== null && checked > 0 && dropped !== null ? (checked - dropped) / checked : null,
       numericFidelity: answer.verification?.numericFidelity ?? null,
