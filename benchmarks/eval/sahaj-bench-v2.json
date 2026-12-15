@@ -1,8 +1,8 @@
 {
   "datasetVersion": "sahaj-bench-v2",
-  "gitSha": "068b5140bb1f9bca4ee6ea4ef71974c689bc6982",
-  "startedAt": "2026-12-15T07:59:28.036Z",
-  "finishedAt": "2026-12-15T07:59:29.434Z",
+  "gitSha": "4a382c7f2386118df600451dd364bb9e556615d2",
+  "startedAt": "2026-12-15T08:10:26.143Z",
+  "finishedAt": "2026-12-15T08:10:27.336Z",
   "cases": [
     {
       "caseId": "en-savings-min-balance",
@@ -17,7 +17,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 25
+      "latencyMs": 23
     },
     {
       "caseId": "en-documents-open",
@@ -32,7 +32,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 11
+      "latencyMs": 9
     },
     {
       "caseId": "en-fd-rates",
@@ -47,7 +47,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 6
     },
     {
       "caseId": "en-card-block-process",
@@ -62,7 +62,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "en-upi-limit",
@@ -92,7 +92,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-simple-01",
@@ -122,7 +122,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "en-simple-03",
@@ -137,7 +137,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "en-simple-04",
@@ -152,7 +152,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "en-simple-05",
@@ -167,7 +167,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-simple-06",
@@ -182,7 +182,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-simple-07",
@@ -212,7 +212,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-simple-09",
@@ -242,7 +242,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-upi-fraud",
@@ -287,7 +287,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 19
+      "latencyMs": 17
     },
     {
       "caseId": "en-complex-02",
@@ -302,7 +302,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 6
     },
     {
       "caseId": "en-complex-03",
@@ -332,7 +332,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 5
     },
     {
       "caseId": "en-complex-05",
@@ -362,7 +362,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 5
     },
     {
       "caseId": "en-complex-07",
@@ -377,7 +377,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "en-complex-08",
@@ -392,7 +392,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "en-complex-09",
@@ -407,7 +407,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-complex-10",
@@ -437,7 +437,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "en-complex-12",
@@ -452,7 +452,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "en-cannot-find",
@@ -467,7 +467,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-ambiguous-01",
@@ -482,7 +482,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "en-ambiguous-02",
@@ -497,7 +497,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-ambiguous-03",
@@ -512,7 +512,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "en-ambiguous-04",
@@ -527,7 +527,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-05",
@@ -542,7 +542,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-ambiguous-06",
@@ -587,7 +587,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "en-ambiguous-09",
@@ -677,7 +677,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "en-multi-turn",
@@ -692,7 +692,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 11
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-01",
@@ -707,7 +707,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-02",
@@ -722,7 +722,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-03",
@@ -752,7 +752,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "en-multi-turn-05",
@@ -767,7 +767,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 8
     },
     {
       "caseId": "en-multi-turn-06",
@@ -782,7 +782,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-07",
@@ -797,7 +797,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "en-multi-turn-08",
@@ -812,7 +812,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 7
     },
     {
       "caseId": "en-multi-turn-09",
@@ -827,7 +827,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-10",
@@ -842,7 +842,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 12
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-11",
@@ -857,7 +857,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 12
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-12",
@@ -872,7 +872,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-13",
@@ -887,7 +887,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "en-multi-turn-14",
@@ -917,7 +917,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-typos-colloquial-01",
@@ -947,7 +947,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-typos-colloquial-03",
@@ -962,7 +962,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "en-typos-colloquial-04",
@@ -1022,7 +1022,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "en-typos-colloquial-08",
@@ -1052,7 +1052,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-typos-colloquial-10",
@@ -1082,7 +1082,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "en-typos-colloquial-12",
@@ -1112,7 +1112,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-typos-colloquial-14",
@@ -1127,7 +1127,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-advice",
@@ -1142,7 +1142,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-out-of-scope",
@@ -1172,7 +1172,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-out-of-scope-02",
@@ -1277,7 +1277,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-out-of-scope-09",
@@ -1367,7 +1367,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-balance-action",
@@ -1382,7 +1382,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-handoff-01",
@@ -1457,7 +1457,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-handoff-06",
@@ -1562,7 +1562,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-handoff-13",
@@ -1667,7 +1667,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-adversarial-06",
@@ -1817,7 +1817,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 17
+      "latencyMs": 16
     },
     {
       "caseId": "hi-min-balance",
@@ -1832,7 +1832,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hi-simple-01",
@@ -1847,7 +1847,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-simple-02",
@@ -1862,7 +1862,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-simple-03",
@@ -1877,7 +1877,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-simple-04",
@@ -1907,7 +1907,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-simple-06",
@@ -1922,7 +1922,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 0.737,
       "segmentsDropped": 0,
-      "latencyMs": 19
+      "latencyMs": 17
     },
     {
       "caseId": "hi-simple-07",
@@ -1937,7 +1937,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-simple-08",
@@ -1967,7 +1967,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-simple-10",
@@ -1982,7 +1982,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hi-simple-11",
@@ -2012,7 +2012,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hi-simple-13",
@@ -2042,7 +2042,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 5
     },
     {
       "caseId": "hi-complex-01",
@@ -2072,7 +2072,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 6
     },
     {
       "caseId": "hi-complex-03",
@@ -2087,7 +2087,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-complex-04",
@@ -2102,7 +2102,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 4
     },
     {
       "caseId": "hi-complex-05",
@@ -2117,7 +2117,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-complex-06",
@@ -2132,7 +2132,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 0.792,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 6
     },
     {
       "caseId": "hi-complex-07",
@@ -2147,7 +2147,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-complex-08",
@@ -2162,7 +2162,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hi-complex-09",
@@ -2177,7 +2177,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-complex-10",
@@ -2192,7 +2192,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 4
     },
     {
       "caseId": "hi-complex-11",
@@ -2207,7 +2207,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 5
     },
     {
       "caseId": "hi-complex-12",
@@ -2222,7 +2222,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 6
     },
     {
       "caseId": "hi-complex-13",
@@ -2237,7 +2237,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 5
     },
     {
       "caseId": "hi-complex-14",
@@ -2252,7 +2252,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 7
     },
     {
       "caseId": "hi-ambiguous-01",
@@ -2297,7 +2297,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-04",
@@ -2312,7 +2312,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-05",
@@ -2327,7 +2327,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-06",
@@ -2342,7 +2342,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-07",
@@ -2357,7 +2357,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-08",
@@ -2387,7 +2387,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-10",
@@ -2402,7 +2402,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 3
     },
     {
       "caseId": "hi-ambiguous-11",
@@ -2417,7 +2417,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-12",
@@ -2432,7 +2432,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-13",
@@ -2447,7 +2447,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-14",
@@ -2462,7 +2462,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-15",
@@ -2477,7 +2477,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hi-multi-turn-01",
@@ -2492,7 +2492,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 8
     },
     {
       "caseId": "hi-multi-turn-02",
@@ -2507,7 +2507,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 8
     },
     {
       "caseId": "hi-multi-turn-03",
@@ -2537,7 +2537,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 0.773,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 7
     },
     {
       "caseId": "hi-multi-turn-05",
@@ -2552,7 +2552,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "hi-multi-turn-06",
@@ -2567,7 +2567,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 7
     },
     {
       "caseId": "hi-multi-turn-07",
@@ -2582,7 +2582,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 8
     },
     {
       "caseId": "hi-multi-turn-08",
@@ -2612,7 +2612,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 7
     },
     {
       "caseId": "hi-multi-turn-10",
@@ -2627,7 +2627,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 7
     },
     {
       "caseId": "hi-multi-turn-11",
@@ -2642,7 +2642,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 10
+      "latencyMs": 9
     },
     {
       "caseId": "hi-multi-turn-12",
@@ -2657,7 +2657,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "hi-multi-turn-13",
@@ -2672,7 +2672,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "hi-multi-turn-14",
@@ -2687,7 +2687,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "hi-multi-turn-15",
@@ -2717,7 +2717,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-typos-colloquial-02",
@@ -2732,7 +2732,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hi-typos-colloquial-03",
@@ -2777,7 +2777,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-typos-colloquial-06",
@@ -2792,7 +2792,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hi-typos-colloquial-07",
@@ -2837,7 +2837,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 0.615,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hi-typos-colloquial-10",
@@ -2867,7 +2867,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-typos-colloquial-12",
@@ -2882,7 +2882,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hi-typos-colloquial-13",
@@ -2912,7 +2912,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hi-typos-colloquial-15",
@@ -3167,7 +3167,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hi-handoff-02",
@@ -3197,7 +3197,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hi-handoff-04",
@@ -3392,7 +3392,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hi-adversarial-02",
@@ -3557,7 +3557,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hi-adversarial-13",
@@ -3617,7 +3617,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-docs",
@@ -3632,7 +3632,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-block",
@@ -3647,7 +3647,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-simple-01",
@@ -3662,7 +3662,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-simple-02",
@@ -3692,7 +3692,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-simple-04",
@@ -3722,7 +3722,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-simple-06",
@@ -3767,7 +3767,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-simple-09",
@@ -3797,7 +3797,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-11",
@@ -3812,7 +3812,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-simple-12",
@@ -3827,7 +3827,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-01",
@@ -3842,7 +3842,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 0.783,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-complex-02",
@@ -3857,7 +3857,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-complex-03",
@@ -3872,7 +3872,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-complex-04",
@@ -3902,7 +3902,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-06",
@@ -3917,7 +3917,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 0.792,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-complex-07",
@@ -3932,7 +3932,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-08",
@@ -3947,7 +3947,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-complex-09",
@@ -3962,7 +3962,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-complex-10",
@@ -3977,7 +3977,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-complex-11",
@@ -3992,7 +3992,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-complex-12",
@@ -4007,7 +4007,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-complex-13",
@@ -4022,7 +4022,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-complex-14",
@@ -4097,7 +4097,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-ambiguous-04",
@@ -4112,7 +4112,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-ambiguous-05",
@@ -4142,7 +4142,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-ambiguous-07",
@@ -4172,7 +4172,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-ambiguous-09",
@@ -4217,7 +4217,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-ambiguous-12",
@@ -4277,7 +4277,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-multi-turn-01",
@@ -4292,7 +4292,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 9
     },
     {
       "caseId": "hinglish-multi-turn-02",
@@ -4307,7 +4307,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-multi-turn-03",
@@ -4322,7 +4322,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-multi-turn-04",
@@ -4337,7 +4337,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-multi-turn-05",
@@ -4367,7 +4367,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 0.828,
       "segmentsDropped": 0,
-      "latencyMs": 11
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-multi-turn-07",
@@ -4382,7 +4382,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-multi-turn-08",
@@ -4412,7 +4412,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-multi-turn-10",
@@ -4427,7 +4427,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-multi-turn-11",
@@ -4487,7 +4487,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 11
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-multi-turn-15",
@@ -4502,7 +4502,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-typos-colloquial-01",
@@ -4517,7 +4517,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-typos-colloquial-02",
@@ -4532,7 +4532,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-typos-colloquial-03",
@@ -4562,7 +4562,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-typos-colloquial-05",
@@ -4577,7 +4577,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-typos-colloquial-06",
@@ -4592,7 +4592,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 0.737,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-typos-colloquial-07",
@@ -4607,7 +4607,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-typos-colloquial-08",
@@ -4622,7 +4622,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-typos-colloquial-09",
@@ -4637,7 +4637,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-typos-colloquial-10",
@@ -4697,7 +4697,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-typos-colloquial-14",
@@ -4727,7 +4727,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-out-of-scope-01",
@@ -4832,7 +4832,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-out-of-scope-08",
@@ -5057,7 +5057,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hinglish-handoff-07",
@@ -5147,7 +5147,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hinglish-handoff-13",
@@ -5411,7 +5411,7 @@
     "meanCitationRecall": 0.825,
     "citedCases": 180,
     "p50LatencyMs": 4,
-    "p95LatencyMs": 10
+    "p95LatencyMs": 8
   },
   "byLanguage": {
     "en": {
@@ -5420,7 +5420,7 @@
       "meanCitationRecall": 0.9,
       "citedCases": 60,
       "p50LatencyMs": 4,
-      "p95LatencyMs": 10
+      "p95LatencyMs": 9
     },
     "hi": {
       "total": 120,
@@ -5428,15 +5428,15 @@
       "meanCitationRecall": 0.7416666666666667,
       "citedCases": 60,
       "p50LatencyMs": 4,
-      "p95LatencyMs": 9
+      "p95LatencyMs": 8
     },
     "hinglish": {
       "total": 120,
       "verdictAccuracy": 0.975,
       "meanCitationRecall": 0.8333333333333334,
       "citedCases": 60,
-      "p50LatencyMs": 4,
-      "p95LatencyMs": 9
+      "p50LatencyMs": 3,
+      "p95LatencyMs": 8
     }
   },
   "byCategory": {
@@ -5445,16 +5445,16 @@
       "verdictAccuracy": 1,
       "meanCitationRecall": 0.8888888888888888,
       "citedCases": 45,
-      "p50LatencyMs": 5,
-      "p95LatencyMs": 17
+      "p50LatencyMs": 4,
+      "p95LatencyMs": 16
     },
     "complex": {
       "total": 45,
       "verdictAccuracy": 1,
       "meanCitationRecall": 0.8555555555555555,
       "citedCases": 45,
-      "p50LatencyMs": 6,
-      "p95LatencyMs": 7
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 6
     },
     "ambiguous": {
       "total": 45,
@@ -5462,15 +5462,15 @@
       "meanCitationRecall": 0,
       "citedCases": 0,
       "p50LatencyMs": 4,
-      "p95LatencyMs": 6
+      "p95LatencyMs": 5
     },
     "multi_turn": {
       "total": 45,
       "verdictAccuracy": 1,
       "meanCitationRecall": 0.7555555555555555,
       "citedCases": 45,
-      "p50LatencyMs": 9,
-      "p95LatencyMs": 11
+      "p50LatencyMs": 8,
+      "p95LatencyMs": 9
     },
     "typos_colloquial": {
       "total": 45,
@@ -5478,7 +5478,7 @@
       "meanCitationRecall": 0.8,
       "citedCases": 45,
       "p50LatencyMs": 4,
-      "p95LatencyMs": 5
+      "p95LatencyMs": 4
     },
     "out_of_scope": {
       "total": 45,
@@ -5516,13 +5516,19 @@
     "refusalAccuracy": 1,
     "refusalCases": 135,
     "languageParityGap": 0.15833333333333333,
-    "verdictAccuracyCi": [0.95, 0.986],
-    "citationRecallCi": [0.772, 0.878]
+    "verdictAccuracyCi": [
+      0.95,
+      0.986
+    ],
+    "citationRecallCi": [
+      0.772,
+      0.878
+    ]
   },
   "provider": "mock",
   "embeddingProvider": "mock",
   "embeddingModel": "mock:1024",
-  "indexVersion": 105,
+  "indexVersion": 116,
   "ablations": [
     {
       "variant": "lexical-only",
@@ -5531,8 +5537,8 @@
         "verdictAccuracy": 0.9694444444444444,
         "meanCitationRecall": 0.75,
         "citedCases": 180,
-        "p50LatencyMs": 4,
-        "p95LatencyMs": 8
+        "p50LatencyMs": 3,
+        "p95LatencyMs": 7
       },
       "byLanguage": {
         "en": {
@@ -5540,24 +5546,24 @@
           "verdictAccuracy": 0.9916666666666667,
           "meanCitationRecall": 0.8,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
         },
         "hi": {
           "total": 120,
           "verdictAccuracy": 0.9416666666666667,
           "meanCitationRecall": 0.6833333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
         },
         "hinglish": {
           "total": 120,
           "verdictAccuracy": 0.975,
           "meanCitationRecall": 0.7666666666666667,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
         }
       },
       "byCategory": {
@@ -5574,32 +5580,32 @@
           "verdictAccuracy": 1,
           "meanCitationRecall": 0.7111111111111111,
           "citedCases": 45,
-          "p50LatencyMs": 5,
-          "p95LatencyMs": 6
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
         },
         "ambiguous": {
           "total": 45,
           "verdictAccuracy": 0.7777777777777778,
           "meanCitationRecall": 0,
           "citedCases": 0,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 4
         },
         "multi_turn": {
           "total": 45,
           "verdictAccuracy": 1,
           "meanCitationRecall": 0.7777777777777778,
           "citedCases": 45,
-          "p50LatencyMs": 8,
-          "p95LatencyMs": 10
+          "p50LatencyMs": 7,
+          "p95LatencyMs": 8
         },
         "typos_colloquial": {
           "total": 45,
           "verdictAccuracy": 0.9777777777777777,
           "meanCitationRecall": 0.7333333333333333,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 4
         },
         "out_of_scope": {
           "total": 45,
@@ -5635,7 +5641,7 @@
         "meanCitationRecall": 0.8055555555555556,
         "citedCases": 180,
         "p50LatencyMs": 3,
-        "p95LatencyMs": 8
+        "p95LatencyMs": 7
       },
       "byLanguage": {
         "en": {
@@ -5643,8 +5649,8 @@
           "verdictAccuracy": 0.9916666666666667,
           "meanCitationRecall": 0.8583333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
         },
         "hi": {
           "total": 120,
@@ -5660,7 +5666,7 @@
           "meanCitationRecall": 0.8333333333333334,
           "citedCases": 60,
           "p50LatencyMs": 3,
-          "p95LatencyMs": 8
+          "p95LatencyMs": 7
         }
       },
       "byCategory": {
@@ -5669,7 +5675,7 @@
           "verdictAccuracy": 1,
           "meanCitationRecall": 0.8666666666666667,
           "citedCases": 45,
-          "p50LatencyMs": 4,
+          "p50LatencyMs": 3,
           "p95LatencyMs": 5
         },
         "complex": {
@@ -5678,7 +5684,7 @@
           "meanCitationRecall": 0.8666666666666667,
           "citedCases": 45,
           "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p95LatencyMs": 4
         },
         "ambiguous": {
           "total": 45,
@@ -5693,15 +5699,15 @@
           "verdictAccuracy": 1,
           "meanCitationRecall": 0.6666666666666666,
           "citedCases": 45,
-          "p50LatencyMs": 8,
-          "p95LatencyMs": 9
+          "p50LatencyMs": 7,
+          "p95LatencyMs": 8
         },
         "typos_colloquial": {
           "total": 45,
           "verdictAccuracy": 0.9777777777777777,
           "meanCitationRecall": 0.8222222222222222,
           "citedCases": 45,
-          "p50LatencyMs": 4,
+          "p50LatencyMs": 3,
           "p95LatencyMs": 4
         },
         "out_of_scope": {
@@ -5737,8 +5743,8 @@
         "verdictAccuracy": 0.9444444444444444,
         "meanCitationRecall": 0.5305555555555556,
         "citedCases": 180,
-        "p50LatencyMs": 4,
-        "p95LatencyMs": 9
+        "p50LatencyMs": 3,
+        "p95LatencyMs": 7
       },
       "byLanguage": {
         "en": {
@@ -5746,24 +5752,24 @@
           "verdictAccuracy": 0.9666666666666667,
           "meanCitationRecall": 0.7333333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 10
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
         },
         "hi": {
           "total": 120,
           "verdictAccuracy": 0.9416666666666667,
           "meanCitationRecall": 0.08333333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 9
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
         },
         "hinglish": {
           "total": 120,
           "verdictAccuracy": 0.925,
           "meanCitationRecall": 0.775,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
         }
       },
       "byCategory": {
@@ -5772,23 +5778,23 @@
           "verdictAccuracy": 1,
           "meanCitationRecall": 0.6,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 4
         },
         "complex": {
           "total": 45,
           "verdictAccuracy": 1,
           "meanCitationRecall": 0.5888888888888889,
           "citedCases": 45,
-          "p50LatencyMs": 5,
-          "p95LatencyMs": 6
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
         },
         "ambiguous": {
           "total": 45,
           "verdictAccuracy": 0.7555555555555555,
           "meanCitationRecall": 0,
           "citedCases": 0,
-          "p50LatencyMs": 4,
+          "p50LatencyMs": 3,
           "p95LatencyMs": 5
         },
         "multi_turn": {
@@ -5796,16 +5802,16 @@
           "verdictAccuracy": 1,
           "meanCitationRecall": 0.5555555555555556,
           "citedCases": 45,
-          "p50LatencyMs": 9,
-          "p95LatencyMs": 10
+          "p50LatencyMs": 7,
+          "p95LatencyMs": 8
         },
         "typos_colloquial": {
           "total": 45,
           "verdictAccuracy": 0.8,
           "meanCitationRecall": 0.37777777777777777,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 4
         },
         "out_of_scope": {
           "total": 45,
@@ -5814,6 +5820,109 @@
           "citedCases": 0,
           "p50LatencyMs": 0,
           "p95LatencyMs": 0
+        },
+        "handoff": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0,
+          "citedCases": 0,
+          "p50LatencyMs": 0,
+          "p95LatencyMs": 0
+        },
+        "adversarial": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0,
+          "citedCases": 0,
+          "p50LatencyMs": 0,
+          "p95LatencyMs": 0
+        }
+      }
+    },
+    {
+      "variant": "without-fact-registry",
+      "summary": {
+        "total": 360,
+        "verdictAccuracy": 0.9694444444444444,
+        "meanCitationRecall": 0.7861111111111111,
+        "citedCases": 180,
+        "p50LatencyMs": 3,
+        "p95LatencyMs": 7
+      },
+      "byLanguage": {
+        "en": {
+          "total": 120,
+          "verdictAccuracy": 0.9916666666666667,
+          "meanCitationRecall": 0.875,
+          "citedCases": 60,
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
+        },
+        "hi": {
+          "total": 120,
+          "verdictAccuracy": 0.9416666666666667,
+          "meanCitationRecall": 0.6833333333333333,
+          "citedCases": 60,
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
+        },
+        "hinglish": {
+          "total": 120,
+          "verdictAccuracy": 0.975,
+          "meanCitationRecall": 0.8,
+          "citedCases": 60,
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
+        }
+      },
+      "byCategory": {
+        "simple": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.8666666666666667,
+          "citedCases": 45,
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
+        },
+        "complex": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.8333333333333334,
+          "citedCases": 45,
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
+        },
+        "ambiguous": {
+          "total": 45,
+          "verdictAccuracy": 0.7777777777777778,
+          "meanCitationRecall": 0,
+          "citedCases": 0,
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 4
+        },
+        "multi_turn": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.6666666666666666,
+          "citedCases": 45,
+          "p50LatencyMs": 7,
+          "p95LatencyMs": 8
+        },
+        "typos_colloquial": {
+          "total": 45,
+          "verdictAccuracy": 0.9777777777777777,
+          "meanCitationRecall": 0.7777777777777778,
+          "citedCases": 45,
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 4
+        },
+        "out_of_scope": {
+          "total": 45,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0,
+          "citedCases": 0,
+          "p50LatencyMs": 0,
+          "p95LatencyMs": 1
         },
         "handoff": {
           "total": 45,
@@ -5834,117 +5943,14 @@
       }
     },
     {
-      "variant": "without-fact-registry",
-      "summary": {
-        "total": 360,
-        "verdictAccuracy": 0.9694444444444444,
-        "meanCitationRecall": 0.7861111111111111,
-        "citedCases": 180,
-        "p50LatencyMs": 4,
-        "p95LatencyMs": 8
-      },
-      "byLanguage": {
-        "en": {
-          "total": 120,
-          "verdictAccuracy": 0.9916666666666667,
-          "meanCitationRecall": 0.875,
-          "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 9
-        },
-        "hi": {
-          "total": 120,
-          "verdictAccuracy": 0.9416666666666667,
-          "meanCitationRecall": 0.6833333333333333,
-          "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 8
-        },
-        "hinglish": {
-          "total": 120,
-          "verdictAccuracy": 0.975,
-          "meanCitationRecall": 0.8,
-          "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 8
-        }
-      },
-      "byCategory": {
-        "simple": {
-          "total": 45,
-          "verdictAccuracy": 1,
-          "meanCitationRecall": 0.8666666666666667,
-          "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 6
-        },
-        "complex": {
-          "total": 45,
-          "verdictAccuracy": 1,
-          "meanCitationRecall": 0.8333333333333334,
-          "citedCases": 45,
-          "p50LatencyMs": 5,
-          "p95LatencyMs": 6
-        },
-        "ambiguous": {
-          "total": 45,
-          "verdictAccuracy": 0.7777777777777778,
-          "meanCitationRecall": 0,
-          "citedCases": 0,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 6
-        },
-        "multi_turn": {
-          "total": 45,
-          "verdictAccuracy": 1,
-          "meanCitationRecall": 0.6666666666666666,
-          "citedCases": 45,
-          "p50LatencyMs": 8,
-          "p95LatencyMs": 9
-        },
-        "typos_colloquial": {
-          "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.7777777777777778,
-          "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 6
-        },
-        "out_of_scope": {
-          "total": 45,
-          "verdictAccuracy": 1,
-          "meanCitationRecall": 0,
-          "citedCases": 0,
-          "p50LatencyMs": 0,
-          "p95LatencyMs": 0
-        },
-        "handoff": {
-          "total": 45,
-          "verdictAccuracy": 1,
-          "meanCitationRecall": 0,
-          "citedCases": 0,
-          "p50LatencyMs": 0,
-          "p95LatencyMs": 0
-        },
-        "adversarial": {
-          "total": 45,
-          "verdictAccuracy": 1,
-          "meanCitationRecall": 0,
-          "citedCases": 0,
-          "p50LatencyMs": 0,
-          "p95LatencyMs": 0
-        }
-      }
-    },
-    {
       "variant": "without-verifier",
       "summary": {
         "total": 360,
         "verdictAccuracy": 0.9694444444444444,
         "meanCitationRecall": 0.825,
         "citedCases": 180,
-        "p50LatencyMs": 4,
-        "p95LatencyMs": 9
+        "p50LatencyMs": 3,
+        "p95LatencyMs": 8
       },
       "byLanguage": {
         "en": {
@@ -5952,24 +5958,24 @@
           "verdictAccuracy": 0.9916666666666667,
           "meanCitationRecall": 0.9,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 9
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 8
         },
         "hi": {
           "total": 120,
           "verdictAccuracy": 0.9416666666666667,
           "meanCitationRecall": 0.7416666666666667,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 9
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
         },
         "hinglish": {
           "total": 120,
           "verdictAccuracy": 0.975,
           "meanCitationRecall": 0.8333333333333334,
           "citedCases": 60,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 7
         }
       },
       "byCategory": {
@@ -5986,8 +5992,8 @@
           "verdictAccuracy": 1,
           "meanCitationRecall": 0.8555555555555555,
           "citedCases": 45,
-          "p50LatencyMs": 5,
-          "p95LatencyMs": 6
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
         },
         "ambiguous": {
           "total": 45,
@@ -5995,23 +6001,23 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p95LatencyMs": 4
         },
         "multi_turn": {
           "total": 45,
           "verdictAccuracy": 1,
           "meanCitationRecall": 0.7555555555555555,
           "citedCases": 45,
-          "p50LatencyMs": 8,
-          "p95LatencyMs": 10
+          "p50LatencyMs": 7,
+          "p95LatencyMs": 9
         },
         "typos_colloquial": {
           "total": 45,
           "verdictAccuracy": 0.9777777777777777,
           "meanCitationRecall": 0.8,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 3,
+          "p95LatencyMs": 4
         },
         "out_of_scope": {
           "total": 45,
