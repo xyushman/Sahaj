@@ -185,13 +185,14 @@ Chat and embeddings are separate providers behind one interface:
 
 ```bash
 CHAT_PROVIDER=mock        # mock | gemini | grok | openai | bedrock
-EMBEDDING_PROVIDER=mock   # mock | gemini | openai | bedrock
+EMBEDDING_PROVIDER=mock   # mock | e5 | gemini | openai | bedrock
 RERANK_PROVIDER=lexical   # lexical | flashrank | none | mock | bedrock
 ```
 
 | Provider         | Chat | Embeddings | Notes                                                             |
 | ---------------- | ---- | ---------- | ----------------------------------------------------------------- |
 | `mock` (default) | ✅   | ✅         | Deterministic, offline, no keys. Used by tests and CI.            |
+| `e5`             | ❌   | ✅         | Local multilingual embeddings. Set `EMBEDDING_PROVIDER=e5`.       |
 | `gemini`         | ✅   | ✅         | One `GEMINI_API_KEY` covers both. Strong Hindi/Hinglish.          |
 | `grok` (xAI)     | ✅   | ❌         | OpenAI-compatible chat only; pair with Gemini/OpenAI embeddings.  |
 | `openai`         | ✅   | ✅         | Any OpenAI-compatible base URL.                                   |
@@ -357,18 +358,28 @@ The default stays lexical. In the original 12-case held-out comparison, multilin
 FlashRank cited 7 of 12 gold passages versus 10 of 12 for lexical. All four Hindi
 gold passages entered its shortlist, and none survived its final ranking.
 
-To try multilingual E5, place the official [ONNX weights and tokenizer](https://huggingface.co/intfloat/multilingual-e5-small/tree/main/onnx) in a local directory as `model.onnx` and `tokenizer.json`, then run
-`/tmp/sahaj-retrieval-venv/bin/python scripts/e5-embeddings.py --model-dir /path/to/model`.
-Configure the OpenAI-compatible embedding adapter with
-`EMBEDDING_PROVIDER=openai OPENAI_API_KEY=local OPENAI_BASE_URL=http://127.0.0.1:8096/v1 OPENAI_EMBEDDING_MODEL=intfloat/multilingual-e5-small`
-and run `pnpm bench:held-out --candidate` against a benchmark database.
-The benchmark rebuilds the index for the chosen model.
+For the highest-scoring demo configuration, use multilingual E5 embeddings and lexical
+reranking. Place the official [ONNX weights and tokenizer](https://huggingface.co/intfloat/multilingual-e5-small/tree/main/onnx) in a local directory as `model.onnx` and `tokenizer.json`.
+
+```bash
+python3 -m venv /tmp/sahaj-e5-venv
+/tmp/sahaj-e5-venv/bin/pip install numpy onnxruntime tokenizers
+/tmp/sahaj-e5-venv/bin/python scripts/e5-embeddings.py --model-dir /path/to/model
+```
+
+Set `EMBEDDING_PROVIDER=e5` in the API and worker environment. `E5_BASE_URL` defaults
+to `http://127.0.0.1:8096/v1`. Use **Sources → Reindex curated snapshot** in the admin
+console when switching embedding models for the demo. For a crawler-backed index, publish a fresh crawl
+with the new embedding provider. To reproduce the measurements on a benchmark database,
+run `EMBEDDING_PROVIDER=e5 pnpm bench:quality --candidate` for all 360 cases and
+`EMBEDDING_PROVIDER=e5 pnpm bench:extended --candidate` for the 36-case holdout.
 
 ```bash
 pnpm bench              # evaluate the running API
 pnpm bench:offline      # validate dataset fields, uniqueness and coverage
 pnpm bench:ablations    # rebuild the demo index locally and run five ablations in Postgres
 pnpm bench:ci           # run the Postgres regression gate against the committed baseline
+pnpm bench:quality      # score all 360 cases with the configured providers
 pnpm bench:held-out     # score the separate 12-question retrieval set
 pnpm bench:extended     # score the expanded 36-case holdout
 ```

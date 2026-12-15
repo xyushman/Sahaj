@@ -7,7 +7,11 @@ import {
   MockRerankProvider,
   NoopRerankProvider,
 } from "./mock";
-import { OpenAiCompatibleChatProvider, OpenAiEmbeddingProvider } from "./openai-compatible";
+import {
+  MULTILINGUAL_E5,
+  OpenAiCompatibleChatProvider,
+  OpenAiEmbeddingProvider,
+} from "./openai-compatible";
 import type {
   AiConfig,
   AiProviders,
@@ -81,6 +85,7 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
         chatModel: cfg.unslothChatModel,
         reasoningEffort: cfg.unslothReasoningEffort,
         maxTokens: cfg.unslothMaxTokens,
+        jsonSchema: cfg.unslothJsonSchema,
         embeddingDimensions: cfg.embeddingDimensions,
         timeoutMs: cfg.chatTimeoutMs,
       });
@@ -102,15 +107,18 @@ function createEmbeddingProvider(cfg: AiConfig): EmbeddingProvider {
         timeoutMs: cfg.embeddingTimeoutMs,
       });
     case "openai":
+    case "e5": {
+      const localE5 = cfg.embeddingProvider === "e5";
       return new OpenAiEmbeddingProvider({
-        label: "openai",
-        apiKey: cfg.openaiApiKey ?? "",
-        baseUrl: cfg.openaiBaseUrl,
+        label: cfg.embeddingProvider,
+        apiKey: localE5 ? "local" : (cfg.openaiApiKey ?? ""),
+        baseUrl: localE5 ? (cfg.e5BaseUrl ?? "http://127.0.0.1:8096/v1") : cfg.openaiBaseUrl,
         chatModel: cfg.openaiChatModel,
-        embeddingModel: cfg.openaiEmbeddingModel,
+        embeddingModel: localE5 ? MULTILINGUAL_E5 : cfg.openaiEmbeddingModel,
         embeddingDimensions: cfg.embeddingDimensions,
         timeoutMs: cfg.embeddingTimeoutMs,
       });
+    }
     case "bedrock":
       return new BedrockEmbeddingProvider();
   }

@@ -90,7 +90,7 @@ export interface AiProviders {
 }
 
 export type ChatProviderName = "mock" | "gemini" | "grok" | "openai" | "bedrock" | "unsloth";
-export type EmbeddingProviderName = "mock" | "gemini" | "openai" | "bedrock";
+export type EmbeddingProviderName = "mock" | "gemini" | "openai" | "e5" | "bedrock";
 export type RerankProviderName = "none" | "bedrock" | "mock" | "lexical" | "flashrank";
 
 export interface AiConfig {
@@ -109,12 +109,14 @@ export interface AiConfig {
   openaiBaseUrl: string;
   openaiChatModel: string;
   openaiEmbeddingModel: string;
+  e5BaseUrl?: string;
   /** Unsloth Desktop / Studio exposes an OpenAI-compatible endpoint on localhost. */
   unslothBaseUrl: string;
   unslothApiKey: string;
   unslothChatModel: string;
   unslothReasoningEffort?: "none" | "low" | "medium" | "high";
   unslothMaxTokens?: number;
+  unslothJsonSchema?: boolean;
   embeddingDimensions: number;
   /** Hard deadline for one chat call, including body streaming. */
   chatTimeoutMs: number;

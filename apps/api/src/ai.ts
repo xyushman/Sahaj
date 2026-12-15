@@ -31,6 +31,7 @@ function hasKeyForEmbeddings(config: AiConfig): boolean {
       return Boolean(config.geminiApiKey);
     case "openai":
       return Boolean(config.openaiApiKey);
+    case "e5":
     case "bedrock":
       return true;
     case "mock":
@@ -63,17 +64,24 @@ function resolveConfig(): AiConfig {
 
 const resolved = resolveConfig();
 export const ai = createAiProviders(resolved);
+export const usesMultilingualE5 =
+  resolved.embeddingProvider === "e5" ||
+  (resolved.embeddingProvider === "openai" && resolved.openaiEmbeddingModel === MULTILINGUAL_E5);
+
+// Both E5 configurations address the same indexed vector space.
 export const embeddingModelId = [
-  ai.embeddings.name,
+  usesMultilingualE5 ? "openai" : ai.embeddings.name,
   resolved.embeddingProvider === "gemini" ? resolved.geminiEmbeddingModel : "",
-  resolved.embeddingProvider === "openai" ? resolved.openaiEmbeddingModel : "",
+  usesMultilingualE5
+    ? MULTILINGUAL_E5
+    : resolved.embeddingProvider === "openai"
+      ? resolved.openaiEmbeddingModel
+      : "",
   ai.embeddings.dimensions,
 ]
   .filter(Boolean)
   .join(":");
 
-export const usesMultilingualE5 =
-  ai.embeddings.name === "openai" && resolved.openaiEmbeddingModel === MULTILINGUAL_E5;
 export const curatedEmbeddingModelId = usesMultilingualE5 ? embeddingModelId : ai.embeddings.name;
 
 /** The model the chat adapter will actually call, for pricing and health. */

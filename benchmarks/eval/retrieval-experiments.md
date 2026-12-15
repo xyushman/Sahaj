@@ -5,6 +5,26 @@ contains 36 cases, 12 per language. The benchmark reports recall as the mean fra
 gold sources cited on cases with gold sources. Grounded answers cite at least one gold
 source. Gold citation precision measures the share of cited sources labelled gold.
 
+## Selected demo configuration
+
+Use `EMBEDDING_PROVIDER=e5`, lexical reranking and the deterministic extractive chat
+provider for the curated demo. Retrieval now uses translated banking terms alongside
+the original query, emphasizes distinctive vocabulary and section headings, preserves
+evidence for each part of a question, and limits prompt facts to the question's scope.
+
+| Run | Cases | Verdict accuracy | Citation recall | Hindi recall | Grounded answers | Gold citation precision |
+| --- | ----: | ---------------: | --------------: | -----------: | ---------------: | ----------------------: |
+| E5 before quality changes | 360 | 96.9% | 91.4% | 85.0% | 87.8% | 30.5% |
+| Final E5 demo configuration | 360 | 100.0% | 98.3% | 100.0% | 98.3% | 42.3% |
+| Final E5 demo configuration | 36 | 100.0% | 100.0% | 100.0% | 100.0% | 44.4% |
+
+English recall was 98.3% and Hinglish recall was 96.7% on the 360-case run. On the
+same 360 cases, limiting the prompt facts raised gold citation precision from 33.3%
+to 42.3% with 98.3% recall in both runs. The 36 cases were used for before-and-after
+comparison, so the final score is a regression result on the existing holdout.
+These scores measure verdicts and citation IDs on the curated snapshot. Answer prose
+quality and live site coverage require separate evaluation.
+
 ## Sahaj-Bench v2
 
 All runs below used mock chat and lexical reranking. The E5 trial rebuilt the index
@@ -57,6 +77,14 @@ generation timeout. The final retrieval set contained every gold passage, and 14
 source occurrences went uncited. An earlier attempt with `qwen3:4b` stopped on a
 generation timeout before it could score the full holdout.
 
+With the selected retrieval pipeline and schema-constrained citations,
+`qwen2.5:0.5b` reached 83.3% verdict accuracy, 71.2% citation recall, 63.6% Hindi
+recall and 88.9% grounded answers. Gold citation precision was 45.1%. It completed
+all 36 cases with a 5.3-second p95. The `qwen3:4b` schema trial on an earlier
+retrieval configuration reached 42.4% recall and recorded 16 timed-out cases.
+The schema is opt-in and emits complete model answers in one batch. See the
+[Ollama structured output documentation](https://docs.ollama.com/capabilities/structured-outputs).
+
 Start E5 as described in the README and an Ollama server with `qwen2.5:0.5b`
 installed. Run the frozen holdout with the default lexical reranker and a local
 benchmark database.
@@ -69,3 +97,6 @@ export CHAT_PROVIDER=unsloth UNSLOTH_BASE_URL=http://127.0.0.1:11434/v1
 export UNSLOTH_CHAT_MODEL=qwen2.5:0.5b UNSLOTH_MAX_TOKENS=260 LLM_TIMEOUT_MS=30000
 BENCH_REPORT=/tmp/sahaj-local-heldout.json pnpm bench:extended --candidate --record-errors
 ```
+
+For the schema-constrained run, set `EMBEDDING_PROVIDER=e5`,
+`UNSLOTH_JSON_SCHEMA=true`, `UNSLOTH_MAX_TOKENS=200`, and `LLM_TIMEOUT_MS=22000`.

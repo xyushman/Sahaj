@@ -108,3 +108,31 @@ it("asks for a single structured document when JSON mode is enabled", async () =
     fetchResponse.mockRestore();
   }
 });
+
+it("uses retrieved IDs as the allowed citations in schema mode", async () => {
+  const segment = { text: "Metro minimum is ₹2,500.", citations: ["savings.balance"] };
+  const fetchResponse = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    Response.json({ choices: [{ message: { content: JSON.stringify({ segments: [segment] }) } }] }),
+  );
+  try {
+    const chat = new OpenAiCompatibleChatProvider({
+      label: "local",
+      apiKey: "local",
+      baseUrl: "http://localhost/v1",
+      chatModel: "local-model",
+      embeddingDimensions: 1024,
+      timeoutMs: 1000,
+      jsonSchema: true,
+    });
+    const emit = vi.fn();
+    await chat.generateStream(request, emit);
+    expect(emit.mock.calls).toEqual([[segment, 0]]);
+    const body = JSON.parse(fetchResponse.mock.calls[0]?.[1]?.body as string);
+    expect(body.stream).toBe(false);
+    const citationItems =
+      body.response_format.json_schema.schema.properties.segments.items.properties.citations.items;
+    expect(citationItems.enum).toEqual(["savings.balance"]);
+  } finally {
+    fetchResponse.mockRestore();
+  }
+});

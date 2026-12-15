@@ -20,6 +20,7 @@ interface OpenAiCompatibleConfig {
   chatModel: string;
   reasoningEffort?: "none" | "low" | "medium" | "high";
   maxTokens?: number;
+  jsonSchema?: boolean;
   embeddingModel?: string;
   embeddingDimensions: number;
   timeoutMs: number;
@@ -45,6 +46,11 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
   }
 
   async generateStream(req: GenerationRequest, onSegment: SegmentSink): Promise<GenerationResult> {
+    if (this.cfg.jsonSchema) {
+      const result = await this.generate(req);
+      for (const [index, segment] of result.segments.entries()) await onSegment(segment, index);
+      return result;
+    }
     const assembler = new GenerationAssembler(req);
     let index = 0;
 
@@ -88,7 +94,9 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
           ...(stream ? { stream_options: { include_usage: true } } : {}),
           // JSON mode forces one document and blocks NDJSON, so only ask for it
           // on the non-streaming path.
-          ...(stream ? {} : { response_format: { type: "json_object" } }),
+          ...(stream
+            ? {}
+            : { response_format: this.cfg.jsonSchema ? groundedFormat(req) : { type: "json_object" } }),
           messages: [
             { role: "system", content: stream ? GROUNDED_SYSTEM_PROMPT : GROUNDED_JSON_SYSTEM_PROMPT },
             { role: "user", content: buildUserPrompt(req) },
@@ -143,6 +151,43 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
 
     return { text: "", usage };
   }
+}
+
+function groundedFormat(req: GenerationRequest) {
+  return {
+    type: "json_schema",
+    json_schema: {
+      name: "grounded_answer",
+      strict: true,
+      schema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["segments", "confidence", "followUps"],
+        properties: {
+          segments: {
+            type: "array",
+            maxItems: Math.min(4, req.coverage ?? 2),
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["text", "citations"],
+              properties: {
+                text: { type: "string" },
+                citations: {
+                  type: "array",
+                  minItems: 1,
+                  maxItems: 2,
+                  items: { type: "string", enum: req.chunks.map(({ id }) => id) },
+                },
+              },
+            },
+          },
+          confidence: { type: "number", minimum: 0, maximum: 1 },
+          followUps: { type: "array", maxItems: 2, items: { type: "string" } },
+        },
+      },
+    },
+  };
 }
 
 export class OpenAiEmbeddingProvider implements EmbeddingProvider {
