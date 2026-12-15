@@ -79,6 +79,8 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
         apiKey: cfg.unslothApiKey || "local",
         baseUrl: cfg.unslothBaseUrl,
         chatModel: cfg.unslothChatModel,
+        reasoningEffort: cfg.unslothReasoningEffort,
+        maxTokens: cfg.unslothMaxTokens,
         embeddingDimensions: cfg.embeddingDimensions,
         timeoutMs: cfg.chatTimeoutMs,
       });
@@ -117,7 +119,10 @@ function createEmbeddingProvider(cfg: AiConfig): EmbeddingProvider {
 function createRerankProvider(cfg: AiConfig): RerankProvider {
   switch (cfg.rerankProvider) {
     case "flashrank":
-      return new FlashRankReranker(cfg.flashrankUrl ?? "http://127.0.0.1:8095/rerank");
+      return new FlashRankReranker(
+        cfg.flashrankUrl ?? "http://127.0.0.1:8095/rerank",
+        cfg.flashrankTimeoutMs,
+      );
     case "lexical":
       return new LexicalReranker();
     case "mock":

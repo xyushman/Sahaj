@@ -41,6 +41,7 @@ const EnvSchema = z.object({
   EMBEDDING_PROVIDER: z.enum(["mock", "gemini", "openai", "bedrock"]).default("mock"),
   RERANK_PROVIDER: z.enum(["none", "bedrock", "mock", "lexical", "flashrank"]).default("lexical"),
   FLASHRANK_URL: z.string().url().default("http://127.0.0.1:8095/rerank"),
+  FLASHRANK_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1024),
 
   GEMINI_API_KEY: z.string().optional(),
@@ -60,6 +61,8 @@ const EnvSchema = z.object({
   UNSLOTH_BASE_URL: z.string().default("http://127.0.0.1:8888/v1"),
   UNSLOTH_API_KEY: z.string().default("local"),
   UNSLOTH_CHAT_MODEL: z.string().default("local-model"),
+  UNSLOTH_REASONING_EFFORT: z.enum(["none", "low", "medium", "high"]).optional(),
+  UNSLOTH_MAX_TOKENS: z.coerce.number().int().positive().optional(),
 
   /** Hard per-call deadlines. A slow model must degrade, not hold a request open. */
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(12_000),
@@ -111,6 +114,7 @@ export const aiConfig: AiConfig = {
   embeddingProvider: env.EMBEDDING_PROVIDER,
   rerankProvider: env.RERANK_PROVIDER,
   flashrankUrl: env.FLASHRANK_URL,
+  flashrankTimeoutMs: env.FLASHRANK_TIMEOUT_MS,
   geminiApiKey: env.GEMINI_API_KEY,
   geminiChatModel: env.GEMINI_CHAT_MODEL,
   geminiEmbeddingModel: env.GEMINI_EMBEDDING_MODEL,
@@ -124,6 +128,8 @@ export const aiConfig: AiConfig = {
   unslothBaseUrl: env.UNSLOTH_BASE_URL,
   unslothApiKey: env.UNSLOTH_API_KEY,
   unslothChatModel: env.UNSLOTH_CHAT_MODEL,
+  unslothReasoningEffort: env.UNSLOTH_REASONING_EFFORT,
+  unslothMaxTokens: env.UNSLOTH_MAX_TOKENS,
   embeddingDimensions: env.EMBEDDING_DIMENSIONS,
   chatTimeoutMs: env.LLM_TIMEOUT_MS,
   embeddingTimeoutMs: env.EMBEDDING_TIMEOUT_MS,

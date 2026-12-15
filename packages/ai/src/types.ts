@@ -98,6 +98,7 @@ export interface AiConfig {
   embeddingProvider: EmbeddingProviderName;
   rerankProvider: RerankProviderName;
   flashrankUrl?: string;
+  flashrankTimeoutMs?: number;
   geminiApiKey?: string;
   geminiChatModel: string;
   geminiEmbeddingModel: string;
@@ -112,6 +113,8 @@ export interface AiConfig {
   unslothBaseUrl: string;
   unslothApiKey: string;
   unslothChatModel: string;
+  unslothReasoningEffort?: "none" | "low" | "medium" | "high";
+  unslothMaxTokens?: number;
   embeddingDimensions: number;
   /** Hard deadline for one chat call, including body streaming. */
   chatTimeoutMs: number;

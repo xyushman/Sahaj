@@ -22,6 +22,10 @@ const HELD_OUT_PATH = fileURLToPath(
   new URL("../../../../packages/eval/data/retrieval-heldout.jsonl", import.meta.url),
 );
 
+const EXTENDED_HELD_OUT_PATH = fileURLToPath(
+  new URL("../../../../packages/eval/data/retrieval-heldout-v2.jsonl", import.meta.url),
+);
+
 type PipelineOverrides = Omit<NonNullable<AnswerOptions["evaluation"]>, "indexVersion">;
 const variants = {
   "lexical-only": { retrieval: "lexical-only" },
@@ -43,27 +47,43 @@ export async function runBenchmark(
     indexVersion?: number;
     gitSha?: string;
     heldOut?: boolean;
+    extendedHeldOut?: boolean;
+    recordErrors?: boolean;
     strictProvider?: boolean;
   } = {},
 ): Promise<{ report: BenchReport; ablations: AblationResult[]; ranAt: string }> {
   if (running) throw new Error("A benchmark run is already in progress");
   running = true;
   try {
-    const dataset = await loadDataset(options.heldOut ? HELD_OUT_PATH : DATASET_PATH);
-    if (!options.heldOut) validateBenchCoverage(dataset);
+    const dataset = await loadDataset(
+      options.extendedHeldOut
+        ? EXTENDED_HELD_OUT_PATH
+        : options.heldOut
+          ? HELD_OUT_PATH
+          : DATASET_PATH,
+    );
+    if (!options.heldOut && !options.extendedHeldOut) validateBenchCoverage(dataset);
     const indexVersion = options.indexVersion ?? (await getIndexVersion());
     const meta = {
-      datasetVersion: options.heldOut ? "sahaj-retrieval-heldout-v1" : BENCH_VERSION,
+      datasetVersion: options.extendedHeldOut
+        ? "sahaj-retrieval-heldout-v2"
+        : options.heldOut
+          ? "sahaj-retrieval-heldout-v1"
+          : BENCH_VERSION,
       gitSha: options.gitSha ?? process.env.GIT_SHA ?? "local",
     };
     const evaluation = { indexVersion, strictProvider: options.strictProvider };
-    const report = await runBench(dataset, (item) => runCase(item, evaluation), meta);
+    const report = await runBench(
+      dataset,
+      (item) => runCase(item, evaluation, options.recordErrors),
+      meta,
+    );
     const ablations: AblationResult[] = [];
     if (options.ablations) {
       for (const [variant, overrides] of Object.entries(variants)) {
         const result = await runBench(
           dataset,
-          (item) => runCase(item, { ...evaluation, ...overrides }),
+          (item) => runCase(item, { ...evaluation, ...overrides }, options.recordErrors),
           meta,
         );
         ablations.push({
@@ -92,6 +112,7 @@ export function isBenchmarkRunning(): boolean {
 async function runCase(
   testCase: BenchCase,
   evaluation: NonNullable<AnswerOptions["evaluation"]>,
+  recordErrors = false,
 ): Promise<BenchAnswer> {
   const sessionId = randomUUID();
   const startedAt = Date.now();
@@ -123,6 +144,18 @@ async function runCase(
       segmentsChecked: last
         ? last.segments.length + (last.done.verification?.segmentsDropped ?? 0)
         : undefined,
+    };
+  } catch (error) {
+    if (!recordErrors) throw error;
+    console.warn(
+      `[bench] ${testCase.id}: ${error instanceof Error ? error.name : "provider error"}`,
+    );
+    return {
+      verdict: "error",
+      text: "",
+      citations: [],
+      latencyMs: Date.now() - startedAt,
+      retrieval,
     };
   } finally {
     clearSession(sessionId);

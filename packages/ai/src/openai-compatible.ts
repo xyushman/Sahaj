@@ -18,6 +18,8 @@ interface OpenAiCompatibleConfig {
   apiKey: string;
   baseUrl: string;
   chatModel: string;
+  reasoningEffort?: "none" | "low" | "medium" | "high";
+  maxTokens?: number;
   embeddingModel?: string;
   embeddingDimensions: number;
   timeoutMs: number;
@@ -79,6 +81,8 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
         body: JSON.stringify({
           model: this.cfg.chatModel,
           temperature: 0.2,
+          ...(this.cfg.reasoningEffort ? { reasoning_effort: this.cfg.reasoningEffort } : {}),
+          ...(this.cfg.maxTokens ? { max_tokens: this.cfg.maxTokens } : {}),
           stream,
           // Ask the endpoint to report token usage on the final SSE chunk.
           ...(stream ? { stream_options: { include_usage: true } } : {}),

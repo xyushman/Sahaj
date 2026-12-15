@@ -40,14 +40,17 @@ export class LexicalReranker implements RerankProvider {
 export class FlashRankReranker implements RerankProvider {
   readonly name = "flashrank";
 
-  constructor(private readonly endpoint: string) {}
+  constructor(
+    private readonly endpoint: string,
+    private readonly timeoutMs = 5000,
+  ) {}
 
   async rerank(query: string, chunks: RetrievedChunk[], topN: number): Promise<RetrievedChunk[]> {
     if (!chunks.length) return [];
     const response = await fetch(this.endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(this.timeoutMs),
       body: JSON.stringify({
         query,
         passages: chunks.map(({ id, title, text }) => ({ id, text: title + "\n" + text })),

@@ -76,3 +76,24 @@ it("holds every language and category to 15 distinct cases with valid gold citat
     dataset.flatMap((item) => item.goldSources.filter((source) => !chunkIds.has(source))),
   ).toEqual([]);
 });
+
+it("keeps the expanded holdout balanced with valid passages and retains the original cases", async () => {
+  const { fileURLToPath } = await import("node:url");
+  const { loadDataset } = await import("../src");
+  const { allChunks } = await import("../../corpus/src");
+  const original = await loadDataset(
+    fileURLToPath(new URL("../data/retrieval-heldout.jsonl", import.meta.url)),
+  );
+  const extended = await loadDataset(
+    fileURLToPath(new URL("../data/retrieval-heldout-v2.jsonl", import.meta.url)),
+  );
+  const chunkIds = new Set(allChunks().map(({ id }) => id));
+  expect(extended.slice(0, original.length)).toEqual(original);
+  expect(extended).toHaveLength(36);
+  for (const lang of ["en", "hi", "hinglish"]) {
+    expect(extended.filter((item) => item.lang === lang)).toHaveLength(12);
+  }
+  expect(
+    extended.flatMap(({ goldSources }) => goldSources.filter((id) => !chunkIds.has(id))),
+  ).toEqual([]);
+});

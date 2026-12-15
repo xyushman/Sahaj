@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { LANGS } from "@sahaj/types";
 import { closeDb } from "./db";
-import { ai, embeddingModelId } from "./ai";
+import { ai, chatModelId, embeddingModelId } from "./ai";
 import { reindexCorpus } from "./services/corpus-index";
 import {
   benchRegressions,
@@ -20,10 +20,15 @@ const root = fileURLToPath(new URL("../../..", import.meta.url));
 
 try {
   const candidate = flags.has("--candidate");
-  const heldOut = flags.has("--held-out");
+  const recordErrors = flags.has("--record-errors");
+  const extendedHeldOut = flags.has("--extended-held-out");
+  const heldOut = flags.has("--held-out") || extendedHeldOut;
   const mock = ai.chat.name === "mock" && ai.embeddings.name === "mock";
-  if (flags.has("--gate") && (candidate || heldOut || !mock)) {
-    throw new Error("The CI gate requires the full dataset and deterministic mock providers");
+  if (
+    flags.has("--gate") &&
+    (candidate || heldOut || !mock || recordErrors || ai.rerank.name !== "lexical")
+  ) {
+    throw new Error("The CI gate requires the full dataset, mock providers and lexical reranking");
   }
   if (candidate === mock) {
     throw new Error(
@@ -44,6 +49,8 @@ try {
   const evaluation = await runBenchmark({
     ablations: flags.has("--ablations") || flags.has("--gate"),
     heldOut,
+    extendedHeldOut,
+    recordErrors,
     strictProvider: candidate || ai.rerank.name === "flashrank",
     indexVersion: index.indexVersion,
     gitSha: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
@@ -56,9 +63,11 @@ try {
         {
           ...report,
           provider: ai.chat.name,
+          chatModel: chatModelId,
           embeddingProvider: ai.embeddings.name,
           embeddingModel: embeddingModelId,
           reranker: ai.rerank.name,
+          errorCases: report.cases.filter(({ actualVerdict }) => actualVerdict === "error").length,
           indexVersion: index.indexVersion,
           ablations,
         },

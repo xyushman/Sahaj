@@ -346,11 +346,11 @@ passage titles and text. Set `RERANK_PROVIDER=none` to compare with rank fusion 
 To benchmark the optional multilingual FlashRank cross-encoder on loopback:
 
 ```bash
-python3 -m venv .venv-retrieval
-.venv-retrieval/bin/pip install flashrank==0.2.10
-.venv-retrieval/bin/python scripts/retrieval-models.py --cache-dir /tmp/sahaj-models
+python3 -m venv /tmp/sahaj-retrieval-venv
+/tmp/sahaj-retrieval-venv/bin/pip install flashrank==0.2.10
+/tmp/sahaj-retrieval-venv/bin/python scripts/retrieval-models.py --cache-dir /tmp/sahaj-models
 # In another terminal with the benchmark database configured
-RERANK_PROVIDER=flashrank pnpm bench:held-out
+FLASHRANK_TIMEOUT_MS=15000 RERANK_PROVIDER=flashrank pnpm bench:extended --record-errors
 ```
 
 The default stays lexical. In the original 12-case held-out comparison, multilingual
@@ -358,7 +358,7 @@ FlashRank cited 7 of 12 gold passages versus 10 of 12 for lexical. All four Hind
 gold passages entered its shortlist, and none survived its final ranking.
 
 To try multilingual E5, place the official [ONNX weights and tokenizer](https://huggingface.co/intfloat/multilingual-e5-small/tree/main/onnx) in a local directory as `model.onnx` and `tokenizer.json`, then run
-`.venv-retrieval/bin/python scripts/e5-embeddings.py --model-dir /path/to/model`.
+`/tmp/sahaj-retrieval-venv/bin/python scripts/e5-embeddings.py --model-dir /path/to/model`.
 Configure the OpenAI-compatible embedding adapter with
 `EMBEDDING_PROVIDER=openai OPENAI_API_KEY=local OPENAI_BASE_URL=http://127.0.0.1:8096/v1 OPENAI_EMBEDDING_MODEL=intfloat/multilingual-e5-small`
 and run `pnpm bench:held-out --candidate` against a benchmark database.
@@ -370,6 +370,7 @@ pnpm bench:offline      # validate dataset fields, uniqueness and coverage
 pnpm bench:ablations    # rebuild the demo index locally and run five ablations in Postgres
 pnpm bench:ci           # run the Postgres regression gate against the committed baseline
 pnpm bench:held-out     # score the separate 12-question retrieval set
+pnpm bench:extended     # score the expanded 36-case holdout
 ```
 
 Sahaj-Bench v2 has 15 cases per category per language, for 120 cases each in English,
@@ -377,15 +378,20 @@ Hindi and Hinglish. Its eight categories cover simple, complex, ambiguous, multi
 typos and colloquialisms, out-of-scope, handoff, and adversarial requests. The gold
 citations refer to passages in the curated snapshot.
 
-To compare a configured provider, use `pnpm bench:held-out --candidate` with the provider's
-credentials in the environment. Set `BENCH_REPORT` to save the report for comparison.
-The candidate run stops if query embeddings or answer generation fail, so the report
-measures the configured provider. Use a local benchmark database because the runner
-rebuilds the curated index.
+The expanded holdout preserves the original 12 cases and adds eight per language. It
+includes single-source questions, multi-source comparisons and handoffs. Use
+`pnpm bench:extended --candidate` to score a configured chat or embedding provider. Set
+`BENCH_REPORT` to save the results, including gold passage IDs at the candidate, final
+retrieval and verified citation stages. Provider errors stop a candidate run by default.
+`--record-errors` continues and scores failed cases as errors. Use a local benchmark
+database because the runner rebuilds the curated index.
+
+The [retrieval experiments](benchmarks/eval/retrieval-experiments.md) record the measured
+language and stage differences for lexical reranking, FlashRank and multilingual E5.
 
 The runner bypasses the answer cache. Verdict accuracy uses the expected outcome on the
-final turn. Citation recall counts the gold passages cited by an answered final turn, and
-uses cases with gold passages as its denominator. The report also carries per-case citation
+final turn. Citation recall averages the fraction of gold passages cited per case with gold
+sources. The report also carries per-case citation
 precision, verifier survival, numeric fidelity, refusal accuracy and seeded 95% bootstrap
 intervals. The CI gate fails if verdict accuracy or citation recall falls more than two
 percentage points below the baseline overall or for an individual language, and now also if
