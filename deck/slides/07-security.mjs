@@ -25,7 +25,7 @@ export default function slide07(T) {
     ["L4", "INTENT ROUTER", "SECURE, HUMAN and ADVICE intents never reach the generator."],
     ["L5", "VERIFIER", "Entailment + numeric check also catches successful injections that smuggle false facts."],
     ["L6", "OUTPUT GUARD", "Advice / commitment filter, AU-only link allow-list, no PII echo, no secret leakage."],
-    ["L7", "OPS", "Rate limits, anomaly alarms, search-only kill switch, immutable audit log."],
+    ["L7", "OPS", "Rate limits, anomaly alarms, a circuit breaker that degrades to search-only, immutable audit log."],
   ];
 
   layers.forEach(([code, name, body], i) => {
@@ -84,10 +84,10 @@ export default function slide07(T) {
 
   const limits = [
     "No guardrail stack is jailbreak-proof; novel multi-turn attacks may pass. Layers + monitoring + kill switch are the mitigation.",
-    "The verifier is itself an ML model; we report its precision and recall on a labelled set.",
+    "The verifier is deterministic rules, not a second model; the benchmark reports its measured precision and the segments it drops.",
     "Complex PDF tables can extract wrong. Low-confidence facts are flagged and never templated.",
     "Speech recognition errs on Indian-English numbers — hence the editable transcript.",
-    "Freshness is bounded by crawl cadence (≤24 h). The UI always shows “last verified”.",
+    "Freshness is bounded by the snapshot you load. The UI always shows “last verified” and links the source page.",
   ];
   T.bullets(s, limits, 6.84, 4.58, 5.78, {
     size: 6.4, gap: 0.25, mark: C.red, lh: 1.0,

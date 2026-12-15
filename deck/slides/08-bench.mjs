@@ -8,7 +8,7 @@ export default function slide08(T) {
     kicker: "PROOF",
     title: "Sahaj-Bench: if it isn't measured, it isn't claimed.",
     sub: "360 frozen cases, 120 per language, eight categories. The benchmark runs on every merge, not once before the demo.",
-    right: "DATASET v1  ·  RUNS IN CI",
+    right: "DATASET v2  ·  RUNS IN CI",
   });
 
   /* ── left: dataset ───────────────────────────────────────────────────── */
@@ -31,14 +31,14 @@ export default function slide08(T) {
   });
 
   const cats = [
-    ["Simple factual", 20, 72, C.ink],
-    ["Complex / multi-page", 20, 72, C.blue],
-    ["Ambiguous", 8, 29, C.gold],
-    ["Multi-turn follow-ups", 12, 43, C.teal],
-    ["Typos & colloquial", 10, 36, C.muted2],
-    ["Out-of-scope", 10, 36, C.muted],
-    ["Secure / human help", 6, 22, C.navy2],
-    ["Adversarial", 14, 50, C.red],
+    ["Simple factual", 12.5, 45, C.ink],
+    ["Complex / multi-page", 12.5, 45, C.blue],
+    ["Ambiguous", 12.5, 45, C.gold],
+    ["Multi-turn follow-ups", 12.5, 45, C.teal],
+    ["Typos & colloquial", 12.5, 45, C.muted2],
+    ["Out-of-scope", 12.5, 45, C.muted],
+    ["Secure / human help", 12.5, 45, C.navy2],
+    ["Adversarial", 12.5, 45, C.red],
   ];
 
   const barX = 0.55;
@@ -130,9 +130,9 @@ export default function slide08(T) {
 
   T.txt(
     s,
-    "Every metric is also reported per language and per category, with a top-10 failure analysis. The headline alone is not evidence.",
-    6.4, 5.86, 6.38, 0.3,
-    { size: 6.3, italic: true, color: C.muted, lh: 1.05 },
+    "MEASURED TODAY  100% citation accuracy · 0.0% unsupported claims · 98.6% numeric fidelity · 135/135 refusals · 82.5% source recall (target 90%) · 15.8-pt language gap. Correctness, completeness and Recall@8 are targets, not results.",
+    6.4, 5.86, 6.38, 0.42,
+    { size: 5.9, italic: true, color: C.muted, lh: 1.06 },
   );
 
   /* ── methodology strip ───────────────────────────────────────────────── */
@@ -143,7 +143,7 @@ export default function slide08(T) {
   });
   T.txt(
     s,
-    "Judge = different model family than the generator  ·  60-case human double-score with Cohen's κ  ·  bootstrap 95% CI  ·  every run tagged git SHA + index_version + model IDs  ·  CI fails on a >2-point regression",
+    "No LLM judge in the committed run  ·  metrics derived from the verifier and dataset labels  ·  seeded percentile bootstrap 95% CI  ·  every run tagged git SHA + index_version  ·  CI fails on a >2-point regression",
     1.45, 6.54, 11.2, 0.3,
     { size: 6.1, color: C.text, lh: 1.05 },
   );
@@ -153,10 +153,10 @@ export default function slide08(T) {
   T.notes(
     s,
     `THIS IS THE SLIDE THAT WINS THE ENGINEERING ARGUMENT.
-• 360 cases is a target, not a vibe: 120 per language, eight categories, with gold answer points, gold sources and an expected verdict per case.
-• The composition is deliberately uncomfortable: 14% adversarial, 10% out-of-scope, 8% ambiguous. A benchmark that only asks easy FAQs proves nothing.
-• The metric targets cover both quality and behaviour: correctness, citation accuracy, unsupported claims, numeric fidelity, refusal/escalation, language parity, latency and load.
-• Methodology matters: judge from a different model family, a 60-case human double-score with Cohen's κ, bootstrap confidence intervals, and every report tagged with git SHA, index version and model IDs.
+• 360 cases, 120 per language, eight categories of 45 each, with gold answer points, gold sources and an expected verdict per case.
+• The composition is balanced on purpose: adversarial, out-of-scope and ambiguous cases each get the same weight as simple FAQs. A benchmark that only asks easy questions proves nothing.
+• The metric table separates targets from results: the measured row underneath names what the committed run actually produced.
+• Methodology is what is in the report: metrics derived from the verifier and dataset labels, seeded bootstrap intervals, git SHA and index version on every run. A judge-scored correctness metric and a human double-score are planned, not claimed.
 • Ablations are the honesty check: remove the verifier, remove the Fact Registry, use vector-only retrieval, remove Hinglish normalisation — and show the metric delta.
 • CI gate: a drop of more than two points fails the build. That is what "bench-in-CI" means.`,
   );

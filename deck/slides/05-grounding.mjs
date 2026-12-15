@@ -14,9 +14,9 @@ export default function slide05(T) {
   const steps = [
     ["01", "INPUT GUARD", "PII and credential scrub before storage or the model. Injection heuristics + classifier. 1,000-character cap."],
     ["02", "ROUTE", "Language ID and normalisation. Intent: INFO, COMPARE, ELIGIBILITY, JOURNEY, SECURE_ACTION, HUMAN_HELP, ADVICE, OUT_OF_SCOPE."],
-    ["03", "RETRIEVE", "BM25 + pgvector → RRF top 40 → cross-encoder top 8. Query decomposition (≤3). Fact Registry lookup for numbers."],
+    ["03", "RETRIEVE", "BM25 + pgvector, fused with RRF, top 6 chunks. Query decomposition (≤3). Fact Registry lookup for numbers."],
     ["04", "GENERATE", "Strict system prompt; chunks delimited as untrusted data. Structured JSON: segments, claim IDs, citations."],
-    ["05", "VERIFY", "Per-segment entailment against the cited chunk. Numbers, dates and units must appear in source. Regenerate once, then drop."],
+    ["05", "VERIFY", "Per-segment entailment against the cited chunk. Numbers, dates and units must appear in source. Drop the segment."],
     ["06", "GUARD + RENDER", "Advice and commitment filter. URL allow-list. Translate into the user's script; attach receipts and follow-ups."],
   ];
 
@@ -101,7 +101,7 @@ export default function slide05(T) {
   T.hline(s, 0.55, 6.56, 12.233, C.line, 0.7);
   T.txt(
     s,
-    "Regenerate once  →  drop the claim  →  if fewer than half the claims survive, the whole answer becomes “I couldn't find this reliably.”",
+    "Drop the claim  →  if no segment survives, the whole answer becomes “I couldn't find this reliably.”",
     0.55, 6.65, 8.6, 0.18,
     { size: 7.2, color: C.text },
   );
@@ -116,9 +116,9 @@ export default function slide05(T) {
     `THE PIPELINE IS THE PRODUCT.
 • Gate 01 is privacy before intelligence: OTPs, PINs, card and Aadhaar numbers are masked before anything is stored or sent to a model.
 • Gate 02 is where most bad answers are avoided: secure actions, human help and advice never reach the generator. They get a templated, cited route instead.
-• Gate 03 retrieves hybrid (BM25 + vector), fuses with RRF, reranks to eight chunks, and pulls Fact Registry rows whenever the question asks for a number or eligibility.
+• Gate 03 retrieves hybrid (BM25 + vector), fuses with RRF to six chunks, and pulls Fact Registry rows whenever the question asks for a number or eligibility.
 • Gate 04 produces structured JSON, not prose. That is what makes claim-level verification possible.
-• Gate 05 is the differentiator: entailment plus a numeric/date/unit check against the cited chunk. If a segment fails, regenerate once, then drop it. If more than half fail, the answer becomes cannot_find.
+• Gate 05 is the differentiator: entailment plus a numeric/date/unit check against the cited chunk. A segment that fails is dropped, never softened. If nothing survives, the answer becomes cannot_find.
 • Read the bottom-right line slowly: every number is checked twice. That is the sentence judges remember.`,
   );
 }

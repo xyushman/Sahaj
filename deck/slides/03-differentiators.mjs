@@ -17,8 +17,8 @@ export default function slide03(T) {
     ["D3", "Content Health", "Admin console shows conflicting values, stale pages, redirect chains, duplicates and top unanswered questions.", "Solves Task 1 — and gives AU ROI beyond the chatbot."],
     ["D4", "Hinglish-native", "Language ID → transliteration and spell fix → canonical English query → answer in the user's script. Multilingual embeddings.", "Real users type “mera account freeze kyu hua”."],
     ["D5", "Handoff Router", "INFO vs SECURE_ACTION vs HUMAN_HELP vs ADVICE. Secure intents are answered with a channel, never generated.", "Task 2 + Task 4 in one mechanism; zero transaction surface."],
-    ["D6", "Guided Journeys", "“Which savings account suits me?” becomes a 3-question wizard with published criteria, receipts and an information label.", "Handles the sample test question safely — and demos well."],
-    ["D7", "Zero-friction embed", "One script tag → 47 KB raw / 14 KB gzip Shadow-DOM component. CSS-variable theming, npm package, no global leakage or layout shift.", "Task 5 without a performance tax on AU's site."],
+    ["D6", "Cost per turn", "Every answered turn reports provider tokens, a list-price cost and whether those tokens were measured or estimated. Zero is a real zero; an unpriced model says null.", "Turns “AI cost” from a slide into a number an operator can audit."],
+    ["D7", "Zero-friction embed", "One script tag → 57 KB raw / 15 KB gzip Shadow-DOM component. CSS-variable theming, npm package, no global leakage or layout shift.", "Task 5 without a performance tax on AU's site."],
     ["D8", "Bench-in-CI", "360 cases across EN/HI/Hinglish, eight categories, red-team suite. Every merge runs the bench and publishes confidence intervals.", "Reproducible evidence is explicitly on the scoresheet."],
   ];
 
