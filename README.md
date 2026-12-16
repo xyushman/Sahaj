@@ -525,6 +525,24 @@ extracts HTML and text PDFs, and queues linked PDFs. Unchanged content hashes re
 embeddings. Crawl generations are staged before activation. A failed or truncated run
 retains the active pointer. Crawl limits and sitemap URLs are in `.env.example`.
 
+The same worker enforces the daily refresh guarantee: every poll it checks the live crawl
+history and, when neither a live success nor a scheduled attempt falls inside
+`CRAWL_REFRESH_HOURS` (default 24) and no live crawl is queued or running, it inserts one
+`trigger_type='schedule'` run (`triggered_by='scheduler'`). A transaction-scoped advisory
+lock makes concurrent workers queue exactly one run, and a failed scheduled attempt still
+counts as the window's attempt so a blocked upstream cannot cause a retry storm. Set
+`CRAWL_SCHEDULE=off` to disable the timer; manual and API crawls still work. Content Health
+shows the interval, last success, next due time and queued state by reading
+`GET /v1/admin/crawl/runs`; `docker-compose.prod.yml` runs the worker by default.
+
+Each successful live publication also recomputes the standing Content Health register for
+the new index version. It flags pages dropped from the sitemap (`not_in_sitemap`), pages
+whose sitemap `lastmod` is older than `CRAWL_STALE_AFTER_DAYS` (default 180,
+`old_lastmod`), pages with an unresolved fact conflict (`content_conflict`), and pages whose
+approved facts have all passed their effective date (`past_effective_date`). Findings are
+scoped to the index version, keep their original `detected_at` while they stand, clear when
+the condition clears, and surface in **Sources → Content Health**.
+
 The Postgres integration suite published **3,000 distinct fixture pages** in one index
 version. Content Health reports the distinct pages actually indexed.
 

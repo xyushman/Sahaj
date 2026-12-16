@@ -6,9 +6,16 @@ const labels: Record<string, string> = {
   duplicate: "Duplicate",
   redirect: "Redirect",
   not_in_sitemap: "Missing from sitemap",
+  old_lastmod: "Old sitemap lastmod",
+  past_effective_date: "Effective date passed",
+  content_conflict: "Unresolved conflict",
   http_4xx: "HTTP client error",
   fetch_failed: "Fetch or extraction failed",
 };
+
+function when(value: string | null): string {
+  return value ? new Date(value).toLocaleString() : "never";
+}
 
 export function ContentHealth({ onPublish }: { onPublish: () => void }) {
   const [data, setData] = useState<Awaited<ReturnType<typeof getCrawls>> | null>(null);
@@ -96,12 +103,52 @@ export function ContentHealth({ onPublish }: { onPublish: () => void }) {
             ? `Index v${data.active.indexVersion} · ${data.active.pagesIndexed} indexed pages · ${data.active.chunksWritten} passages${data.active.source === "archive" ? ` · Imported from ${data.active.sourceLabel}` : ""}`
             : "The curated snapshot is active."}
         </p>
+        {data && (
+          <p className="lede">
+            Scheduled refresh{" "}
+            {data.schedule.enabled
+              ? `every ${data.schedule.refreshHours} h`
+              : "is off (CRAWL_SCHEDULE=off)"}
+            {" · "}last success {when(data.schedule.lastSuccessAt)}
+            {" · "}next due {when(data.schedule.nextDueAt)}
+            {data.schedule.queuedRunId ? " · a crawl is queued" : ""}
+          </p>
+        )}
         {error && (
           <p className="notice notice--bad" role="alert">
             {error}
           </p>
         )}
         {data && data.runs.length === 0 && <p className="lede">No crawls have run yet.</p>}
+        {data && data.stale.length > 0 && (
+          <>
+            <p className="lede">
+              Standing Content Health findings on the active index: {data.stale.length}
+            </p>
+            <div className="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Reason</th>
+                    <th>Page</th>
+                    <th>Detected</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.stale.map((finding) => (
+                    <tr key={finding.id}>
+                      <td>{labels[finding.reason] ?? finding.reason}</td>
+                      <td>
+                        {finding.title} — {finding.url}
+                      </td>
+                      <td>{when(finding.detectedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
         {data && data.runs.length > 0 && (
           <>
             <label>
@@ -109,7 +156,7 @@ export function ContentHealth({ onPublish }: { onPublish: () => void }) {
               <select value={runId} onChange={(event) => setSelected(event.target.value)}>
                 {data.runs.map((run) => (
                   <option key={run.id} value={run.id}>
-                    {new Date(run.createdAt).toLocaleString()} · {run.status}
+                    {new Date(run.createdAt).toLocaleString()} · {run.status} · {run.triggerType}
                   </option>
                 ))}
               </select>

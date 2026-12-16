@@ -13,6 +13,10 @@ import {
   type UrlRule,
 } from "./discovery";
 import { documentHash, extractDocument, makePassages, type Document } from "./extract";
+import { refreshStaleFindings } from "./stale";
+
+/** Sitemap lastmod older than this marks a page stale (180 days). */
+export const DEFAULT_STALE_AFTER_MS = 180 * 24 * 60 * 60 * 1000;
 
 export type CrawlConfig = {
   hosts: readonly string[];
@@ -25,6 +29,8 @@ export type CrawlConfig = {
   archive?: ContentArchive;
   /** Accept http and an explicit port for these hosts. Fixture use only. */
   allowInsecure?: boolean;
+  /** How old a sitemap lastmod may be before Content Health calls it stale. */
+  staleAfterMs?: number;
 };
 
 interface Run {
@@ -298,7 +304,7 @@ async function crawl(client: PoolClient, run: Run, config: CrawlConfig): Promise
         await finding(client, run.id, url, "not_in_sitemap", null);
     }
   }
-  await publish(client, run, base.active);
+  await publish(client, run, base.active, config.staleAfterMs);
 }
 
 interface StagedPage {
@@ -465,7 +471,12 @@ async function retainOtherPages(
   );
 }
 
-async function publish(client: PoolClient, run: Run, baseVersion: number): Promise<void> {
+async function publish(
+  client: PoolClient,
+  run: Run,
+  baseVersion: number,
+  staleAfterMs = DEFAULT_STALE_AFTER_MS,
+): Promise<void> {
   await client.query("BEGIN");
   try {
     // Hold the same pointer lock as fact review so an approval cannot be
@@ -486,6 +497,7 @@ async function publish(client: PoolClient, run: Run, baseVersion: number): Promi
     );
     if (!pointer.rowCount)
       throw new Error("Index activation blocked: base pointer changed or index is empty");
+    await refreshStaleFindings(client, run.index_version, baseVersion, staleAfterMs);
     await client.query(
       `UPDATE crawl_runs SET status = 'succeeded', finished_at = now(),
         chunks_written = (SELECT count(*) FROM chunks WHERE index_version = $2),

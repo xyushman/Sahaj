@@ -62,7 +62,8 @@ async function queue(
   }
 }
 
-const runColumns = `r.id, r.index_version AS "indexVersion", r.mode, r.status, r.source,
+const runColumns = `r.id, r.index_version AS "indexVersion", r.trigger_type AS "triggerType",
+  r.mode, r.status, r.source,
   r.source_label AS "sourceLabel", r.source_captured_at AS "sourceCapturedAt",
   r.pages_seen AS "pagesSeen", r.pages_indexed AS "pagesIndexed", r.pages_duplicate AS "pagesDuplicate",
   r.pages_changed AS "pagesChanged", r.pages_unchanged AS "pagesUnchanged", r.pages_failed AS "pagesFailed",
@@ -77,7 +78,11 @@ export function registerCrawlRoutes(app: FastifyInstance): void {
 
   app.get<{ Querystring: { limit?: string } }>("/v1/admin/crawl/runs", async (req) => {
     const limit = parseOrThrow(Limit.default(20), req.query.limit);
-    const [runs, active] = await Promise.all([
+    const refreshHours = Math.min(
+      24 * 30,
+      Math.max(1, Math.trunc(Number(process.env.CRAWL_REFRESH_HOURS ?? 24)) || 24),
+    );
+    const [runs, active, state, stale] = await Promise.all([
       query(`SELECT ${runColumns} FROM crawl_runs r ORDER BY r.created_at DESC, r.id LIMIT $1`, [
         limit,
       ]),
@@ -85,8 +90,55 @@ export function registerCrawlRoutes(app: FastifyInstance): void {
         r.pages_indexed AS "pagesIndexed", r.chunks_written AS "chunksWritten", r.source, r.source_label AS "sourceLabel"
         FROM index_state s LEFT JOIN crawl_runs r ON r.index_version = s.active_index_version
         AND r.status = 'succeeded' WHERE s.id = 1`),
+      query<{
+        lastSuccessAt: Date | null;
+        lastScheduledAt: Date | null;
+        queuedRunId: string | null;
+      }>(
+        `SELECT
+           (SELECT max(finished_at) FROM crawl_runs WHERE source = 'live' AND status = 'succeeded') AS "lastSuccessAt",
+           (SELECT max(created_at) FROM crawl_runs WHERE source = 'live' AND trigger_type = 'schedule') AS "lastScheduledAt",
+           (SELECT id FROM crawl_runs WHERE source = 'live' AND status IN ('queued', 'running') LIMIT 1) AS "queuedRunId"`,
+      ),
+      query<{
+        id: string;
+        pageId: string;
+        url: string;
+        title: string;
+        reason: string;
+        detectedAt: Date;
+      }>(
+        `SELECT sf.id, sf.page_id AS "pageId", p.canonical_url AS url, p.title, sf.reason,
+                sf.detected_at AS "detectedAt"
+         FROM stale_findings sf JOIN pages p ON p.id = sf.page_id
+         WHERE sf.index_version = (SELECT active_index_version FROM index_state WHERE id = 1)
+           AND sf.status = 'open'
+         ORDER BY sf.detected_at DESC, p.canonical_url LIMIT 100`,
+      ),
     ]);
-    return { runs: runs.rows, active: active.rows[0] ?? null };
+    const row = state.rows[0] ?? { lastSuccessAt: null, lastScheduledAt: null, queuedRunId: null };
+    const lastSuccess = row.lastSuccessAt ? new Date(row.lastSuccessAt) : null;
+    const lastAttempt = row.lastScheduledAt ? new Date(row.lastScheduledAt) : null;
+    const anchor = [lastSuccess, lastAttempt]
+      .filter((value): value is Date => value !== null)
+      .reduce<Date | null>((latest, value) => (!latest || value > latest ? value : latest), null);
+    const nextDueAt = anchor ? new Date(anchor.getTime() + refreshHours * 3_600_000) : null;
+    const enabled = !["off", "false"].includes(
+      String(process.env.CRAWL_SCHEDULE ?? "on").toLowerCase(),
+    );
+    return {
+      runs: runs.rows,
+      active: active.rows[0] ?? null,
+      schedule: {
+        enabled,
+        refreshHours,
+        lastSuccessAt: lastSuccess,
+        lastScheduledAt: lastAttempt,
+        nextDueAt,
+        queuedRunId: row.queuedRunId,
+      },
+      stale: stale.rows,
+    };
   });
 
   app.get<{ Params: { id: string } }>("/v1/admin/crawl/runs/:id", async (req) => {

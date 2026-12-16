@@ -252,6 +252,7 @@ export function getGaps(): Promise<{ gaps: Gap[] }> {
 export interface CrawlRun {
   id: string;
   indexVersion: number;
+  triggerType: "manual" | "schedule" | "retry";
   source: "live" | "archive";
   sourceLabel: string | null;
   sourceCapturedAt: string | null;
@@ -271,6 +272,15 @@ export interface CrawlDetail extends CrawlRun {
   findings: Array<{ url: string; kind: string; detail: string | null }>;
   findingCounts: Array<{ kind: string; count: number }>;
 }
+export interface StaleFinding {
+  id: string;
+  pageId: string;
+  url: string;
+  title: string;
+  reason:
+    "not_in_sitemap" | "http_4xx" | "old_lastmod" | "past_effective_date" | "content_conflict";
+  detectedAt: string;
+}
 export function getCrawls() {
   return request<{
     runs: CrawlRun[];
@@ -282,6 +292,15 @@ export function getCrawls() {
       source: "live" | "archive" | null;
       sourceLabel: string | null;
     } | null;
+    schedule: {
+      enabled: boolean;
+      refreshHours: number;
+      lastSuccessAt: string | null;
+      lastScheduledAt: string | null;
+      nextDueAt: string | null;
+      queuedRunId: string | null;
+    };
+    stale: StaleFinding[];
   }>("/v1/admin/crawl/runs");
 }
 export function getCrawl(id: string) {

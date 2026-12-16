@@ -274,4 +274,34 @@ describe.skipIf(!dbUp)("postgres index", () => {
       await app.close();
     }
   });
+
+  it("reports the crawl schedule state and stale findings to the console", async () => {
+    const app = await buildServer();
+    const headers = { "x-admin-token": "dev-admin-token" };
+    const previous = process.env.CRAWL_REFRESH_HOURS;
+    process.env.CRAWL_REFRESH_HOURS = "12";
+    try {
+      const body = (await app.inject({ url: "/v1/admin/crawl/runs", headers })).json<{
+        schedule: {
+          enabled: boolean;
+          refreshHours: number;
+          lastSuccessAt: string | null;
+          lastScheduledAt: string | null;
+          nextDueAt: string | null;
+          queuedRunId: string | null;
+        };
+        stale: unknown[];
+        runs: Array<{ triggerType: string }>;
+      }>();
+      expect(body.schedule).toMatchObject({ enabled: true, refreshHours: 12 });
+      expect(Array.isArray(body.stale)).toBe(true);
+      expect(Array.isArray(body.runs)).toBe(true);
+      for (const run of body.runs)
+        expect(["manual", "schedule", "retry"]).toContain(run.triggerType);
+    } finally {
+      if (previous === undefined) delete process.env.CRAWL_REFRESH_HOURS;
+      else process.env.CRAWL_REFRESH_HOURS = previous;
+      await app.close();
+    }
+  });
 });

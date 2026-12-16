@@ -80,9 +80,9 @@ services:
     restart: unless-stopped
     networks: [internal]
 
-  # Live crawl is a separate profile: it is only useful once AU approves access.
+  # Crawl worker: drains queued crawls and enforces the 24-hour refresh
+  # guarantee. Set CRAWL_SCHEDULE=off in .env.production to disable the timer.
   worker:
-    profiles: ["crawl"]
     build:
       context: .
       target: api
