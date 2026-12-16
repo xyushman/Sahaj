@@ -80,6 +80,10 @@ export interface CaseScore {
     leftUncited: string[];
     retrievalAttempted: boolean;
   };
+  /** The answer text the assistant produced, retained for human review. */
+  answerText: string;
+  /** Passage IDs cited in the answer, retained for human review. */
+  citedSources: string[];
 }
 
 export interface ScoreSummary {
@@ -277,6 +281,8 @@ export async function runBench(
       numericFidelity: answer.verification?.numericFidelity ?? null,
       segmentsDropped: dropped,
       latencyMs: answer.latencyMs,
+      answerText: answer.text,
+      citedSources: [...answer.citations],
     });
   }
 
@@ -484,3 +490,4 @@ function percentile(sorted: number[], p: number): number {
 }
 
 export * from "./quality";
+export * from "./human";
