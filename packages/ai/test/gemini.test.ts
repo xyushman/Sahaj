@@ -51,6 +51,30 @@ describe("Gemini chat adapter", () => {
     expect(headersOf(call)["x-goog-api-key"]).toBe("test-key");
   });
 
+  it("passes the question, chunk ids and multi-part list to the model", async () => {
+    const fetch = stubFetch(() =>
+      Response.json({
+        candidates: [{ content: { parts: [{ text: '{"segments":[]}' }] } }],
+      }),
+    );
+    const provider = new GeminiChatProvider(base);
+    await provider.generate({
+      ...request,
+      parts: ["minimum balance", "documents needed"],
+    });
+
+    const body = bodyOf(fetch.mock.calls[0]!);
+    const system = body.systemInstruction.parts[0].text as string;
+    const user = body.contents[0].parts[0].text as string;
+    expect(system).toContain("Use every relevant value from FACTS");
+    expect(system).toContain("answer every part in the order asked");
+    expect(user).toContain('<chunk id="documents.resident"');
+    expect(user).toContain("Carry a PAN card and address proof.");
+    expect(user).toContain("QUESTION PARTS (answer all, in this order):");
+    expect(user).toContain("1. minimum balance");
+    expect(user).toContain("2. documents needed");
+  });
+
   it("turns thinking down so the first token is not a minute away", async () => {
     const fetch = stubFetch(() =>
       Response.json({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }),

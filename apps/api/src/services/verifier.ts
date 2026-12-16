@@ -5,11 +5,7 @@ import type { CorpusFact } from "@sahaj/corpus";
 import { contentTokens } from "./normalize";
 
 export type VerifyIssueKind =
-  | "missing_citation"
-  | "unknown_citation"
-  | "unsupported_number"
-  | "low_support"
-  | "low_confidence";
+  "missing_citation" | "unknown_citation" | "unsupported_number" | "low_support" | "low_confidence";
 
 export interface VerifyIssue {
   kind: VerifyIssueKind;
@@ -60,9 +56,7 @@ export interface SegmentOutcome {
   supportedClaims: number;
 }
 
-export function createSegmentContext(
-  input: Omit<VerifyInput, "generated">,
-): SegmentContext {
+export function createSegmentContext(input: Omit<VerifyInput, "generated">): SegmentContext {
   const factByChunk = new Map<string, CorpusFact[]>();
   for (const fact of input.facts) {
     const list = factByChunk.get(fact.chunkId) ?? [];
@@ -137,6 +131,9 @@ export function checkSegment(
   for (const fact of citedFacts) {
     if (fact.valueNum !== undefined) sourceNumbers.add(fact.valueNum);
     for (const value of numericValues(fact.value)) sourceNumbers.add(value);
+    if (fact.qualifier) {
+      for (const value of numericValues(fact.qualifier)) sourceNumbers.add(value);
+    }
   }
 
   const checked = verifySegmentText(segment, citedChunks, sourceNumbers, ctx.lang);
@@ -160,8 +157,7 @@ export function checkSegment(
     return base;
   }
 
-  const support =
-    ctx.lang === "en" ? supportScore(checked.text, citedChunks, ctx.lang) : 1;
+  const support = ctx.lang === "en" ? supportScore(checked.text, citedChunks, ctx.lang) : 1;
   if (ctx.strict && support < MIN_SUPPORT) {
     issues.push({
       kind: "low_support",
@@ -200,7 +196,12 @@ export function verifyAnswer(input: VerifyInput): VerifiedAnswer {
     surviving.push({ text: outcome.text, citationIds: outcome.citationIds });
   });
 
-  const confidence = computeConfidence(input.generated.confidence, surviving, chunksById(input.chunks), input.lang);
+  const confidence = computeConfidence(
+    input.generated.confidence,
+    surviving,
+    chunksById(input.chunks),
+    input.lang,
+  );
   if (confidence < MIN_CONFIDENCE && surviving.length > 0) {
     issues.push({
       kind: "low_confidence",
@@ -242,7 +243,13 @@ function verifySegmentText(
   citedChunks: RetrievedChunk[],
   sourceNumbers: Set<number>,
   lang: Lang,
-): { text: string; kept: boolean; unsupported: string[]; numericClaims: number; supportedClaims: number } {
+): {
+  text: string;
+  kept: boolean;
+  unsupported: string[];
+  numericClaims: number;
+  supportedClaims: number;
+} {
   const sentences = segment.text
     .split(/(?<=[.!?।])\s+/)
     .map((sentence) => sentence.trim())

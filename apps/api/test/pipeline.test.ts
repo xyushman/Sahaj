@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { env } from "../src/config";
-import { closeDb } from "../src/db";
+import { closeDb, getIndexVersion } from "../src/db";
 import { ai } from "../src/ai";
 import { closeRedis } from "../src/redis";
 import { answerQuestion } from "../src/services/answer";
@@ -186,6 +186,52 @@ describe("citation and numeric verifier", () => {
     expect(result.numericFidelity).toBeLessThan(1);
   });
 
+  it("keeps a number that appears only in the cited fact's qualifier", () => {
+    const tenureCitation: Citation = {
+      ...citation,
+      id: "fd.tenure",
+      title: "Fixed Deposit — Tenure and minimum amount",
+      snippet:
+        "A fixed deposit can be opened for a minimum of ₹1,000. Tenures run from 7 days to 10 years.",
+    };
+    const tenureChunk = {
+      ...chunk,
+      id: "fd.tenure",
+      title: tenureCitation.title,
+      text: tenureCitation.snippet,
+    };
+    const result = verifyAnswer({
+      lang: "en",
+      generated: {
+        segments: [
+          {
+            text: "Key figures: AU Fixed Deposit / Tenure: 7 days to 10 years (7 days to 120 months).",
+            citations: ["fd.tenure"],
+          },
+        ],
+        followUps: [],
+        confidence: 0.9,
+      },
+      chunks: [tenureChunk],
+      citations: new Map([["fd.tenure", tenureCitation]]),
+      facts: [
+        {
+          id: "fact.fd.tenure",
+          pageId: "fixed-deposit",
+          chunkId: "fd.tenure",
+          product: "AU Fixed Deposit",
+          attribute: "Tenure",
+          value: "7 days to 10 years",
+          qualifier: "7 days to 120 months",
+        },
+      ],
+    });
+    expect(result.segments).toHaveLength(1);
+    expect(result.segments[0]?.text).toContain("120 months");
+    expect(result.numericFidelity).toBe(1);
+    expect(result.issues).toHaveLength(0);
+  });
+
   it("drops a segment citing a chunk that was not retrieved", () => {
     const result = verifyAnswer({
       lang: "en",
@@ -342,6 +388,57 @@ describe("paraphrase and entity handling", () => {
 });
 
 describe("degradation to search-only", () => {
+  it("retries a transient provider error in a strict candidate evaluation", async () => {
+    const original = ai.chat.generate.bind(ai.chat);
+    const generate = vi
+      .spyOn(ai.chat, "generate")
+      .mockRejectedValueOnce(new Error("Gemini chat failed (503): unavailable"))
+      .mockRejectedValueOnce(new Error("Gemini chat failed (503): unavailable"))
+      .mockImplementation((request) => original(request));
+    try {
+      const payload = await answerQuestion("What is the minimum average monthly balance?", {
+        useCache: false,
+        lang: "en",
+        evaluation: {
+          indexVersion: await getIndexVersion(),
+          strictProvider: true,
+          providerRetries: 2,
+          providerRetryBaseMs: 1,
+        },
+      });
+      expect(generate).toHaveBeenCalledTimes(3);
+      expect(payload.done.verdict).toBe("answered");
+      expect(payload.done.fallback).toBeUndefined();
+    } finally {
+      generate.mockRestore();
+      resetBreaker();
+    }
+  });
+
+  it("stops a strict candidate evaluation after retry attempts are exhausted", async () => {
+    const generate = vi
+      .spyOn(ai.chat, "generate")
+      .mockRejectedValue(new Error("Gemini chat failed (503): unavailable"));
+    try {
+      await expect(
+        answerQuestion("What is the minimum average monthly balance?", {
+          useCache: false,
+          lang: "en",
+          evaluation: {
+            indexVersion: await getIndexVersion(),
+            strictProvider: true,
+            providerRetries: 1,
+            providerRetryBaseMs: 1,
+          },
+        }),
+      ).rejects.toThrow("503");
+      expect(generate).toHaveBeenCalledTimes(2);
+    } finally {
+      generate.mockRestore();
+      resetBreaker();
+    }
+  });
+
   it("returns ranked official pages when the provider is unavailable", async () => {
     const failure = vi.spyOn(ai.chat, "generate").mockRejectedValue(new Error("upstream 503"));
     try {

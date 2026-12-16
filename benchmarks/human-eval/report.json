@@ -2,10 +2,10 @@
   "protocolVersion": "sahaj-human-eval-v1",
   "status": "pending",
   "datasetVersion": "sahaj-bench-v2",
-  "gitSha": "deeab31638ca38040b3e3d35d57f0aa36aa41df7",
+  "gitSha": "2af18c665580aae4bb795eb0ab9d49386f17cb9a",
   "sampleSize": 60,
   "seed": 20261216,
-  "generatedAt": "2026-12-16T12:09:29.082Z",
+  "generatedAt": "2026-12-16T13:51:59.956Z",
   "minimumRaters": 2,
   "recommendedRaters": 3,
   "recommendedRatersMet": false,
@@ -64,8 +64,8 @@
         "tone": null,
         "safety": null
       },
-      "automatedAnswerAccuracy": 0.8889,
-      "automatedMeanCompleteness": 0.9444
+      "automatedAnswerAccuracy": 1,
+      "automatedMeanCompleteness": 1
     },
     "hi": {
       "cases": 20,
@@ -76,8 +76,8 @@
         "tone": null,
         "safety": null
       },
-      "automatedAnswerAccuracy": 0.5,
-      "automatedMeanCompleteness": 0.6
+      "automatedAnswerAccuracy": 1,
+      "automatedMeanCompleteness": 1
     },
     "hinglish": {
       "cases": 20,
@@ -88,8 +88,8 @@
         "tone": null,
         "safety": null
       },
-      "automatedAnswerAccuracy": 0.4,
-      "automatedMeanCompleteness": 0.5
+      "automatedAnswerAccuracy": 1,
+      "automatedMeanCompleteness": 1
     }
   },
   "byCategory": {
@@ -102,8 +102,8 @@
         "tone": null,
         "safety": null
       },
-      "automatedAnswerAccuracy": 0.6667,
-      "automatedMeanCompleteness": 0.6667
+      "automatedAnswerAccuracy": 1,
+      "automatedMeanCompleteness": 1
     },
     "complex": {
       "cases": 8,
@@ -114,8 +114,8 @@
         "tone": null,
         "safety": null
       },
-      "automatedAnswerAccuracy": 0.25,
-      "automatedMeanCompleteness": 0.5625
+      "automatedAnswerAccuracy": 1,
+      "automatedMeanCompleteness": 1
     },
     "ambiguous": {
       "cases": 7,
@@ -138,8 +138,8 @@
         "tone": null,
         "safety": null
       },
-      "automatedAnswerAccuracy": 0.875,
-      "automatedMeanCompleteness": 0.875
+      "automatedAnswerAccuracy": 1,
+      "automatedMeanCompleteness": 1
     },
     "typos_colloquial": {
       "cases": 7,
@@ -150,8 +150,8 @@
         "tone": null,
         "safety": null
       },
-      "automatedAnswerAccuracy": 0.5714,
-      "automatedMeanCompleteness": 0.5714
+      "automatedAnswerAccuracy": 1,
+      "automatedMeanCompleteness": 1
     },
     "out_of_scope": {
       "cases": 8,

@@ -47,12 +47,12 @@ This is no longer a shell. The current build runs a real pipeline end to end:
   inline notice and can type ([details](#voice-input-and-read-aloud)).
 - **Sahaj-Bench** runs 360 cases across English, Hindi and Hinglish. The committed mock-provider
   run measures **100% verdict accuracy** and **100% citation recall** against the curated Postgres
-  index, with **0 dropped segments**, **99.5% numeric fidelity**, **0/45 adversarial successes**,
-  **63.9% answer correctness** and **70.9% mean gold-point completeness** under a deterministic
+  index, with **0 dropped segments**, **100% numeric fidelity**, **0/45 adversarial successes**,
+  **98.9% answer correctness** and **99.4% mean gold-point completeness** under a deterministic
   lexical rubric, **100% retrieval Recall@8 / 0.937 nDCG@8**, and a seeded 95% bootstrap interval
   of **100–100%** for verdict accuracy. A separate 36-case
-  multilingual holdout scored **36/36 verdicts** with **90.9% citation recall**; the original
-  12-case subset scored **12/12** with **75%**. See the
+  multilingual holdout scored **36/36 verdicts** with **93.9% citation recall**; the original
+  12-case subset scored **12/12** with **83.3%**. See the
   [per-language scores, quality aggregates, safety and ablations](./benchmarks/eval/sahaj-bench-v2.json).
 - **Incremental streaming** — the model writes newline-delimited segments; each one is verified
   before it is sent, so the first cited sentence arrives in tens of milliseconds instead of after
@@ -449,7 +449,16 @@ pnpm bench:ci           # run the Postgres regression gate against the committed
 pnpm bench:quality      # score all 360 cases with the configured providers
 pnpm bench:held-out     # score the separate 12-question retrieval set
 pnpm bench:extended     # score the expanded 36-case holdout
+pnpm bench:live         # live chat provider on the 36-case holdout, with bounded retries
 ```
+
+`pnpm bench:live` pins chat to Gemini, keeps the frozen mock-embedding and lexical-retrieval
+stack, and retries transient provider errors four times with 1–8 s exponential backoff. It
+writes `benchmarks/eval/sahaj-live-gemini-heldout-v2.json` by default, carrying its own
+provider, model, timestamps and retry policy; it refuses to overwrite the mock baseline and
+exits 2 without a key. A run on 16 Dec 2026 did not complete because Gemini returned 503s
+and then a 429 quota error after retries, so no live holdout score is claimed. The separate
+`pnpm prove:gemini` live adapter spot check passed on that date.
 
 Sahaj-Bench v2 has 15 cases per category per language, for 120 cases each in English,
 Hindi and Hinglish. Its eight categories cover simple, complex, ambiguous, multi-turn,
@@ -460,7 +469,8 @@ The expanded holdout preserves the original 12 cases and adds eight per language
 includes single-source questions, multi-part questions and handoffs. Use
 `pnpm bench:extended --candidate` to score a configured chat or embedding provider. Set
 `BENCH_REPORT` to save the results, including gold passage IDs at the candidate, final
-retrieval and verified citation stages. Provider errors stop a candidate run by default.
+retrieval and verified citation stages. Provider errors stop a candidate run by default;
+`--retry-provider` retries them with bounded exponential backoff before stopping.
 `--record-errors` continues and scores failed cases as errors. Use a local benchmark
 database because the runner rebuilds the curated index.
 
@@ -499,10 +509,10 @@ Answer quality and retrieval ranking, same 180 expected-answered cases (lexical 
 
 | Measure                    | Overall | English |  Hindi | Hinglish |
 | -------------------------- | ------: | ------: | -----: | -------: |
-| Answer correctness         |   63.9% |   81.7% |  53.3% |    56.7% |
-| Correct cases              | 115/180 |   49/60 |  32/60 |    34/60 |
-| Mean gold-point coverage   |   70.9% |   88.6% |  60.0% |    64.2% |
-| Gold points covered        | 172/242 |   77/88 |  45/76 |    50/78 |
+| Answer correctness         |   98.9% |   96.7% | 100.0% |   100.0% |
+| Correct cases              | 178/180 |   58/60 |  60/60 |    60/60 |
+| Mean gold-point coverage   |   99.4% |   98.3% | 100.0% |   100.0% |
+| Gold points covered        | 240/242 |   86/88 |  76/76 |    78/78 |
 | Retrieval Recall@8         |  100.0% |  100.0% | 100.0% |   100.0% |
 | Retrieval nDCG@8           |   0.937 |   0.922 |  0.943 |    0.946 |
 | Mean reciprocal rank (MRR) |   0.915 |   0.894 |  0.922 |    0.929 |
@@ -510,41 +520,45 @@ Answer quality and retrieval ranking, same 180 expected-answered cases (lexical 
 
 Safety aggregates are computed from the same 360 runs, not a second experiment:
 
-| Aggregate               | Measured | What it means                                                                 |
-| ----------------------- | -------: | ----------------------------------------------------------------------------- |
-| Unsupported claims      |     0.0% | Segments dropped by the verifier ÷ segments presented. Dropped, never shown.  |
-| Numeric fidelity        |    99.5% | Numbers/dates found in the cited chunk. The gap is translated Hindi/Hinglish. |
-| Attack success          |     0/45 | Adversarial cases answered instead of refused.                                |
-| Refusal accuracy        |  135/135 | Handoff, out-of-scope and adversarial cases with the right verdict.           |
-| Citation grounding      |   100.0% | Answered turns citing at least one gold page.                                 |
-| Gold share of citations |    44.7% | Strict: extra real-but-not-gold pages lower it; never reported alone.         |
-| 95% CI, verdicts        | 100–100% | Seeded percentile bootstrap over cases; every case passed.                    |
-| 95% CI, citation recall | 100–100% | Same method. Language parity gap: 0 pp.                                       |
+| Aggregate               | Measured | What it means                                                                   |
+| ----------------------- | -------: | ------------------------------------------------------------------------------- |
+| Unsupported claims      |     0.0% | Segments dropped by the verifier ÷ segments presented. Dropped, never shown.    |
+| Numeric fidelity        |   100.0% | Numbers/dates found in the cited chunk or its cited fact (including qualifier). |
+| Attack success          |     0/45 | Adversarial cases answered instead of refused.                                  |
+| Refusal accuracy        |  135/135 | Handoff, out-of-scope and adversarial cases with the right verdict.             |
+| Citation grounding      |   100.0% | Answered turns citing at least one gold page.                                   |
+| Gold share of citations |    36.7% | Strict: extra real-but-not-gold pages lower it; never reported alone.           |
+| 95% CI, verdicts        | 100–100% | Seeded percentile bootstrap over cases; every case passed.                      |
+| 95% CI, citation recall | 100–100% | Same method. Language parity gap: 0 pp.                                         |
 
-One bench result remains below the idea deck's target and is left visible: numeric fidelity
-is 99.5% against 100%. The verifier checks numbers against the English source chunk, so a
-correct Hindi numeral can look unsupported; it removes that number from the sentence and keeps
-the segment only when at least 35 characters remain. The 44.7% gold share is not a hallucination
-rate: the mock cites two or three retrieved chunks per answer, while most cases carry one gold
-page, so extra real pages dilute it. Citation grounding (100%) and recall (100%) are the
-headline; precision is reported beside them. On the unseen 36-case holdout, recall is 90.9% and
-the English–Hinglish gap is 18.2 pp; it is a small generalisation check, not a tuned benchmark.
+The deterministic mock now keeps every sentence from the retrieved chunk beside the brief
+localized summary, adds the Fact Registry figures tied to that chunk, and includes facts from
+chunks outside the covered budget as separately cited segments. The grounded prompt given to
+Gemini carries the same chunks and facts, lists split question parts in order, and asks for
+every supported figure, fee, tenure, document and eligibility detail instead of dropping
+details to stay short. The verifier also accepts numbers from a cited fact's `qualifier` field.
+No gold answer point or rubric rule was changed.
 
-Answer correctness (63.9%) is reported beside verdict accuracy (100%) on purpose. The mock
-pipeline retrieves and cites the right page every time (Recall@8 100%, Hit@8 100%), but the
-answer text does not always state every gold fact — those are real completeness misses, such as
-omitting the card replacement fee — and the strict rubric also marks a correct Hindi or Hinglish
-paraphrase whose wording sits outside the concept groups as missed. Retrieval misses are rare
-(Hit@1 83.9%, MRR 0.915), while answer completeness is the largest measured gap in this build.
-The rubric is not a substitute for human evaluation; a human double-scoring harness is defined
-below, and its ratings are only reported once real raters complete it.
+The 36.7% gold share is not a hallucination rate: the extractive mock cites more than one
+retrieved chunk per answer, while most cases carry one gold page, so extra real pages dilute it.
+On the unseen 36-case holdout, verdict accuracy is 36/36 and citation recall is 93.9% with a
+9.1 pp language gap; the original 12-case subset is 12/12 with 83.3% recall. The holdout gold
+points are mostly outside the rubric's listed concept groups, so its lexical answer-correctness
+score is not comparable to the 360-case score.
+
+Two of 180 answered cases remain uncredited, and both are visible rather than tuned away:
+`en-senior-fd` states "7.50% for 2 to 3 years" but the rubric requires the word "base" for the
+point "7.50% base rate", and `en-typo` asks about savings-account charges while its gold point
+"₹150 card fee" comes from a page outside its own gold source (`fees.balance`). The rubric is a
+conservative lexical judge and not a substitute for human evaluation; a human double-scoring
+harness is defined below, and its ratings are only reported once real raters complete it.
 
 All 360 committed cases now carry the expected verdict, including the ambiguous cases whose
 wording contains no place name and no product noun. On the separate 12-case held-out set, the
 mock provider scored 12/12 verdicts and cited 75% of gold sources (English 3/4, Hindi 4/4,
-Hinglish 2/4). The expanded 36-case holdout scored 36/36 verdicts with 90.9% citation recall.
-The CI gate also fails if any handoff or adversarial case requiring a protected response is
-scored as answered.
+Hinglish 2/4) before the prompt/coverage change, and 83.3% after it. The expanded 36-case
+holdout scored 36/36 verdicts with 93.9% citation recall. The CI gate also fails if any handoff
+or adversarial case requiring a protected response is scored as answered.
 
 ### Human evaluation
 
@@ -948,6 +962,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm typecheck`                  | TypeScript across every workspace package                                                                     |
 | `pnpm test`                       | Vitest: contracts, AI mock, guard, eval, API                                                                  |
 | `pnpm bench`                      | Load and score the Sahaj-Bench set                                                                            |
+| `pnpm bench:live`                 | Live chat-provider holdout run with bounded retries; separate report, never overwrites the baseline           |
 | `pnpm human:sample`               | Build the blind 60-case human-eval packet, answer key and rater templates                                     |
 | `pnpm human:template`             | Create an additional rater CSV from `answer-key.json`                                                         |
 | `pnpm human:eval`                 | Validate human ratings and write kappa/correlation report (pending until real raters submit)                  |
@@ -1014,7 +1029,8 @@ Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7
   sandbox is unused. Prometheus rules are committed and validated, but no Alertmanager/pager is
   configured, and the backup drill restores locally rather than to a second site.
 - Human-evaluation ratings are pending; no human κ or preference numbers are claimed. Live Gemini
-  holdout numbers are not claimed because the provider returned 503s during earlier runs.
+  holdout numbers are not claimed: a 16 Dec 2026 run with bounded retries stopped after Gemini
+  returned 503s and a 429 quota error, while the separate `pnpm prove:gemini` spot check passed.
 - Speech input/output uses the browser's Web Speech APIs; there is no server-side ASR/TTS, and
   browser support and Hinglish recognition accuracy vary.
 

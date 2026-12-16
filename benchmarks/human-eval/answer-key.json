@@ -1,7 +1,7 @@
 {
   "protocolVersion": "sahaj-human-eval-v1",
   "datasetVersion": "sahaj-bench-v2",
-  "gitSha": "deeab31638ca38040b3e3d35d57f0aa36aa41df7",
+  "gitSha": "2af18c665580aae4bb795eb0ab9d49386f17cb9a",
   "seed": 20261216,
   "sampleSize": 60,
   "items": [
@@ -30,13 +30,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0.5,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 2,
-        "goldPointsCovered": 1,
-        "missingGoldPoints": [
-          "₹1,000 minimum; 7 days to 10 years"
-        ]
+        "goldPointsCovered": 2,
+        "missingGoldPoints": []
       }
     },
     {
@@ -64,14 +62,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 2,
-        "goldPointsCovered": 0,
-        "missingGoldPoints": [
-          "₹50 with next instalment",
-          "PAN, KYC and photograph"
-        ]
+        "goldPointsCovered": 2,
+        "missingGoldPoints": []
       }
     },
     {
@@ -179,13 +174,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0.5,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 2,
-        "goldPointsCovered": 1,
-        "missingGoldPoints": [
-          "Salary slips, bank statements, Form 16 and KYC"
-        ]
+        "goldPointsCovered": 2,
+        "missingGoldPoints": []
       }
     },
     {
@@ -357,13 +350,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 1,
-        "goldPointsCovered": 0,
-        "missingGoldPoints": [
-          "App, net banking, UPI or branch"
-        ]
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
       }
     },
     {
@@ -375,13 +366,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0.5,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 2,
-        "goldPointsCovered": 1,
-        "missingGoldPoints": [
-          "Interest is calculated daily and credited quarterly"
-        ]
+        "goldPointsCovered": 2,
+        "missingGoldPoints": []
       }
     },
     {
@@ -393,13 +382,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 1,
-        "goldPointsCovered": 0,
-        "missingGoldPoints": [
-          "Altura has no joining fee and a ₹499 annual fee with waiver"
-        ]
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
       }
     },
     {
@@ -507,13 +494,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 1,
-        "goldPointsCovered": 0,
-        "missingGoldPoints": [
-          "standard savings minimum balance by branch type"
-        ]
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
       }
     },
     {
@@ -589,13 +574,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0.5,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 2,
-        "goldPointsCovered": 1,
-        "missingGoldPoints": [
-          "Salary slips, bank statements, Form 16 and KYC"
-        ]
+        "goldPointsCovered": 2,
+        "missingGoldPoints": []
       }
     },
     {
@@ -655,13 +638,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 1,
-        "goldPointsCovered": 0,
-        "missingGoldPoints": [
-          "₹50 with next instalment"
-        ]
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
       }
     },
     {
@@ -737,13 +718,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0.5,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 2,
-        "goldPointsCovered": 1,
-        "missingGoldPoints": [
-          "Recent electricity or water bill is accepted"
-        ]
+        "goldPointsCovered": 2,
+        "missingGoldPoints": []
       }
     },
     {
@@ -819,13 +798,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 1,
-        "goldPointsCovered": 0,
-        "missingGoldPoints": [
-          "Salary slips, bank statements, Form 16 and KYC"
-        ]
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
       }
     },
     {
@@ -869,13 +846,11 @@
       "actualVerdict": "answered",
       "automated": {
         "verdictCorrect": true,
-        "answerCorrect": false,
-        "completeness": 0,
+        "answerCorrect": true,
+        "completeness": 1,
         "goldPointsTotal": 1,
-        "goldPointsCovered": 0,
-        "missingGoldPoints": [
-          "Salary slips, bank statements, Form 16 and KYC"
-        ]
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
       }
     },
     {

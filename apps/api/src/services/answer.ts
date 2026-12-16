@@ -73,6 +73,10 @@ export interface AnswerOptions {
     facts?: boolean;
     verifier?: boolean;
     strictProvider?: boolean;
+    /** Extra attempts before a strict candidate evaluation gives up. */
+    providerRetries?: number;
+    /** Base backoff in ms for those retries (doubles each attempt). */
+    providerRetryBaseMs?: number;
     onRetrieval?: (candidateIds: string[], rankedIds: string[]) => void;
   };
 }
@@ -313,7 +317,9 @@ export async function answerQuestion(
     chunks: retrieval.chunks,
     facts: promptFacts,
     history: generationHistory,
-    ...(retrieval.parts.length > 1 ? { coverage: Math.min(4, retrieval.parts.length * 2) } : {}),
+    ...(retrieval.parts.length > 1
+      ? { parts: retrieval.parts, coverage: Math.min(4, retrieval.parts.length * 2) }
+      : {}),
   };
 
   // One context drives both the streaming checks and the final verification, so
@@ -353,7 +359,13 @@ export async function answerQuestion(
   // failing. The threshold is therefore reached in fewer user turns than the
   // number suggests; `.env.example` says so next to the setting.
   let turnFailures = 0;
-  const maxAttempts = options.evaluation?.strictProvider ? 1 : env.LLM_RETRIES + 1;
+  const maxAttempts =
+    options.evaluation?.providerRetries !== undefined
+      ? Math.max(1, Math.floor(options.evaluation.providerRetries) + 1)
+      : options.evaluation?.strictProvider
+        ? 1
+        : env.LLM_RETRIES + 1;
+  const retryBaseMs = options.evaluation?.providerRetryBaseMs ?? 150;
 
   if (!allowProviderCall()) {
     failureReason = "circuit_open";
@@ -371,17 +383,21 @@ export async function answerQuestion(
         turnFailures += 1;
         const detail = error instanceof Error ? error.message : "unknown provider error";
         console.warn(`[answer] chat provider attempt ${attempt}/${maxAttempts} failed: ${detail}`);
-        // Benchmarks must see the failure, and text already on screen cannot be
-        // safely retried without duplicating it. A stream that dies mid-answer is
-        // still the provider failing, so it must count toward the breaker.
-        if (options.evaluation?.strictProvider) throw error;
+        // Benchmarks with retries enabled keep trying transient failures, then
+        // expose the error once attempts are exhausted. Text already on screen
+        // cannot be safely retried without duplicating it. A stream that dies
+        // mid-answer is still the provider failing, so it counts toward the
+        // breaker.
         if (emitted > 0) {
           for (let i = 0; i < Math.max(turnFailures, 1); i += 1) recordProviderFailure();
           throw error;
         }
         failureReason = /timed out/i.test(detail) ? "timeout" : "upstream";
-        if (attempt === maxAttempts) break;
-        await sleep(backoffMs(attempt));
+        if (attempt === maxAttempts) {
+          if (options.evaluation?.strictProvider) throw error;
+          break;
+        }
+        await sleep(backoffMs(attempt, retryBaseMs));
       }
     }
   }
@@ -815,16 +831,14 @@ function citationsFor(ids: string[]): Citation[] {
 }
 
 function buildFactChips(facts: CorpusFact[], citedIds: Set<string>, query: string): FactChip[] {
-  const queryTokens = normalizeQuery(query).expandedTokens;
+  const queryStems = queryStemSet(query);
   const seen = new Set<string>();
 
   const scored = facts
     .filter((fact) => citedIds.has(fact.chunkId))
     .map((fact) => {
-      const attribute = fact.attribute.toLowerCase();
-      const product = fact.product.toLowerCase();
-      const attributeHits = queryTokens.filter((term) => attribute.includes(term)).length;
-      const productHits = queryTokens.filter((term) => product.includes(term)).length;
+      const attributeHits = contentStemMatches(fact.attribute, queryStems);
+      const productHits = contentStemMatches(fact.product, queryStems);
       return { fact, attributeHits, score: attributeHits * 3 + productHits };
     })
     .sort((a, b) => b.score - a.score);
@@ -856,21 +870,58 @@ function factPromptLine(fact: CorpusFact): string {
   return `${fact.product} / ${fact.attribute}: ${fact.value}${qualifier} [${fact.chunkId}]`;
 }
 
+function stemForms(term: string): string[] {
+  const forms = [term];
+  let current = term;
+  for (let round = 0; round < 2; round += 1) {
+    const next = current.replace(/(?:ing|ed|es|s)$/u, "");
+    if (next.length < 3 || next === current) break;
+    forms.push(next);
+    current = next;
+  }
+  return forms;
+}
+
+function queryStemSet(query: string): Set<string> {
+  const terms = new Set<string>();
+  for (const token of normalizeQuery(query).expandedTokens) {
+    for (const form of stemForms(token)) terms.add(form);
+  }
+  return terms;
+}
+
+function contentStemMatches(text: string, queryStems: Set<string>): number {
+  return contentTokens(text).filter((token) =>
+    stemForms(token).some((form) => queryStems.has(form)),
+  ).length;
+}
+
 function relevantFacts(facts: CorpusFact[], query: string): CorpusFact[] {
-  const terms = new Set(normalizeQuery(query).expandedTokens);
-  return facts
-    .map((fact) => ({
+  const stems = queryStemSet(query);
+  const scored = facts
+    .map((fact, index) => ({
       fact,
-      attributeMatches: contentTokens(fact.attribute).filter((term) => terms.has(term)).length,
-      productMatches: contentTokens(fact.product).filter((term) => terms.has(term)).length,
+      index,
+      attributeMatches: contentStemMatches(fact.attribute, stems),
+      productMatches: contentStemMatches(fact.product, stems),
     }))
-    .filter(
-      ({ attributeMatches, productMatches }) =>
-        attributeMatches >= 2 || (attributeMatches > 0 && productMatches > 0),
-    )
-    .sort((a, b) => b.attributeMatches - a.attributeMatches || b.productMatches - a.productMatches)
-    .slice(0, 8)
-    .map(({ fact }) => fact);
+    .sort(
+      (a, b) =>
+        b.attributeMatches - a.attributeMatches ||
+        b.productMatches - a.productMatches ||
+        a.index - b.index,
+    );
+
+  // A question can refer to a fact by an inflected or synonymous term
+  // ("charges" vs "charge", "closing" vs "closure") while the fact label uses
+  // another form. Keep attribute matches (even one) and facts whose product
+  // label matches at least two query terms; product-only noise from other
+  // retrieved chunks is not sent to the model. If nothing explicitly matches,
+  // retain the ranked pool so the model can decide from the candidate facts.
+  const matched = scored.filter(
+    ({ attributeMatches, productMatches }) => attributeMatches > 0 || productMatches >= 2,
+  );
+  return (matched.length > 0 ? matched : scored).slice(0, 16).map(({ fact }) => fact);
 }
 
 function toConversationHistory(history: ReturnType<typeof historyFor>): ConversationTurn[] {
@@ -920,8 +971,9 @@ function textFor(lang: Lang, variants: Record<Lang, string>): string {
 }
 
 /** Exponential backoff with jitter, capped so a retry never blocks the request. */
-function backoffMs(attempt: number): number {
-  return Math.min(1200, 150 * 2 ** (attempt - 1)) + Math.floor(Math.random() * 100);
+function backoffMs(attempt: number, baseMs = 150): number {
+  const cap = Math.max(1200, baseMs * 8);
+  return Math.min(cap, baseMs * 2 ** (attempt - 1)) + Math.floor(Math.random() * 100);
 }
 
 /** Collapse a source snippet to one readable line for the degraded page list. */

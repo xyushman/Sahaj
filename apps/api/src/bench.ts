@@ -23,10 +23,12 @@ try {
   const recordErrors = flags.has("--record-errors");
   const extendedHeldOut = flags.has("--extended-held-out");
   const heldOut = flags.has("--held-out") || extendedHeldOut;
+  const retryProvider = flags.has("--retry-provider");
+  const providerRetryPolicy = retryProvider ? { retries: 4, baseMs: 1_000 } : undefined;
   const mock = ai.chat.name === "mock" && ai.embeddings.name === "mock";
   if (
     flags.has("--gate") &&
-    (candidate || heldOut || !mock || recordErrors || ai.rerank.name !== "lexical")
+    (candidate || heldOut || !mock || recordErrors || retryProvider || ai.rerank.name !== "lexical")
   ) {
     throw new Error("The CI gate requires the full dataset, mock providers and lexical reranking");
   }
@@ -52,6 +54,12 @@ try {
     extendedHeldOut,
     recordErrors,
     strictProvider: candidate || ai.rerank.name === "flashrank",
+    ...(providerRetryPolicy
+      ? {
+          providerRetries: providerRetryPolicy.retries,
+          providerRetryBaseMs: providerRetryPolicy.baseMs,
+        }
+      : {}),
     indexVersion: index.indexVersion,
     gitSha: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
   });
@@ -69,6 +77,7 @@ try {
           reranker: ai.rerank.name,
           errorCases: report.cases.filter(({ actualVerdict }) => actualVerdict === "error").length,
           indexVersion: index.indexVersion,
+          ...(providerRetryPolicy ? { providerRetryPolicy } : {}),
           ablations,
         },
         null,

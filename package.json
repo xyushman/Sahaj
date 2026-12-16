@@ -33,6 +33,7 @@
     "bench:quality": "node --import tsx apps/api/src/bench.ts",
     "bench:ablations": "node --import tsx apps/api/src/bench.ts --ablations",
     "bench:extended": "node --import tsx apps/api/src/bench.ts --extended-held-out",
+    "bench:live": "node scripts/bench-live.mjs",
     "bench:held-out": "node --import tsx apps/api/src/bench.ts --held-out",
     "human:sample": "node --import tsx packages/eval/src/human-cli.ts build",
     "human:eval": "node --import tsx packages/eval/src/human-cli.ts score",

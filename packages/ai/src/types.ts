@@ -28,6 +28,8 @@ export interface GenerationRequest {
    * request asks several things at once, so each part gets its own citation.
    */
   coverage?: number;
+  /** Sub-questions when the user asked for more than one thing, in order. */
+  parts?: string[];
 }
 
 export interface GeneratedSegment {

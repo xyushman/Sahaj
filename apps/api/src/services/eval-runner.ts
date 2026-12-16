@@ -50,6 +50,8 @@ export async function runBenchmark(
     extendedHeldOut?: boolean;
     recordErrors?: boolean;
     strictProvider?: boolean;
+    providerRetries?: number;
+    providerRetryBaseMs?: number;
   } = {},
 ): Promise<{ report: BenchReport; ablations: AblationResult[]; ranAt: string }> {
   if (running) throw new Error("A benchmark run is already in progress");
@@ -72,7 +74,16 @@ export async function runBenchmark(
           : BENCH_VERSION,
       gitSha: options.gitSha ?? process.env.GIT_SHA ?? "local",
     };
-    const evaluation = { indexVersion, strictProvider: options.strictProvider };
+    const evaluation = {
+      indexVersion,
+      strictProvider: options.strictProvider,
+      ...(options.providerRetries !== undefined
+        ? { providerRetries: options.providerRetries }
+        : {}),
+      ...(options.providerRetryBaseMs !== undefined
+        ? { providerRetryBaseMs: options.providerRetryBaseMs }
+        : {}),
+    };
     const report = await runBench(
       dataset,
       (item) => runCase(item, evaluation, options.recordErrors),

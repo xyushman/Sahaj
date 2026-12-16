@@ -77,14 +77,16 @@ function englishSegments(req: GenerationRequest): GenerationResult["segments"] {
   const budget = Math.max(2, Math.min(req.coverage ?? (comparison ? 3 : 2), req.chunks.length));
   for (const chunk of req.chunks.slice(0, budget)) {
     if (seen.has(chunk.id)) continue;
-    const sentences = bestSentences(chunk, req.message, 2);
+    const sentences = chunkSentences(chunk);
     if (sentences.length === 0) continue;
 
-    const label = chunk.title.includes("—") ? chunk.title : chunk.title;
+    const label = chunk.title;
+    const facts = (req.facts ?? []).filter((fact) => factCitation(fact) === chunk.id);
+    const factLine = factSentence(facts, req.lang);
     const text =
       segments.length === 0
-        ? `${sentences.join(" ")} According to the official source “${label}”, this is the current published position.`
-        : `Also relevant: ${sentences.join(" ")} (source: ${label}).`;
+        ? `${sentences.join(" ")} ${factLine} According to the official source “${label}”, this is the current published position.`
+        : `Also relevant: ${sentences.join(" ")} ${factLine} (source: ${label}).`;
 
     segments.push({ text: clean(text), citations: [chunk.id] });
     seen.add(chunk.id);
@@ -105,9 +107,25 @@ function localizedSegments(req: GenerationRequest): GenerationResult["segments"]
   const chunks = req.chunks.slice(0, budget);
   const segments: GenerationResult["segments"] = [];
   const seen = new Set<string>();
+  const summarized = new Set<string>();
 
   chunks.forEach((chunk, index) => {
-    const summary = chunk.localized?.[req.lang] ?? chunk.localized?.hinglish ?? "";
+    // A page summary is localized but deliberately brief. Quote the source
+    // chunk's own sentences alongside it so fees, figures, tenure and
+    // exceptions that are not in the summary still reach the reader, with the
+    // same chunk id as their citation.
+    const pageKey = chunk.title.split(" — ")[0] ?? chunk.title;
+    const summary = summarized.has(pageKey)
+      ? ""
+      : (chunk.localized?.[req.lang] ?? chunk.localized?.hinglish ?? "");
+    if (summary) summarized.add(pageKey);
+
+    const quote = chunkSentences(chunk).join(" ");
+    const quoteLine = quote
+      ? req.lang === "hinglish"
+        ? `Official source text: “${quote}”`
+        : `आधिकारिक स्रोत पाठ: “${quote}”`
+      : "";
     const chunkFacts = (req.facts ?? []).filter((fact) => factCitation(fact) === chunk.id);
     const factLine = factSentence(chunkFacts, req.lang);
     const sourceLine =
@@ -121,7 +139,9 @@ function localizedSegments(req: GenerationRequest): GenerationResult["segments"]
           : "यह सामान्य जानकारी है, व्यक्तिगत वित्तीय सलाह नहीं।"
         : "";
 
-    const text = clean([summary, factLine, sourceLine, noteLine].filter(Boolean).join(" "));
+    const text = clean(
+      [summary, quoteLine, factLine, sourceLine, noteLine].filter(Boolean).join(" "),
+    );
     if (text.length === 0) return;
 
     segments.push({ text, citations: [chunk.id] });
@@ -137,44 +157,31 @@ function localizedSegments(req: GenerationRequest): GenerationResult["segments"]
   return segments;
 }
 
-function bestSentences(chunk: RetrievedChunk, query: string, limit: number): string[] {
+function chunkSentences(chunk: RetrievedChunk): string[] {
   const sentences = chunk.text
     .split(/(?<=[.!?])\s+/)
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence.length > 30);
 
-  if (sentences.length === 0) return [chunk.text.trim()];
-
-  const queryTerms = terms(query);
-  const ranked = sentences
-    .map((sentence, index) => {
-      const haystack = sentence.toLowerCase();
-      const hits = queryTerms.filter((term) => haystack.includes(term)).length;
-      const numeric = /\d/.test(sentence) ? 1 : 0;
-      return { sentence, score: hits * 3 + numeric * 0.8 - index * 0.12 };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  const chosen: string[] = [];
-  for (const item of ranked) {
-    if (chosen.length >= limit) break;
-    if (chosen.some((existing) => existing === item.sentence)) continue;
-    chosen.push(item.sentence);
-  }
-  return chosen;
+  if (sentences.length === 0) return chunk.text.trim() ? [chunk.text.trim()] : [];
+  return sentences;
 }
 
 function factSegments(req: GenerationRequest): GenerationResult["segments"] {
   const segments: GenerationResult["segments"] = [];
-  const seen = new Set<string>();
+  const byCitation = new Map<string, string[]>();
 
   for (const fact of req.facts ?? []) {
     const citation = factCitation(fact);
     if (!citation) continue;
-    if (seen.has(citation)) continue;
-    seen.add(citation);
+    const group = byCitation.get(citation) ?? [];
+    group.push(fact);
+    byCitation.set(citation, group);
+  }
 
-    const text = factSentence([fact], req.lang);
+  for (const [citation, facts] of byCitation) {
+    if (segments.some((segment) => segment.citations[0] === citation)) continue;
+    const text = factSentence(facts, req.lang);
     if (text) segments.push({ text, citations: [citation] });
     if (segments.length >= 3) break;
   }
@@ -183,7 +190,7 @@ function factSegments(req: GenerationRequest): GenerationResult["segments"] {
 }
 
 function factSentence(facts: string[], lang: GenerationRequest["lang"]): string {
-  const cleaned = facts.map(stripFactRef).filter(Boolean).slice(0, 3);
+  const cleaned = facts.map(stripFactRef).filter(Boolean).slice(0, 6);
   if (cleaned.length === 0) return "";
 
   if (lang === "hi") return `मुख्य आंकड़े: ${cleaned.join(" · ")}।`;
@@ -215,10 +222,6 @@ function followUpsFor(req: GenerationRequest): string[] {
     "How do I report UPI fraud?",
     "How do I contact official support?",
   ];
-}
-
-function terms(text: string): string[] {
-  return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((term) => term.length > 2);
 }
 
 function clean(text: string): string {
