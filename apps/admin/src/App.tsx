@@ -1,6 +1,7 @@
 import { ContentHealth } from "./ContentHealth";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
+import type { Lang } from "@sahaj/types";
 import {
   Activity,
   AlertTriangle,
@@ -851,6 +852,61 @@ function EvalPanel({
         ) : null}
       </section>
 
+      {report?.quality && (
+        <section className="card">
+          <CardHead
+            icon={FlaskConical}
+            title="Answer quality"
+            aside={<span className="pill">lexical rubric · not a human judge</span>}
+          />
+          <div className="mini-grid">
+            <Mini
+              label="Answer correctness"
+              value={`${pct(report.quality.answerAccuracy)} (${report.quality.correctAnswers}/${report.quality.expectedAnswered})`}
+            />
+            <Mini
+              label="Gold-point coverage"
+              value={
+                report.quality.meanCompleteness === null
+                  ? "—"
+                  : pct(report.quality.meanCompleteness)
+              }
+            />
+            <Mini
+              label="Retrieval recall@8"
+              value={
+                report.quality.meanRetrievalRecallAt8 === null
+                  ? "—"
+                  : pct(report.quality.meanRetrievalRecallAt8)
+              }
+            />
+            <Mini
+              label="Retrieval nDCG@8"
+              value={
+                report.quality.meanNdcgAt8 === null ? "—" : report.quality.meanNdcgAt8.toFixed(3)
+              }
+            />
+            <Mini
+              label="MRR"
+              value={
+                report.quality.meanReciprocalRank === null
+                  ? "—"
+                  : report.quality.meanReciprocalRank.toFixed(3)
+              }
+            />
+            <Mini
+              label="Hit@8"
+              value={report.quality.hitAt8 === null ? "—" : pct(report.quality.hitAt8)}
+            />
+          </div>
+          <p className="lede">
+            Correctness requires the expected verdict and every gold answer point: each numeric
+            value (₹ amounts, %, counts, tenures) and each required concept in the answer text.
+            Deterministic rubric, no LLM judge; human evaluation is reported separately and only
+            from real raters.
+          </p>
+        </section>
+      )}
       {report && (
         <section className="card">
           <CardHead icon={FlaskConical} title="By language" />
@@ -862,6 +918,8 @@ function EvalPanel({
                   <th>Cases</th>
                   <th>Verdict accuracy</th>
                   <th>Citation recall</th>
+                  {report.quality && <th>Answer accuracy</th>}
+                  {report.quality && <th>Completeness</th>}
                   <th>p95</th>
                 </tr>
               </thead>
@@ -881,6 +939,16 @@ function EvalPanel({
                     <td>{entry.total}</td>
                     <td>{pct(entry.verdictAccuracy)}</td>
                     <td>{pct(entry.meanCitationRecall)}</td>
+                    {report.quality && (
+                      <td>
+                        {pct(report.qualityByLanguage?.[language as Lang]?.answerAccuracy ?? 0)}
+                      </td>
+                    )}
+                    {report.quality && (
+                      <td>
+                        {pct(report.qualityByLanguage?.[language as Lang]?.meanCompleteness ?? 0)}
+                      </td>
+                    )}
                     <td>{ms(entry.p95LatencyMs)}</td>
                   </tr>
                 ))}

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { LANGS, VERDICTS, type Lang, type Verdict } from "@sahaj/types";
+import { retrievalRanking, scoreGoldPoints, type RetrievalRanking } from "./quality";
 
 export const BENCH_VERSION = "sahaj-bench-v2";
 export const CASES_PER_LANGUAGE_CATEGORY = 15;
@@ -59,6 +60,20 @@ export interface CaseScore {
   segmentSurvival: number | null;
   numericFidelity: number | null;
   segmentsDropped: number | null;
+  /**
+   * Share of gold answer points the answer text covered (0–1). Present only
+   * for cases that expect an answer; 0 when the assistant did not answer.
+   * Scored by the deterministic rubric in `quality.ts`, not a semantic judge.
+   */
+  completeness: number | null;
+  /** Expected an answer, gave one, and covered every gold point. */
+  answerCorrect: boolean | null;
+  goldPointsTotal: number;
+  goldPointsCovered: number;
+  /** Gold points not found in the answer text, for human review. */
+  missingGoldPoints: string[];
+  /** Ranking metrics when the case has gold sources. */
+  retrievalQuality?: RetrievalRanking;
   sourceTrace?: {
     missingFromCandidates: string[];
     lostAfterRanking: string[];
@@ -97,6 +112,25 @@ export interface SafetySummary {
   citationRecallCi: [number, number];
 }
 
+export interface QualitySummary {
+  /** Cases whose expected verdict is `answered`. */
+  expectedAnswered: number;
+  correctAnswers: number;
+  answerAccuracy: number;
+  /** Mean gold-point coverage over expected-answered cases. */
+  meanCompleteness: number | null;
+  goldPointsTotal: number;
+  goldPointsCovered: number;
+  /** Cases with gold source pages and a recorded retrieval shortlist. */
+  retrievalCases: number;
+  meanReciprocalRank: number | null;
+  meanNdcgAt8: number | null;
+  /** Mean fraction of gold sources the retriever placed in its top 8. */
+  meanRetrievalRecallAt8: number | null;
+  hitAt1: number | null;
+  hitAt8: number | null;
+}
+
 export interface BenchReport {
   datasetVersion: string;
   gitSha: string;
@@ -107,6 +141,8 @@ export interface BenchReport {
   byLanguage: Record<Lang, ScoreSummary>;
   byCategory: Record<BenchCategory, ScoreSummary>;
   safety: SafetySummary;
+  quality: QualitySummary;
+  qualityByLanguage: Record<Lang, QualitySummary>;
 }
 
 export async function loadDataset(path: string): Promise<BenchCase[]> {
@@ -192,6 +228,10 @@ export async function runBench(
     const answer = await runCase(c);
     const checked = answer.segmentsChecked ?? null;
     const dropped = answer.verification?.segmentsDropped ?? null;
+    const expectsAnswer = c.expectedVerdict === "answered";
+    const gold = expectsAnswer
+      ? scoreGoldPoints(c.goldAnswerPoints, answer.text, answer.verdict === "answered")
+      : null;
     scores.push({
       caseId: c.id,
       lang: c.lang,
@@ -202,6 +242,18 @@ export async function runBench(
       hasGoldSources: c.goldSources.length > 0,
       citationRecall: goldSourceRecall(c.goldSources, answer.citations),
       citationPrecision: goldSourcePrecision(c.goldSources, answer.citations),
+      completeness: gold?.coverage ?? null,
+      answerCorrect: expectsAnswer
+        ? answer.verdict === c.expectedVerdict && gold !== null && gold.complete
+        : null,
+      goldPointsTotal: gold?.total ?? 0,
+      goldPointsCovered: gold?.covered ?? 0,
+      missingGoldPoints: gold ? gold.points.filter((p) => !p.covered).map((p) => p.point) : [],
+      ...(c.goldSources.length
+        ? {
+            retrievalQuality: retrievalRanking(c.goldSources, answer.retrieval?.rankedIds ?? []),
+          }
+        : {}),
       ...(c.goldSources.length
         ? {
             sourceTrace: {
@@ -245,6 +297,48 @@ export async function runBench(
       ]),
     ) as Record<BenchCategory, ScoreSummary>,
     safety: safetySummary(scores),
+    quality: qualitySummary(scores),
+    qualityByLanguage: Object.fromEntries(
+      LANGS.map((lang) => [lang, qualitySummary(scores.filter((s) => s.lang === lang))]),
+    ) as Record<Lang, QualitySummary>,
+  };
+}
+
+function qualitySummary(scores: CaseScore[]): QualitySummary {
+  const expected = scores.filter((score) => score.expectedVerdict === "answered");
+  const correct = expected.filter((score) => score.answerCorrect === true);
+  const retrieved = scores.filter(
+    (score) => score.hasGoldSources && score.retrievalQuality !== undefined,
+  );
+  return {
+    expectedAnswered: expected.length,
+    correctAnswers: correct.length,
+    answerAccuracy: expected.length === 0 ? 0 : round(correct.length / expected.length),
+    meanCompleteness:
+      expected.length === 0 ? null : mean(expected.map((score) => score.completeness ?? 0)),
+    goldPointsTotal: expected.reduce((sum, score) => sum + score.goldPointsTotal, 0),
+    goldPointsCovered: expected.reduce((sum, score) => sum + score.goldPointsCovered, 0),
+    retrievalCases: retrieved.length,
+    meanReciprocalRank:
+      retrieved.length === 0
+        ? null
+        : mean(retrieved.map((s) => s.retrievalQuality!.reciprocalRank)),
+    meanNdcgAt8:
+      retrieved.length === 0 ? null : mean(retrieved.map((s) => s.retrievalQuality!.ndcgAt8)),
+    meanRetrievalRecallAt8:
+      retrieved.length === 0 ? null : mean(retrieved.map((s) => s.retrievalQuality!.recallAt8)),
+    hitAt1:
+      retrieved.length === 0
+        ? null
+        : round(retrieved.filter((s) => s.retrievalQuality!.rank === 1).length / retrieved.length),
+    hitAt8:
+      retrieved.length === 0
+        ? null
+        : round(
+            retrieved.filter(
+              (s) => s.retrievalQuality!.rank !== null && s.retrievalQuality!.rank <= 8,
+            ).length / retrieved.length,
+          ),
   };
 }
 
@@ -388,3 +482,5 @@ function percentile(sorted: number[], p: number): number {
   const index = Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1);
   return sorted[Math.max(0, index)] ?? 0;
 }
+
+export * from "./quality";

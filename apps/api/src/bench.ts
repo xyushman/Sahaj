@@ -105,8 +105,14 @@ try {
   );
   if (ablations.length)
     console.table(ablations.map(({ variant, summary }) => ({ variant, ...summary })));
+  console.table([{ ...report.quality }]);
+  console.table(LANGS.map((lang) => ({ language: lang, ...report.qualityByLanguage[lang] })));
   if (flags.has("--gate")) {
     const baseline = JSON.parse(await readFile(baselineFile, "utf8")) as RegressionBaseline;
+    // A committed baseline must carry the quality fields; otherwise the gate
+    // would silently skip answer-correctness and retrieval regressions.
+    if (!baseline.quality || !baseline.qualityByLanguage)
+      throw new Error("Benchmark baseline is missing answer-quality metrics. Re-record it.");
     const regressions = [
       ...benchRegressions(report, baseline),
       ...unsafeBenchmarkAnswers(report.cases),

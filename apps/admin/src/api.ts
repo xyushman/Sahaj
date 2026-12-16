@@ -92,9 +92,38 @@ export interface EvalCase {
   lang: Lang;
   category: string;
   verdictCorrect: boolean;
+  expectedVerdict: string;
+  actualVerdict: string;
   citationRecall: number;
   latencyMs: number;
   hasGoldSources: boolean;
+  /** Present for expected-answered cases: gold-point coverage from the rubric. */
+  completeness: number | null;
+  answerCorrect: boolean | null;
+  goldPointsTotal: number;
+  goldPointsCovered: number;
+  missingGoldPoints: string[];
+  retrievalQuality?: {
+    rank: number | null;
+    reciprocalRank: number;
+    recallAt8: number;
+    ndcgAt8: number;
+  };
+}
+
+export interface EvalQuality {
+  expectedAnswered: number;
+  correctAnswers: number;
+  answerAccuracy: number;
+  meanCompleteness: number | null;
+  goldPointsTotal: number;
+  goldPointsCovered: number;
+  retrievalCases: number;
+  meanReciprocalRank: number | null;
+  meanNdcgAt8: number | null;
+  meanRetrievalRecallAt8: number | null;
+  hitAt1: number | null;
+  hitAt8: number | null;
 }
 
 export interface Metrics {
@@ -186,13 +215,19 @@ export interface EvalReport {
   summary: EvalSummary;
   byLanguage: Record<Lang, EvalSummary>;
   safety?: SafetySummary;
+  quality?: EvalQuality;
+  qualityByLanguage?: Record<Lang, EvalQuality>;
 }
 
 export interface EvalRun {
   ranAt: string;
   datasetVersion: string;
   summary: EvalSummary;
+  byLanguage: Record<Lang, EvalSummary>;
   cases: EvalCase[];
+  safety?: SafetySummary;
+  quality?: EvalQuality;
+  qualityByLanguage?: Record<Lang, EvalQuality>;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

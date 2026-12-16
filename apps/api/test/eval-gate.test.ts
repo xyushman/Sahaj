@@ -23,3 +23,34 @@ it("blocks a local language regression even when overall results improve", () =>
   expect(benchRegressions(report, baseline)).toEqual(["hi meanCitationRecall: 80.0% → 77.0%"]);
   expect(benchRegressions(baseline, baseline)).toEqual([]);
 });
+
+it("blocks answer-quality and retrieval-quality regressions per language", () => {
+  const summary = {
+    total: 360,
+    citedCases: 180,
+    verdictAccuracy: 1,
+    meanCitationRecall: 1,
+    p50LatencyMs: 2,
+    p95LatencyMs: 4,
+  };
+  const quality = { answerAccuracy: 0.7, meanCompleteness: 0.8, meanNdcgAt8: 0.9 };
+  const baseline: RegressionBaseline = {
+    datasetVersion: "v2",
+    summary,
+    byLanguage: { en: summary, hi: summary, hinglish: summary },
+    quality,
+    qualityByLanguage: { en: quality, hi: quality, hinglish: quality },
+  };
+  const report: RegressionBaseline = {
+    ...baseline,
+    quality: { ...quality, answerAccuracy: 0.75, meanCompleteness: 0.75 },
+    qualityByLanguage: {
+      ...baseline.qualityByLanguage,
+      hi: { ...quality, meanNdcgAt8: 0 },
+    },
+  };
+  expect(benchRegressions(report, baseline)).toEqual([
+    "All meanCompleteness: 80.0% → 75.0%",
+    "hi meanNdcgAt8: 90.0% → 0.0%",
+  ]);
+});

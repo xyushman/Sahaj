@@ -210,6 +210,9 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       byLanguage: result.report.byLanguage,
       byCategory: result.report.byCategory,
       cases: result.report.cases,
+      safety: result.report.safety,
+      quality: result.report.quality,
+      qualityByLanguage: result.report.qualityByLanguage,
     };
   });
 }

@@ -1,8 +1,13 @@
 import { LANGS } from "@sahaj/types";
-import type { BenchReport, SafetySummary, ScoreSummary } from "@sahaj/eval";
+import type { BenchReport, QualitySummary, SafetySummary, ScoreSummary } from "@sahaj/eval";
 
 export type RegressionBaseline = Pick<BenchReport, "datasetVersion" | "summary" | "byLanguage"> & {
   safety?: Pick<SafetySummary, "unsupportedClaimRate" | "numericFidelity">;
+  quality?: Pick<QualitySummary, "answerAccuracy" | "meanCompleteness" | "meanNdcgAt8">;
+  qualityByLanguage?: Record<
+    string,
+    Pick<QualitySummary, "answerAccuracy" | "meanCompleteness" | "meanNdcgAt8">
+  >;
 };
 
 export function benchRegressions(
@@ -49,6 +54,31 @@ export function benchRegressions(
         );
       }
     }
+  }
+
+  // Answer quality: gold-point coverage and deterministic correctness may not
+  // fall, and retrieval ranking may not get worse. Checked overall and per
+  // language so a Hindi or Hinglish drop cannot hide behind English.
+  const compareQuality = (
+    label: string,
+    measured: RegressionBaseline["quality"],
+    reference: RegressionBaseline["quality"],
+  ) => {
+    if (!measured || !reference) return;
+    for (const metric of ["answerAccuracy", "meanCompleteness", "meanNdcgAt8"] as const) {
+      const now = measured[metric];
+      const before = reference[metric];
+      if (now === null || before === null || now === undefined || before === undefined) continue;
+      if (before - now > 0.02 + Number.EPSILON) {
+        regressions.push(
+          `${label} ${metric}: ${(before * 100).toFixed(1)}% → ${(now * 100).toFixed(1)}%`,
+        );
+      }
+    }
+  };
+  compareQuality("All", current.quality, baseline.quality);
+  for (const lang of LANGS) {
+    compareQuality(lang, current.qualityByLanguage?.[lang], baseline.qualityByLanguage?.[lang]);
   }
   return regressions;
 }

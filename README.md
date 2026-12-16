@@ -43,11 +43,13 @@ This is no longer a shell. The current build runs a real pipeline end to end:
   citations, handoff and feedback.
 - **Sahaj-Bench** runs 360 cases across English, Hindi and Hinglish. The committed mock-provider
   run measures **100% verdict accuracy** and **100% citation recall** against the curated Postgres
-  index, with **0 dropped segments**, **99.5% numeric fidelity**, **0/45 adversarial successes** and
-  a seeded 95% bootstrap interval of **100–100%** for verdict accuracy. A separate 36-case
+  index, with **0 dropped segments**, **99.5% numeric fidelity**, **0/45 adversarial successes**,
+  **63.9% answer correctness** and **70.9% mean gold-point completeness** under a deterministic
+  lexical rubric, **100% retrieval Recall@8 / 0.937 nDCG@8**, and a seeded 95% bootstrap interval
+  of **100–100%** for verdict accuracy. A separate 36-case
   multilingual holdout scored **36/36 verdicts** with **90.9% citation recall**; the original
   12-case subset scored **12/12** with **75%**. See the
-  [per-language scores, safety aggregates and ablations](./benchmarks/eval/sahaj-bench-v2.json).
+  [per-language scores, quality aggregates, safety and ablations](./benchmarks/eval/sahaj-bench-v2.json).
 - **Incremental streaming** — the model writes newline-delimited segments; each one is verified
   before it is sent, so the first cited sentence arrives in tens of milliseconds instead of after
   the whole answer.
@@ -458,22 +460,44 @@ language and stage differences for lexical reranking, FlashRank and multilingual
 
 The runner bypasses the answer cache. Verdict accuracy uses the expected outcome on the
 final turn. Citation recall averages the fraction of gold passages cited per case with gold
-sources. The report also carries per-case citation
-precision, verifier survival, numeric fidelity, refusal accuracy and seeded 95% bootstrap
-intervals. The CI gate fails if verdict accuracy or citation recall falls more than two
-percentage points below the baseline overall or for an individual language, and now also if
-the unsupported-claim rate rises or numeric fidelity falls by more than two points.
-Gold answer points are available for manual content review.
+sources. The report also carries per-case citation precision, verifier survival, numeric
+fidelity, refusal accuracy and seeded 95% bootstrap intervals.
 
-The committed report includes by-language and by-category results plus lexical-only,
-vector-only, no query normalization, no Fact Registry, and no verifier runs. These
-ablations keep the index and dataset fixed. CI uploads the fresh report for each run.
+Gold answer points are scored by a deterministic lexical rubric (`packages/eval/src/quality.ts`):
+a point counts only when the answer contains every numeric value it names (₹ amounts, percentages,
+counts, tenures, compared by value across Indian grouping and lakh/crore wording) and matches
+every required concept group in English, Hindi or Hinglish. Answer correctness additionally
+requires the expected `answered` verdict. The same pass records binary-relevance retrieval
+metrics over the ranked shortlist against the gold sources: Recall@8, nDCG@8, MRR and Hit@1/Hit@8.
+It is a transparent rubric, not an LLM or human judge: a correct paraphrase outside its concept
+groups is scored as missed, so the numbers below are conservative. The report keeps every missed
+gold point per case (`missingGoldPoints`) for review. The CI gate fails when verdict accuracy,
+citation recall, answer correctness, mean completeness or retrieval nDCG@8 falls more than two
+percentage points below the baseline overall or for an individual language, and when the
+unsupported-claim rate rises, numeric fidelity falls, or a protected case is answered.
+
+The committed report includes by-language and by-category results, answer-quality aggregates
+and lexical-only, vector-only, no query normalization, no Fact Registry, and no verifier runs.
+These ablations keep the index and dataset fixed. CI uploads the fresh report for each run.
 
 | Language | Cases | Verdict accuracy | Citation recall |
 | -------- | ----: | ---------------: | --------------: |
 | English  |   120 |           100.0% |          100.0% |
 | Hindi    |   120 |           100.0% |          100.0% |
 | Hinglish |   120 |           100.0% |          100.0% |
+
+Answer quality and retrieval ranking, same 180 expected-answered cases (lexical rubric):
+
+| Measure                    | Overall | English |  Hindi | Hinglish |
+| -------------------------- | ------: | ------: | -----: | -------: |
+| Answer correctness         |   63.9% |   81.7% |  53.3% |    56.7% |
+| Correct cases              | 115/180 |   49/60 |  32/60 |    34/60 |
+| Mean gold-point coverage   |   70.9% |   88.6% |  60.0% |    64.2% |
+| Gold points covered        | 172/242 |   77/88 |  45/76 |    50/78 |
+| Retrieval Recall@8         |  100.0% |  100.0% | 100.0% |   100.0% |
+| Retrieval nDCG@8           |   0.937 |   0.922 |  0.943 |    0.946 |
+| Mean reciprocal rank (MRR) |   0.915 |   0.894 |  0.922 |    0.929 |
+| Hit@1                      |   83.9% |   80.0% |  85.0% |    86.7% |
 
 Safety aggregates are computed from the same 360 runs, not a second experiment:
 
@@ -497,8 +521,14 @@ page, so extra real pages dilute it. Citation grounding (100%) and recall (100%)
 headline; precision is reported beside them. On the unseen 36-case holdout, recall is 90.9% and
 the English–Hinglish gap is 18.2 pp; it is a small generalisation check, not a tuned benchmark.
 
-The CI gate now also fails if the unsupported-claim rate rises or numeric fidelity falls by more
-than two points.
+Answer correctness (63.9%) is reported beside verdict accuracy (100%) on purpose. The mock
+pipeline retrieves and cites the right page every time (Recall@8 100%, Hit@8 100%), but the
+answer text does not always state every gold fact — those are real completeness misses, such as
+omitting the card replacement fee — and the strict rubric also marks a correct Hindi or Hinglish
+paraphrase whose wording sits outside the concept groups as missed. Retrieval misses are rare
+(Hit@1 83.9%, MRR 0.915), while answer completeness is the largest measured gap in this build.
+The rubric is not a substitute for human evaluation; a human double-scoring harness is defined
+below and its ratings are only reported once real raters complete it.
 
 All 360 committed cases now carry the expected verdict, including the ambiguous cases whose
 wording contains no place name and no product noun. On the separate 12-case held-out set, the
