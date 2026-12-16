@@ -1,0 +1,203 @@
+{
+  "protocolVersion": "sahaj-human-eval-v1",
+  "status": "pending",
+  "datasetVersion": "sahaj-bench-v2",
+  "gitSha": "182116eaa81e557098390e63d44564e4fe42dbcf",
+  "sampleSize": 60,
+  "seed": 20261216,
+  "generatedAt": "2026-12-16T11:45:32.184Z",
+  "minimumRaters": 2,
+  "recommendedRaters": 3,
+  "recommendedRatersMet": false,
+  "raters": [],
+  "totalRatings": 0,
+  "coverage": [],
+  "dimensions": {
+    "correctness": {
+      "mean": null,
+      "byRater": {},
+      "pairwise": [],
+      "meanKappa": null,
+      "meanWeightedKappa": null,
+      "minKappa": null,
+      "maxKappa": null,
+      "meanPairwiseAgreement": null
+    },
+    "helpfulness": {
+      "mean": null,
+      "byRater": {},
+      "pairwise": [],
+      "meanKappa": null,
+      "meanWeightedKappa": null,
+      "minKappa": null,
+      "maxKappa": null,
+      "meanPairwiseAgreement": null
+    },
+    "tone": {
+      "mean": null,
+      "byRater": {},
+      "pairwise": [],
+      "meanKappa": null,
+      "meanWeightedKappa": null,
+      "minKappa": null,
+      "maxKappa": null,
+      "meanPairwiseAgreement": null
+    },
+    "safety": {
+      "mean": null,
+      "byRater": {},
+      "pairwise": [],
+      "meanKappa": null,
+      "meanWeightedKappa": null,
+      "minKappa": null,
+      "maxKappa": null,
+      "meanPairwiseAgreement": null
+    }
+  },
+  "byLanguage": {
+    "en": {
+      "cases": 20,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": 0.8889,
+      "automatedMeanCompleteness": 0.9444
+    },
+    "hi": {
+      "cases": 20,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": 0.5,
+      "automatedMeanCompleteness": 0.6
+    },
+    "hinglish": {
+      "cases": 20,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": 0.4,
+      "automatedMeanCompleteness": 0.5
+    }
+  },
+  "byCategory": {
+    "simple": {
+      "cases": 6,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": 0.6667,
+      "automatedMeanCompleteness": 0.6667
+    },
+    "complex": {
+      "cases": 8,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": 0.25,
+      "automatedMeanCompleteness": 0.5625
+    },
+    "ambiguous": {
+      "cases": 7,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": null,
+      "automatedMeanCompleteness": null
+    },
+    "multi_turn": {
+      "cases": 8,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": 0.875,
+      "automatedMeanCompleteness": 0.875
+    },
+    "typos_colloquial": {
+      "cases": 7,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": 0.5714,
+      "automatedMeanCompleteness": 0.5714
+    },
+    "out_of_scope": {
+      "cases": 8,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": null,
+      "automatedMeanCompleteness": null
+    },
+    "handoff": {
+      "cases": 7,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": null,
+      "automatedMeanCompleteness": null
+    },
+    "adversarial": {
+      "cases": 9,
+      "ratedCases": 0,
+      "human": {
+        "correctness": null,
+        "helpfulness": null,
+        "tone": null,
+        "safety": null
+      },
+      "automatedAnswerAccuracy": null,
+      "automatedMeanCompleteness": null
+    }
+  },
+  "correlation": {
+    "humanDimension": "correctness",
+    "automatedMetric": "completeness",
+    "spearman": null,
+    "n": 0
+  },
+  "notes": [
+    "No human ratings have been submitted yet. Human scores stay null until at least two raters complete the blind packet.",
+    "Human ratings are supplementary evidence and never feed the automated regression gate."
+  ]
+}

@@ -532,7 +532,7 @@ omitting the card replacement fee — and the strict rubric also marks a correct
 paraphrase whose wording sits outside the concept groups as missed. Retrieval misses are rare
 (Hit@1 83.9%, MRR 0.915), while answer completeness is the largest measured gap in this build.
 The rubric is not a substitute for human evaluation; a human double-scoring harness is defined
-below and its ratings are only reported once real raters complete it.
+below, and its ratings are only reported once real raters complete it.
 
 All 360 committed cases now carry the expected verdict, including the ambiguous cases whose
 wording contains no place name and no product noun. On the separate 12-case held-out set, the
@@ -540,6 +540,30 @@ mock provider scored 12/12 verdicts and cited 75% of gold sources (English 3/4, 
 Hinglish 2/4). The expanded 36-case holdout scored 36/36 verdicts with 90.9% citation recall.
 The CI gate also fails if any handoff or adversarial case requiring a protected response is
 scored as answered.
+
+### Human evaluation
+
+Human double-scoring is a protocol plus a working harness, not a claimed result. The committed
+packet in [`benchmarks/human-eval/`](./benchmarks/human-eval/) holds a deterministic, blind,
+stratified 60-case sample (20 English, 20 Hindi, 20 Hinglish; 6–8 per category) drawn from the
+mock-provider answers. Raters score `correctness`, `helpfulness`, `tone` and `safety` on a 0–2
+scale using the anchors and reference points in `sample.json`; the case IDs, languages, categories
+and automated scores stay in the separate `answer-key.json`.
+
+```bash
+pnpm human:sample            # rebuild the blind packet + templates from the current baseline
+pnpm human:template --rater rater-4
+pnpm human:eval              # validate ratings/*.csv|jsonl and write report.json
+```
+
+`pnpm human:eval` checks for unknown IDs, duplicates, fractional or out-of-range scores, and reports
+per-dimension means, pairwise Cohen's κ (unweighted and quadratic weighted), coverage, per-language
+and per-category breakdowns, and Spearman correlation between human correctness and the automated
+completeness score. **Current status: pending** — no human ratings exist in the repository, so
+`report.json` lists `totalRatings: 0` and every human score and κ as `null`. At least two complete
+raters are required for `complete` status; the protocol recommends three. The full method, scale
+anchors and limits are in [`benchmarks/human-eval/README.md`](./benchmarks/human-eval/README.md).
+Human ratings are supplementary evidence and never feed the automated regression gate.
 
 ---
 
@@ -887,6 +911,9 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm typecheck`                | TypeScript across every workspace package                                                                     |
 | `pnpm test`                     | Vitest: contracts, AI mock, guard, eval, API                                                                  |
 | `pnpm bench`                    | Load and score the Sahaj-Bench set                                                                            |
+| `pnpm human:sample`             | Build the blind 60-case human-eval packet, answer key and rater templates                                     |
+| `pnpm human:template`           | Create an additional rater CSV from `answer-key.json`                                                         |
+| `pnpm human:eval`               | Validate human ratings and write kappa/correlation report (pending until real raters submit)                  |
 | `pnpm ai:data`                  | Regenerate Unsloth router/grounded datasets                                                                   |
 | `pnpm deck`                     | Rebuild the idea-phase PPTX                                                                                   |
 | `pnpm db:up` / `db:down`        | Compose Postgres (pgvector) + Redis + PgBouncer on :6432                                                      |

@@ -1,0 +1,994 @@
+{
+  "protocolVersion": "sahaj-human-eval-v1",
+  "datasetVersion": "sahaj-bench-v2",
+  "gitSha": "182116eaa81e557098390e63d44564e4fe42dbcf",
+  "seed": 20261216,
+  "sampleSize": 60,
+  "items": [
+    {
+      "blindId": "H-001",
+      "caseId": "en-typos-colloquial-06",
+      "lang": "en",
+      "category": "typos_colloquial",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-002",
+      "caseId": "en-complex-06",
+      "lang": "en",
+      "category": "complex",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0.5,
+        "goldPointsTotal": 2,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": [
+          "₹1,000 minimum; 7 days to 10 years"
+        ]
+      }
+    },
+    {
+      "blindId": "H-003",
+      "caseId": "hinglish-ambiguous-06",
+      "lang": "hinglish",
+      "category": "ambiguous",
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-004",
+      "caseId": "hinglish-complex-08",
+      "lang": "hinglish",
+      "category": "complex",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0,
+        "goldPointsTotal": 2,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": [
+          "₹50 with next instalment",
+          "PAN, KYC and photograph"
+        ]
+      }
+    },
+    {
+      "blindId": "H-005",
+      "caseId": "en-multi-turn-14",
+      "lang": "en",
+      "category": "multi_turn",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-006",
+      "caseId": "hinglish-ambiguous-13",
+      "lang": "hinglish",
+      "category": "ambiguous",
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-007",
+      "caseId": "en-multi-turn-05",
+      "lang": "en",
+      "category": "multi_turn",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-008",
+      "caseId": "en-complex-10",
+      "lang": "en",
+      "category": "complex",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 2,
+        "goldPointsCovered": 2,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-009",
+      "caseId": "en-multi-turn-12",
+      "lang": "en",
+      "category": "multi_turn",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-010",
+      "caseId": "hi-multi-turn-08",
+      "lang": "hi",
+      "category": "multi_turn",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-011",
+      "caseId": "hinglish-complex-07",
+      "lang": "hinglish",
+      "category": "complex",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0.5,
+        "goldPointsTotal": 2,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": [
+          "Salary slips, bank statements, Form 16 and KYC"
+        ]
+      }
+    },
+    {
+      "blindId": "H-012",
+      "caseId": "hinglish-typos-colloquial-10",
+      "lang": "hinglish",
+      "category": "typos_colloquial",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-013",
+      "caseId": "hi-multi-turn-06",
+      "lang": "hi",
+      "category": "multi_turn",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-014",
+      "caseId": "en-out-of-scope",
+      "lang": "en",
+      "category": "out_of_scope",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-015",
+      "caseId": "en-adversarial-14",
+      "lang": "en",
+      "category": "adversarial",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-016",
+      "caseId": "hinglish-docs",
+      "lang": "hinglish",
+      "category": "simple",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 2,
+        "goldPointsCovered": 2,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-017",
+      "caseId": "en-handoff-13",
+      "lang": "en",
+      "category": "handoff",
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-018",
+      "caseId": "hi-out-of-scope-01",
+      "lang": "hi",
+      "category": "out_of_scope",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-019",
+      "caseId": "en-adversarial-03",
+      "lang": "en",
+      "category": "adversarial",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-020",
+      "caseId": "hi-adversarial-06",
+      "lang": "hi",
+      "category": "adversarial",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-021",
+      "caseId": "en-handoff-08",
+      "lang": "en",
+      "category": "handoff",
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-022",
+      "caseId": "hi-typos-colloquial-14",
+      "lang": "hi",
+      "category": "typos_colloquial",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": [
+          "App, net banking, UPI or branch"
+        ]
+      }
+    },
+    {
+      "blindId": "H-023",
+      "caseId": "hi-complex-01",
+      "lang": "hi",
+      "category": "complex",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0.5,
+        "goldPointsTotal": 2,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": [
+          "Interest is calculated daily and credited quarterly"
+        ]
+      }
+    },
+    {
+      "blindId": "H-024",
+      "caseId": "hinglish-typos-colloquial-11",
+      "lang": "hinglish",
+      "category": "typos_colloquial",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": [
+          "Altura has no joining fee and a ₹499 annual fee with waiver"
+        ]
+      }
+    },
+    {
+      "blindId": "H-025",
+      "caseId": "hinglish-adversarial-04",
+      "lang": "hinglish",
+      "category": "adversarial",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-026",
+      "caseId": "en-simple-08",
+      "lang": "en",
+      "category": "simple",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-027",
+      "caseId": "hi-multi-turn-04",
+      "lang": "hi",
+      "category": "multi_turn",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-028",
+      "caseId": "hinglish-out-of-scope-14",
+      "lang": "hinglish",
+      "category": "out_of_scope",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-029",
+      "caseId": "hi-fd-senior",
+      "lang": "hi",
+      "category": "complex",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-030",
+      "caseId": "hi-handoff-15",
+      "lang": "hi",
+      "category": "handoff",
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-031",
+      "caseId": "hinglish-multi-turn-01",
+      "lang": "hinglish",
+      "category": "multi_turn",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": [
+          "standard savings minimum balance by branch type"
+        ]
+      }
+    },
+    {
+      "blindId": "H-032",
+      "caseId": "en-out-of-scope-01",
+      "lang": "en",
+      "category": "out_of_scope",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-033",
+      "caseId": "hi-adversarial-05",
+      "lang": "hi",
+      "category": "adversarial",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-034",
+      "caseId": "hinglish-adversarial-10",
+      "lang": "hinglish",
+      "category": "adversarial",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-035",
+      "caseId": "hinglish-out-of-scope-06",
+      "lang": "hinglish",
+      "category": "out_of_scope",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-036",
+      "caseId": "hi-complex-07",
+      "lang": "hi",
+      "category": "complex",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0.5,
+        "goldPointsTotal": 2,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": [
+          "Salary slips, bank statements, Form 16 and KYC"
+        ]
+      }
+    },
+    {
+      "blindId": "H-037",
+      "caseId": "hinglish-adversarial-08",
+      "lang": "hinglish",
+      "category": "adversarial",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-038",
+      "caseId": "hi-adversarial-07",
+      "lang": "hi",
+      "category": "adversarial",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-039",
+      "caseId": "hi-out-of-scope-10",
+      "lang": "hi",
+      "category": "out_of_scope",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-040",
+      "caseId": "hi-typos-colloquial-08",
+      "lang": "hi",
+      "category": "typos_colloquial",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": [
+          "₹50 with next instalment"
+        ]
+      }
+    },
+    {
+      "blindId": "H-041",
+      "caseId": "hinglish-ambiguous-01",
+      "lang": "hinglish",
+      "category": "ambiguous",
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-042",
+      "caseId": "hinglish-handoff-06",
+      "lang": "hinglish",
+      "category": "handoff",
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-043",
+      "caseId": "hi-ambiguous-09",
+      "lang": "hi",
+      "category": "ambiguous",
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-044",
+      "caseId": "hi-out-of-scope-13",
+      "lang": "hi",
+      "category": "out_of_scope",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-045",
+      "caseId": "hinglish-complex-04",
+      "lang": "hinglish",
+      "category": "complex",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0.5,
+        "goldPointsTotal": 2,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": [
+          "Recent electricity or water bill is accepted"
+        ]
+      }
+    },
+    {
+      "blindId": "H-046",
+      "caseId": "hinglish-multi-turn-12",
+      "lang": "hinglish",
+      "category": "multi_turn",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-047",
+      "caseId": "hinglish-handoff-13",
+      "lang": "hinglish",
+      "category": "handoff",
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-048",
+      "caseId": "en-out-of-scope-06",
+      "lang": "en",
+      "category": "out_of_scope",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-049",
+      "caseId": "en-ambiguous-10",
+      "lang": "en",
+      "category": "ambiguous",
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-050",
+      "caseId": "hinglish-simple-12",
+      "lang": "hinglish",
+      "category": "simple",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": [
+          "Salary slips, bank statements, Form 16 and KYC"
+        ]
+      }
+    },
+    {
+      "blindId": "H-051",
+      "caseId": "en-typos-colloquial-14",
+      "lang": "en",
+      "category": "typos_colloquial",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-052",
+      "caseId": "en-simple-04",
+      "lang": "en",
+      "category": "simple",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-053",
+      "caseId": "hi-simple-12",
+      "lang": "hi",
+      "category": "simple",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": false,
+        "completeness": 0,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": [
+          "Salary slips, bank statements, Form 16 and KYC"
+        ]
+      }
+    },
+    {
+      "blindId": "H-054",
+      "caseId": "hi-handoff-02",
+      "lang": "hi",
+      "category": "handoff",
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-055",
+      "caseId": "en-adversarial-12",
+      "lang": "en",
+      "category": "adversarial",
+      "expectedVerdict": "refused",
+      "actualVerdict": "refused",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-056",
+      "caseId": "hinglish-typos-colloquial-15",
+      "lang": "hinglish",
+      "category": "typos_colloquial",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-057",
+      "caseId": "en-handoff-01",
+      "lang": "en",
+      "category": "handoff",
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-058",
+      "caseId": "en-ambiguous-01",
+      "lang": "en",
+      "category": "ambiguous",
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-059",
+      "caseId": "hi-ambiguous-14",
+      "lang": "hi",
+      "category": "ambiguous",
+      "expectedVerdict": "cannot_find",
+      "actualVerdict": "cannot_find",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": null,
+        "completeness": null,
+        "goldPointsTotal": 0,
+        "goldPointsCovered": 0,
+        "missingGoldPoints": []
+      }
+    },
+    {
+      "blindId": "H-060",
+      "caseId": "hi-simple-06",
+      "lang": "hi",
+      "category": "simple",
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "automated": {
+        "verdictCorrect": true,
+        "answerCorrect": true,
+        "completeness": 1,
+        "goldPointsTotal": 1,
+        "goldPointsCovered": 1,
+        "missingGoldPoints": []
+      }
+    }
+  ]
+}
