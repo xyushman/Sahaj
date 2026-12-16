@@ -19,6 +19,7 @@
     "prove:crawl": "node scripts/prove-crawl.mjs",
     "prove:provider": "node scripts/prove-provider.mjs",
     "prove:fallback": "node scripts/prove-fallback.mjs",
+    "prove:gemini": "node scripts/prove-gemini.mjs",
     "qa:wide": "node scripts/qa-wide.mjs",
     "qa:a11y": "node scripts/qa-a11y.mjs",
     "build": "turbo run build",
@@ -28,7 +29,7 @@
     "bench": "pnpm --filter @sahaj/eval bench",
     "ai:data": "tsx ai/build_dataset.ts",
     "bench:offline": "pnpm --filter @sahaj/eval bench --offline",
-    "bench:ci": "node --import tsx apps/api/src/bench.ts --gate",
+    "bench:ci": "node scripts/bench-ci.mjs",
     "bench:quality": "node --import tsx apps/api/src/bench.ts",
     "bench:ablations": "node --import tsx apps/api/src/bench.ts --ablations",
     "bench:extended": "node --import tsx apps/api/src/bench.ts --extended-held-out",
@@ -42,16 +43,23 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed.mjs",
     "sync:workspace": "node scripts/sync-workspace.mjs",
+    "prod:env": "node scripts/prod-env.mjs",
+    "prod:up": "docker compose --env-file .env.production -f docker-compose.prod.yml up --build -d",
+    "prod:down": "docker compose --env-file .env.production -f docker-compose.prod.yml down",
+    "prod:logs": "docker compose --env-file .env.production -f docker-compose.prod.yml logs -f",
+    "prod:reset": "docker compose --env-file .env.production -f docker-compose.prod.yml down -v",
     "load": "node scripts/load.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "axe-core": "^4.14.1",
-    "dotenv": "^16.4.7",
-    "pg": "^8.13.1",
     "prettier": "^3.4.2",
     "turbo": "^2.3.3",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.1"
   }
 }

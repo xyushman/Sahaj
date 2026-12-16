@@ -102,6 +102,10 @@ export interface AiConfig {
   geminiApiKey?: string;
   geminiChatModel: string;
   geminiEmbeddingModel: string;
+  /** Gemini 3.x thinking level. Unset keeps the provider default, which is slow. */
+  geminiThinkingLevel?: "low" | "high";
+  /** Gemini 2.5 thinking budget in tokens; 0 disables thinking. */
+  geminiThinkingBudget?: number;
   xaiApiKey?: string;
   xaiBaseUrl: string;
   xaiChatModel: string;

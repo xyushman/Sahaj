@@ -1,0 +1,96 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GeminiChatProvider, GeminiEmbeddingProvider } from "../src/gemini";
+import type { GenerationRequest } from "../src/types";
+
+const base = {
+  apiKey: "test-key",
+  chatModel: "gemini-3.5-flash",
+  embeddingModel: "gemini-embedding-2",
+  embeddingDimensions: 1024,
+  timeoutMs: 5_000,
+};
+
+const request: GenerationRequest = {
+  message: "What documents do I need?",
+  lang: "en",
+  chunks: [
+    {
+      id: "documents.resident",
+      title: "Documents",
+      url: "https://www.au.bank.in/documents",
+      text: "Carry a PAN card and address proof.",
+      score: 0.9,
+    },
+  ],
+};
+
+type Call = [url: string, init?: RequestInit];
+
+function stubFetch(response: () => Response) {
+  const fetch = vi.fn(async (_url: string, _init?: RequestInit) => response());
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+
+const bodyOf = (call: Call) => JSON.parse(String(call[1]?.body));
+const headersOf = (call: Call) => call[1]?.headers as Record<string, string>;
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("Gemini chat adapter", () => {
+  it("sends the key in a header, never in the URL", async () => {
+    const fetch = stubFetch(() =>
+      Response.json({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }),
+    );
+
+    const provider = new GeminiChatProvider({ ...base, thinkingLevel: "low" });
+    await provider.generate(request);
+
+    const call = fetch.mock.calls[0]!;
+    expect(call[0]).not.toContain("key=");
+    expect(headersOf(call)["x-goog-api-key"]).toBe("test-key");
+  });
+
+  it("turns thinking down so the first token is not a minute away", async () => {
+    const fetch = stubFetch(() =>
+      Response.json({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }),
+    );
+
+    const provider = new GeminiChatProvider({ ...base, thinkingLevel: "low" });
+    await provider.generate(request);
+
+    expect(bodyOf(fetch.mock.calls[0]!).generationConfig.thinkingConfig).toEqual({
+      thinkingLevel: "low",
+    });
+  });
+
+  it("carries a thinking budget for 2.5-era models", async () => {
+    const fetch = stubFetch(() =>
+      Response.json({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }),
+    );
+
+    const provider = new GeminiChatProvider({ ...base, thinkingBudget: 0 });
+    await provider.generate(request);
+
+    expect(bodyOf(fetch.mock.calls[0]!).generationConfig.thinkingConfig).toEqual({
+      thinkingBudget: 0,
+    });
+  });
+});
+
+describe("Gemini embeddings adapter", () => {
+  it("labels passages and queries with asymmetric task types", async () => {
+    const fetch = stubFetch(() => Response.json({ embeddings: [{ values: [0.1, 0.2] }] }));
+
+    const provider = new GeminiEmbeddingProvider(base);
+    await provider.embed(["a savings account passage"]);
+    await provider.embed(["minimum balance?"], "query");
+
+    const first = bodyOf(fetch.mock.calls[0]!);
+    const second = bodyOf(fetch.mock.calls[1]!);
+    expect(first.requests[0].taskType).toBe("RETRIEVAL_DOCUMENT");
+    expect(second.requests[0].taskType).toBe("RETRIEVAL_QUERY");
+    expect(first.requests[0].outputDimensionality).toBe(1024);
+    expect(fetch.mock.calls[0]![0]).not.toContain("key=");
+  });
+});

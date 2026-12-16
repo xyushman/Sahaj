@@ -18,6 +18,8 @@ interface GeminiConfig {
   chatModel: string;
   embeddingModel: string;
   embeddingDimensions: number;
+  thinkingLevel?: "low" | "high";
+  thinkingBudget?: number;
   timeoutMs: number;
 }
 
@@ -64,8 +66,18 @@ export class GeminiChatProvider implements ChatProvider {
     }
 
     const method = stream ? "streamGenerateContent" : "generateContent";
-    const alt = stream ? "&alt=sse" : "";
-    const url = `${GEMINI_BASE}/models/${encodeURIComponent(this.cfg.chatModel)}:${method}?key=${encodeURIComponent(this.cfg.apiKey)}${alt}`;
+    // The key travels in a header, never in the URL: query strings land in proxy
+    // logs and error reports.
+    const url = `${GEMINI_BASE}/models/${encodeURIComponent(this.cfg.chatModel)}:${method}${stream ? "?alt=sse" : ""}`;
+
+    // Gemini 3.x thinks before answering by default. Measured live on this key,
+    // that put the first streamed token 66 s out; thinkingLevel "low" brings it
+    // back under 2 s. Gemini 2.5 uses thinkingBudget instead.
+    const thinking = this.cfg.thinkingLevel
+      ? { thinkingLevel: this.cfg.thinkingLevel }
+      : this.cfg.thinkingBudget !== undefined
+        ? { thinkingBudget: this.cfg.thinkingBudget }
+        : undefined;
 
     const body = {
       systemInstruction: { parts: [{ text: GROUNDED_SYSTEM_PROMPT }] },
@@ -75,6 +87,7 @@ export class GeminiChatProvider implements ChatProvider {
         // NDJSON is not a single JSON document, so the JSON mime type is only
         // requested on the non-streaming path.
         ...(stream ? {} : { responseMimeType: "application/json" }),
+        ...(thinking ? { thinkingConfig: thinking } : {}),
       },
     };
 
@@ -84,6 +97,7 @@ export class GeminiChatProvider implements ChatProvider {
         method: "POST",
         headers: {
           "content-type": "application/json",
+          "x-goog-api-key": this.cfg.apiKey,
           accept: stream ? "text/event-stream" : "application/json",
         },
         signal: AbortSignal.timeout(this.cfg.timeoutMs),
@@ -145,25 +159,28 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
     this.dimensions = cfg.embeddingDimensions;
   }
 
-  async embed(texts: string[]): Promise<number[][]> {
+  async embed(texts: string[], purpose: "query" | "passage" = "passage"): Promise<number[][]> {
     if (!this.cfg.apiKey) {
       throw new AiProviderError("GEMINI_API_KEY is not configured");
     }
     if (texts.length === 0) return [];
 
-    const url = `${GEMINI_BASE}/models/${encodeURIComponent(this.cfg.embeddingModel)}:batchEmbedContents?key=${encodeURIComponent(this.cfg.apiKey)}`;
+    const url = `${GEMINI_BASE}/models/${encodeURIComponent(this.cfg.embeddingModel)}:batchEmbedContents`;
 
     const body = {
       requests: texts.map((text) => ({
         model: `models/${this.cfg.embeddingModel}`,
         content: { parts: [{ text }] },
+        // Asymmetric task types are how Gemini tells a search query from a
+        // passage it must be compared against.
+        taskType: purpose === "query" ? "RETRIEVAL_QUERY" : "RETRIEVAL_DOCUMENT",
         outputDimensionality: this.dimensions,
       })),
     };
 
     const res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-goog-api-key": this.cfg.apiKey },
       signal: AbortSignal.timeout(this.cfg.timeoutMs),
       body: JSON.stringify(body),
     }).catch((error: unknown) => {

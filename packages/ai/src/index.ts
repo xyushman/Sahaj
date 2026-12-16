@@ -56,6 +56,8 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
         chatModel: cfg.geminiChatModel,
         embeddingModel: cfg.geminiEmbeddingModel,
         embeddingDimensions: cfg.embeddingDimensions,
+        thinkingLevel: cfg.geminiThinkingLevel,
+        thinkingBudget: cfg.geminiThinkingBudget,
         timeoutMs: cfg.chatTimeoutMs,
       });
     case "grok":

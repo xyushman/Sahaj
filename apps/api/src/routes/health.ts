@@ -4,7 +4,7 @@ import { CORPUS_VERSION, CORPUS_PAGES, CORPUS_FACTS, allChunks } from "@sahaj/co
 import { env } from "../config";
 import { getIndexVersion, pingDb } from "../db";
 import { pingRedis } from "../redis";
-import { ai } from "../ai";
+import { ai, chatModelId, embeddingModelId } from "../ai";
 import { breakerSnapshot } from "../services/breaker";
 
 export async function healthRoutes(app: FastifyInstance): Promise<void> {
@@ -22,6 +22,8 @@ export async function healthRoutes(app: FastifyInstance): Promise<void> {
       deps: { db, redis, llm },
       provider: ai.chat.name,
       modeling: env.CHAT_PROVIDER === "unsloth" ? env.UNSLOTH_CHAT_MODEL : undefined,
+      model: chatModelId,
+      embeddingModel: embeddingModelId,
       breaker,
       corpus: {
         version: CORPUS_VERSION,

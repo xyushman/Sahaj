@@ -293,6 +293,10 @@ export const HealthResponseSchema = z.object({
   }),
   provider: z.string().optional(),
   modeling: z.string().optional(),
+  /** The exact chat model behind the provider, when it has one. */
+  model: z.string().optional(),
+  /** The embedding model and dimensions the index was built with. */
+  embeddingModel: z.string().optional(),
   /** Per-process circuit state for the chat provider. */
   breaker: z
     .object({
