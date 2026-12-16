@@ -27,6 +27,17 @@ export function clearAdminToken(): void {
   sessionStorage.removeItem(TOKEN_KEY);
 }
 
+/**
+ * Optional one-click access for hackathon/demo builds. Only a build that was
+ * given VITE_DEMO_ADMIN_TOKEN carries one (scripts/prod-env.mjs --demo does
+ * that); a regular production build ships no demo token, so no button renders.
+ */
+export function getDemoAdminToken(): string {
+  const built = (import.meta.env.VITE_DEMO_ADMIN_TOKEN as string | undefined)?.trim();
+  if (built) return built;
+  return import.meta.env.DEV ? "dev-admin-token" : "";
+}
+
 export class AdminAuthError extends Error {
   constructor() {
     super("The operations console needs a valid admin token.");
@@ -35,7 +46,8 @@ export class AdminAuthError extends Error {
 }
 
 export const WEB_URL =
-  (import.meta.env.VITE_WEB_URL as string | undefined) ?? (import.meta.env.DEV ? "http://localhost:5173" : "/");
+  (import.meta.env.VITE_WEB_URL as string | undefined) ??
+  (import.meta.env.DEV ? "http://localhost:5173" : "/");
 
 export interface CorpusSource {
   id: string;

@@ -1521,3 +1521,19 @@ td.num {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.login__card button.login__demo {
+  margin-top: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.login__card button.login__demo:hover:not(:disabled) {
+  border-color: var(--ink-2);
+  background: var(--bg-sub);
+}
+
+.login__foot--demo {
+  margin-top: 2px;
+}

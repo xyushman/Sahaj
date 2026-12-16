@@ -130,6 +130,10 @@ What a production boot refuses, and why:
 - The console no longer ships an admin token in its bundle. It asks once and keeps the token in
   `sessionStorage`; a rejected token sends you back to the prompt. Every `/v1/admin` route —
   including telemetry — checks that token.
+- A hackathon build opts into one-click access: generate with `pnpm prod:env --demo` (or put
+  `VITE_DEMO_ADMIN_TOKEN` in `.env.production`) and rebuild. The login card then shows **Fill
+  demo token**, which unlocks the console with the deployment token. Without that variable the
+  button is absent and no token is in the bundle; rotate with `--force` after the event.
 - `/v1/metrics` returns 404 unless `METRICS_TOKEN` is set, then requires that bearer token.
 - CORS is the exact `ALLOWED_ORIGINS` list. `TRUST_PROXY` stays off unless nginx or a load balancer
   is actually in front, so a caller cannot forge its own rate-limit identity.
@@ -820,7 +824,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | `pnpm prove:provider`           | Chat + embedding adapters against a local OpenAI-compatible fixture                                           |
 | `pnpm prove:gemini`             | Live Gemini stream, citation verification, refusal and `cannot_find` (skips with exit 2 when no key)          |
 | `pnpm prove:fallback`           | Timeout, retry, circuit breaker and `search_only` degradation proof                                           |
-| `pnpm prod:env`                 | Generate `.env.production` with random secrets; `--force` rotates them                                        |
+| `pnpm prod:env`                 | Generate `.env.production` with random secrets (`--force` rotates; `--demo` enables console one-click unlock) |
 | `pnpm prod:up` / `prod:down`    | Build and run the production stack behind nginx / stop it (volume kept)                                       |
 | `pnpm prod:logs` / `prod:reset` | Follow production logs / stop and delete the production volume                                                |
 

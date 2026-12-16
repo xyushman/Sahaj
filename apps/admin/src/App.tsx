@@ -13,6 +13,7 @@ import {
   FlaskConical,
   Gauge,
   GitBranch,
+  KeyRound,
   LayoutDashboard,
   Loader2,
   Play,
@@ -30,6 +31,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   AdminAuthError,
   clearAdminToken,
+  getDemoAdminToken,
   getGaps,
   getLatestEval,
   getOverview,
@@ -1239,6 +1241,7 @@ function since(iso: string): string {
 
 function AdminLogin({ onToken }: { onToken: (token: string) => void }): ReactElement {
   const [value, setValue] = useState("");
+  const demoToken = getDemoAdminToken();
   return (
     <main className="login">
       <form
@@ -1269,7 +1272,29 @@ function AdminLogin({ onToken }: { onToken: (token: string) => void }): ReactEle
           <ShieldCheck size={15} />
           Unlock console
         </button>
-        <p className="login__foot">A wrong token is rejected by the API; nothing is stored long-term.</p>
+        {demoToken ? (
+          <>
+            <button
+              type="button"
+              className="login__demo"
+              onClick={() => {
+                setValue(demoToken);
+                onToken(demoToken);
+              }}
+            >
+              <KeyRound size={15} />
+              Fill demo token
+            </button>
+            <p className="login__foot login__foot--demo">
+              Hackathon demo build: this fills the deployment token and unlocks the console in one
+              click. A regular production build leaves the button out.
+            </p>
+          </>
+        ) : (
+          <p className="login__foot">
+            A wrong token is rejected by the API; nothing is stored long-term.
+          </p>
+        )}
       </form>
     </main>
   );

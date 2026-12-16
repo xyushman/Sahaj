@@ -34,6 +34,10 @@ ENV NODE_ENV=production
 # The publishable site key is inlined by Vite at build time; it is not a secret.
 ARG VITE_SAHAJ_KEY=""
 ENV VITE_SAHAJ_KEY=$VITE_SAHAJ_KEY
+# Only hackathon/demo builds pass this (prod-env --demo); it enables the
+# console's one-click "Fill demo token" button.
+ARG VITE_DEMO_ADMIN_TOKEN=""
+ENV VITE_DEMO_ADMIN_TOKEN=$VITE_DEMO_ADMIN_TOKEN
 COPY . .
 RUN pnpm --filter @sahaj/web build \
  && pnpm --filter @sahaj/admin build \

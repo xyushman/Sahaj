@@ -4,6 +4,12 @@
  *
  *   node scripts/prod-env.mjs            # refuse to overwrite an existing file
  *   node scripts/prod-env.mjs --force    # rotate every secret (invalidates sessions)
+ *   node scripts/prod-env.mjs --demo     # also enable the console's one-click
+ *                                        # "Fill demo token" button (hackathon builds)
+ *
+ * --demo bakes the admin token into the console bundle so a judge can unlock
+ * it in one click. Omit it for a real deployment: a token shipped in a
+ * browser bundle is readable by anyone who fetches the bundle.
  *
  * The API refuses to boot with NODE_ENV=production if these are demo values, so
  * this file is the difference between "container starts" and "deployment starts".
@@ -12,6 +18,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const force = process.argv.includes("--force");
+const demo = process.argv.includes("--demo");
 const target = ".env.production";
 
 if (existsSync(target) && !force) {
@@ -73,7 +80,7 @@ OFFICIAL_HOSTS=au.bank.in
 PUBLIC_PORT=${publicPort}
 TRUST_PROXY=true
 LOG_LEVEL=info
-
+${demo ? `\n# Hackathon build: the console renders a one-click "Fill demo token" button.\nVITE_DEMO_ADMIN_TOKEN=${adminToken}\n` : ""}
 ${providerBlock}`;
 
 writeFileSync(target, contents, { mode: 0o600 });
@@ -83,5 +90,13 @@ console.log("");
 console.log(`  Admin console   ${origin}/console/`);
 console.log(`  Admin token     ${adminToken}`);
 console.log(`  Site key        ${siteKey}`);
+console.log("");
+if (demo) {
+  console.log("  Demo unlock     ON — the console shows a 'Fill demo token' button.");
+  console.log("  The next build bakes this admin token into the console bundle;");
+  console.log("  rebuild without --demo before a real deployment.");
+} else {
+  console.log("  Demo unlock     off (add --demo when generating for a hackathon build)");
+}
 console.log("");
 console.log("  The admin token is stored in that file; this is the only time it is printed.");
