@@ -51,6 +51,13 @@ await cdp.send("Emulation.setDeviceMetricsOverride", {
 // activates the document and the keyboard walk sees nothing.
 await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true });
 
+// Warm the first route so the measured pass does not race the dev server's
+// first compile and CSS injection. The landing page is the heaviest route and
+// is always first in PAGES.
+await cdp.send("Page.navigate", { url: PAGES[0][1] });
+await cdp.waitForLoad();
+await sleep(800);
+
 const watchdog = setTimeout(
   () => {
     console.error("qa-a11y: no result after 5 minutes; stopping");
@@ -72,6 +79,16 @@ for (const [slug, url] of PAGES) {
   await cdp.send("Page.navigate", { url });
   await loaded;
   await sleep(1200);
+  // Dev-mode CSS arrives through JS; wait for webfonts and two paints so axe
+  // measures settled styles rather than a flash of unstyled content.
+  await cdp.evaluate(async () => {
+    await Promise.race([
+      document.fonts.ready,
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await sleep(250);
 
   let violations = [];
   let incomplete = 0;
