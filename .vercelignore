@@ -1,0 +1,10 @@
+# Keep local secrets and runtime artifacts out of Vercel CLI uploads.
+.env
+.env.*
+!.env.example
+.vercel
+deploy/metrics-token
+var/
+backups/
+coverage/
+.context/

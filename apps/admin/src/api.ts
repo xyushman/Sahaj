@@ -3,6 +3,15 @@ import type { Intent, Lang } from "@sahaj/types";
 const TOKEN_KEY = "sahaj.admin.token";
 
 /**
+ * Cross-origin API base for static hosting (Vercel). Local dev and the
+ * single-origin Docker gateway leave this empty and use relative /v1 paths.
+ */
+export const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? "").replace(
+  /\/+$/,
+  "",
+);
+
+/**
  * The admin token is entered at runtime and kept in session storage. A token
  * baked into the bundle is readable by anyone who can fetch the bundle, which
  * makes it a password printed on the door.
@@ -231,7 +240,7 @@ export interface EvalRun {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       accept: "application/json",

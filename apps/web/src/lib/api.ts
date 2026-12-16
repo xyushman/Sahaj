@@ -12,7 +12,10 @@ import type {
   WidgetConfig,
 } from "@sahaj/types";
 
-export const API_BASE = import.meta.env.VITE_API_BASE ?? "";
+export const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? "").replace(
+  /\/+$/,
+  "",
+);
 
 /**
  * The public site key this deployment was built for. It is a publishable
@@ -22,11 +25,15 @@ export const API_BASE = import.meta.env.VITE_API_BASE ?? "";
 export const SITE_KEY = (import.meta.env.VITE_SAHAJ_KEY as string | undefined) ?? "demo-key";
 
 /**
- * The two other surfaces of the same build. Both are separate dev servers, so
- * they open in a new tab rather than inside the product router.
+ * The two other surfaces of the same build. Dev runs separate Vite servers;
+ * production serves the console at /console/ and the widget at /sahaj-widget.js.
+ * VITE_ADMIN_URL / VITE_WIDGET_URL override either link.
  */
-export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL ?? "http://localhost:5174";
-export const WIDGET_URL = import.meta.env.VITE_WIDGET_URL ?? "http://localhost:5175";
+export const ADMIN_URL =
+  import.meta.env.VITE_ADMIN_URL ?? (import.meta.env.DEV ? "http://localhost:5174" : "/console/");
+export const WIDGET_URL =
+  import.meta.env.VITE_WIDGET_URL ??
+  (import.meta.env.DEV ? "http://localhost:5175" : "/sahaj-widget.js");
 
 export interface SessionInfo {
   sessionId: string;

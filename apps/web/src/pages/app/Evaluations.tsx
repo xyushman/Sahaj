@@ -4,8 +4,7 @@ import type { Lang } from "@sahaj/types";
 import { BENCH_REPORT } from "../../data/bench";
 import { LOAD_RUN } from "../../data/load";
 import { Card, PageHead, Stat, formatDate, formatPercent } from "../../components/app/parts";
-
-const ADMIN_URL = import.meta.env.VITE_ADMIN_URL ?? "http://localhost:5174";
+import { ADMIN_URL } from "../../lib/api";
 
 const LANG_TABS: Array<{ id: "all" | Lang; label: string }> = [
   { id: "all", label: "All" },

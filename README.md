@@ -166,6 +166,70 @@ streamed answer, a refusal and a `cannot_find`). First token landed in 1.8–8.3
 the budget is pinned in the generated `.env.production`. `pnpm prove:gemini` repeats the live check
 on the adapter itself and exits 2 when no key is configured.
 
+### Deploying the frontends on Vercel (hybrid)
+
+The three browser surfaces can run as one static Vercel project while the Fastify API and worker
+stay on a persistent host. `vercel.json` pins the build to `pnpm build:vercel`
+(`scripts/build-vercel.mjs`), which assembles `dist/`:
+
+| Path               | Surface                                                 |
+| ------------------ | ------------------------------------------------------- |
+| `/` and `/app/*`   | `apps/web` product site and workspace                   |
+| `/console/`        | `apps/admin` operations console (Vite base `/console/`) |
+| `/sahaj-widget.js` | `packages/widget` embeddable web component              |
+
+The project is static only: no Fastify route, worker loop or SSE stream runs on Vercel. The
+browser talks to the API directly from `VITE_API_BASE`, so the API must be reachable over HTTPS
+and its exact Vercel origin must be allowed.
+
+1. **Run the backend on a persistent host.** Provision Postgres with `pgvector` and Redis, set the
+   production variables from `.env.example` (`NODE_ENV=production`, `SAHAJ_DEV_ALLOW_ANY_KEY=false`,
+   `SAHAJ_SITE_KEY`, `CHAT_PROVIDER`/`EMBEDDING_PROVIDER` and the provider key, `SESSION_SECRET`,
+   `ADMIN_TOKEN`), and include your Vercel origin in `ALLOWED_ORIGINS`, for example
+   `ALLOWED_ORIGINS=https://sahaj.vercel.app`. Run `node scripts/migrate.mjs` and
+   `SAHAJ_SITE_KEY=... ALLOWED_ORIGINS=... node scripts/seed.mjs`, then start the API
+   (`apps/api`) and worker (`apps/worker`) using the production `Dockerfile` targets or your
+   process manager. Call `POST /v1/admin/reindex` with `x-admin-token` once so the Postgres index
+   is populated. The seed stores the same `ALLOWED_ORIGINS` list as the site key's allowed
+   origins, and the API's CORS middleware uses that exact list too — rerun the seed whenever the
+   Vercel origin changes.
+2. **Create one Vercel project from the repository root.** Keep the root directory as the repo
+   root. `vercel.json` selects the `Other` framework, runs `pnpm install --frozen-lockfile` and
+   `pnpm build:vercel`, and serves `dist/`. Set these build-time variables in Vercel:
+
+   | Variable          | Value                                                                              |
+   | ----------------- | ---------------------------------------------------------------------------------- |
+   | `VITE_API_BASE`   | Public HTTPS origin of the API, e.g. `https://api.example.com` (no trailing slash) |
+   | `VITE_SAHAJ_KEY`  | The `SAHAJ_SITE_KEY` value from the backend seed                                   |
+   | `VITE_ADMIN_URL`  | Optional; production builds default to `/console/`                                 |
+   | `VITE_WIDGET_URL` | Optional; production builds default to `/sahaj-widget.js`                          |
+
+   Do not set `VITE_ADMIN_TOKEN` or `VITE_DEMO_ADMIN_TOKEN` in production: the console prompts for
+   the admin token and keeps it in `sessionStorage`. Define the two required variables for every
+   Vercel environment you build (Production and any Preview branch you test), otherwise the build
+   stops with a missing-environment error.
+
+3. **Deploy and verify.** `npx vercel --prod` (or connect the Git repository in Vercel) publishes
+   `/`, `/app`, `/console/` and `/sahaj-widget.js`. Check `/`, open `/app/developers`, confirm
+   `/console/` loads and accepts the admin token, confirm the API answers CORS from the Vercel
+   origin, and ask one question in each language. Preview deployments have their own origins;
+   because CORS and site-key origins are exact, add each origin you use or test only against the
+   production alias/custom domain. List every product origin (production alias and custom domain)
+   in `ALLOWED_ORIGINS` and rerun the seed.
+
+To embed the widget on another site, add that site's origin to the backend's `ALLOWED_ORIGINS`
+and site key allowed origins, then add:
+
+```html
+<script type="module" src="https://sahaj.vercel.app/sahaj-widget.js"></script>
+<sahaj-widget api-base="https://api.example.com" site-key="YOUR_SAHAJ_SITE_KEY"></sahaj-widget>
+```
+
+`pnpm build:vercel` also works locally with the same variables
+(`VITE_API_BASE=... VITE_SAHAJ_KEY=... pnpm build:vercel`) and writes the same git-ignored `dist/`
+directory. No Vercel project or token is committed to this repository; the configuration and build
+script are ready for your account.
+
 ---
 
 ## The pipeline

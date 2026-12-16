@@ -23,6 +23,7 @@
     "qa:wide": "node scripts/qa-wide.mjs",
     "qa:a11y": "node scripts/qa-a11y.mjs",
     "build": "turbo run build",
+    "build:vercel": "node scripts/build-vercel.mjs",
     "typecheck": "turbo run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",

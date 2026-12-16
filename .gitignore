@@ -18,6 +18,7 @@ backups/
 .env.production
 .env.production.*
 deploy/metrics-token
+.vercel
 
 # tooling
 .DS_Store
