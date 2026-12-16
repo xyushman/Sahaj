@@ -100,6 +100,23 @@ describe("Gemini chat adapter", () => {
       thinkingBudget: 0,
     });
   });
+
+  it("routes through a configured base URL when the host is region-blocked", async () => {
+    const fetch = stubFetch(() =>
+      Response.json({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }),
+    );
+
+    const provider = new GeminiChatProvider({
+      ...base,
+      baseUrl: "https://relay.example.test/api/gemini/",
+    });
+    await provider.generate(request);
+
+    expect(fetch.mock.calls[0]![0]).toBe(
+      "https://relay.example.test/api/gemini/models/gemini-3.5-flash:generateContent",
+    );
+    expect(headersOf(fetch.mock.calls[0]!)["x-goog-api-key"]).toBe("test-key");
+  });
 });
 
 describe("Gemini embeddings adapter", () => {
@@ -116,5 +133,19 @@ describe("Gemini embeddings adapter", () => {
     expect(second.requests[0].taskType).toBe("RETRIEVAL_QUERY");
     expect(first.requests[0].outputDimensionality).toBe(1024);
     expect(fetch.mock.calls[0]![0]).not.toContain("key=");
+  });
+
+  it("uses the configured base URL for embeddings too", async () => {
+    const fetch = stubFetch(() => Response.json({ embeddings: [{ values: [0.1, 0.2] }] }));
+
+    const provider = new GeminiEmbeddingProvider({
+      ...base,
+      baseUrl: "https://relay.example.test/api/gemini",
+    });
+    await provider.embed(["minimum balance?"], "query");
+
+    expect(fetch.mock.calls[0]![0]).toBe(
+      "https://relay.example.test/api/gemini/models/gemini-embedding-2:batchEmbedContents",
+    );
   });
 });

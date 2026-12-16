@@ -15,12 +15,17 @@ const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
 interface GeminiConfig {
   apiKey: string;
+  baseUrl?: string;
   chatModel: string;
   embeddingModel: string;
   embeddingDimensions: number;
   thinkingLevel?: "low" | "high";
   thinkingBudget?: number;
   timeoutMs: number;
+}
+
+function geminiBase(cfg: GeminiConfig): string {
+  return (cfg.baseUrl?.trim() || GEMINI_BASE).replace(/\/+$/, "");
 }
 
 /**
@@ -68,7 +73,7 @@ export class GeminiChatProvider implements ChatProvider {
     const method = stream ? "streamGenerateContent" : "generateContent";
     // The key travels in a header, never in the URL: query strings land in proxy
     // logs and error reports.
-    const url = `${GEMINI_BASE}/models/${encodeURIComponent(this.cfg.chatModel)}:${method}${stream ? "?alt=sse" : ""}`;
+    const url = `${geminiBase(this.cfg)}/models/${encodeURIComponent(this.cfg.chatModel)}:${method}${stream ? "?alt=sse" : ""}`;
 
     // Gemini 3.x thinks before answering by default. Measured live on this key,
     // that put the first streamed token 66 s out; thinkingLevel "low" brings it
@@ -165,7 +170,7 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
     }
     if (texts.length === 0) return [];
 
-    const url = `${GEMINI_BASE}/models/${encodeURIComponent(this.cfg.embeddingModel)}:batchEmbedContents`;
+    const url = `${geminiBase(this.cfg)}/models/${encodeURIComponent(this.cfg.embeddingModel)}:batchEmbedContents`;
 
     const body = {
       requests: texts.map((text) => ({

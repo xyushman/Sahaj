@@ -53,6 +53,7 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
     case "gemini":
       return new GeminiChatProvider({
         apiKey: cfg.geminiApiKey ?? "",
+        baseUrl: cfg.geminiBaseUrl,
         chatModel: cfg.geminiChatModel,
         embeddingModel: cfg.geminiEmbeddingModel,
         embeddingDimensions: cfg.embeddingDimensions,
@@ -103,6 +104,7 @@ function createEmbeddingProvider(cfg: AiConfig): EmbeddingProvider {
     case "gemini":
       return new GeminiEmbeddingProvider({
         apiKey: cfg.geminiApiKey ?? "",
+        baseUrl: cfg.geminiBaseUrl,
         chatModel: cfg.geminiChatModel,
         embeddingModel: cfg.geminiEmbeddingModel,
         embeddingDimensions: cfg.embeddingDimensions,

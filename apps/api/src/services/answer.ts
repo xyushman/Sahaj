@@ -393,7 +393,7 @@ export async function answerQuestion(
           throw error;
         }
         failureReason = /timed out/i.test(detail) ? "timeout" : "upstream";
-        if (attempt === maxAttempts) {
+        if (attempt === maxAttempts || !isRetryableProviderError(detail)) {
           if (options.evaluation?.strictProvider) throw error;
           break;
         }
@@ -971,6 +971,14 @@ function textFor(lang: Lang, variants: Record<Lang, string>): string {
 }
 
 /** Exponential backoff with jitter, capped so a retry never blocks the request. */
+/** Permanent client errors (bad key, geo-blocked region) should not be retried. */
+function isRetryableProviderError(detail: string): boolean {
+  const match = detail.match(/\b(?:failed|HTTP)\s*\((\d{3})\)/i);
+  if (!match) return true;
+  const status = Number(match[1]);
+  return status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
 function backoffMs(attempt: number, baseMs = 150): number {
   const cap = Math.max(1200, baseMs * 8);
   return Math.min(cap, baseMs * 2 ** (attempt - 1)) + Math.floor(Math.random() * 100);

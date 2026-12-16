@@ -102,6 +102,8 @@ export interface AiConfig {
   flashrankUrl?: string;
   flashrankTimeoutMs?: number;
   geminiApiKey?: string;
+  /** Override the Gemini API base, e.g. a relay in a supported region. */
+  geminiBaseUrl?: string;
   geminiChatModel: string;
   geminiEmbeddingModel: string;
   /** Gemini 3.x thinking level. Unset keeps the provider default, which is slow. */

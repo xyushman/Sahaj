@@ -469,6 +469,33 @@ describe("degradation to search-only", () => {
     }
   });
 
+  it("does not retry a permanent provider client error such as a region block", async () => {
+    const generate = vi
+      .spyOn(ai.chat, "generate")
+      .mockRejectedValue(
+        new Error(
+          'Gemini chat failed (400): {"error":{"code":400,"message":"User location is not supported for the API use.","status":"FAILED_PRECONDITION"}}',
+        ),
+      );
+    try {
+      const payload = await answerQuestion("What is the minimum average monthly balance?", {
+        useCache: false,
+        lang: "en",
+        evaluation: {
+          indexVersion: await getIndexVersion(),
+          providerRetries: 2,
+          providerRetryBaseMs: 1,
+        },
+      });
+      expect(generate).toHaveBeenCalledTimes(1);
+      expect(payload.done.verdict).toBe("search_only");
+      expect(payload.done.fallback?.attempts).toBe(1);
+    } finally {
+      generate.mockRestore();
+      resetBreaker();
+    }
+  });
+
   it("stops after configured retry attempts are exhausted", async () => {
     const generate = vi
       .spyOn(ai.chat, "generate")

@@ -186,9 +186,11 @@ the compiled JavaScript bundle. The redirect matches only HTML navigations; scri
 probes receive the bundle with `Cache-Control: private, no-store` so a cached asset can never mask
 the redirect.
 
-The project is static only: no Fastify route, worker loop or SSE stream runs on Vercel. The
-browser talks to the API directly from `VITE_API_BASE`, so the API must be reachable over HTTPS
-and its exact Vercel origin must be allowed.
+The frontends are static and the browser talks to the API directly from `VITE_API_BASE`, so the
+API must be reachable over HTTPS and its exact Vercel origin must be allowed. No Fastify route,
+worker loop or answer stream runs on Vercel; the only serverless function is the optional Gemini
+relay at `/api/gemini` (see below), pinned to `iad1`, which forwards requests with the caller's
+`x-goog-api-key` and stores no credentials.
 
 1. **Run the backend on a persistent host.** Provision Postgres with `pgvector` and Redis, set the
    production variables from `.env.example` (`NODE_ENV=production`, `SAHAJ_DEV_ALLOW_ANY_KEY=false`,
@@ -200,7 +202,10 @@ and its exact Vercel origin must be allowed.
    process manager. Call `POST /v1/admin/reindex` with `x-admin-token` once so the Postgres index
    is populated. The seed stores the same `ALLOWED_ORIGINS` list as the site key's allowed
    origins, and the API's CORS middleware uses that exact list too — rerun the seed whenever the
-   Vercel origin changes.
+   Vercel origin changes. If the host's region is blocked by Gemini
+   (`400 User location is not supported for the API use`), also set
+   `GEMINI_BASE_URL=https://<your-vercel-host>/api/gemini`; the relay is deployed with the
+   frontends and needs no extra environment variables.
 2. **Create one Vercel project from the repository root.** Keep the root directory as the repo
    root. `vercel.json` selects the `Other` framework, runs `pnpm install --frozen-lockfile` and
    `pnpm build:vercel`, and serves `dist/`. Set these build-time variables in Vercel:
@@ -350,6 +355,22 @@ embedding path uses asymmetric `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task typ
 pinned (`GEMINI_THINKING_LEVEL=low` for 3.x, `GEMINI_THINKING_BUDGET=0` for 2.5) because the default
 can hold the first token for a minute. `/v1/health` reports the exact chat model and embedding model
 the process is using.
+
+If the API host runs in a region Google blocks with
+`400 User location is not supported for the API use`, point `GEMINI_BASE_URL` at a relay in a
+supported region instead of changing providers. The Vercel deployment ships one serverless relay
+pinned to `iad1`:
+
+```bash
+# API host environment, not Vercel
+GEMINI_BASE_URL=https://sahej.xyushman.qzz.io/api/gemini
+```
+
+Both chat and embeddings then travel through the relay with `GEMINI_API_KEY` in
+`x-goog-api-key`; the relay accepts only `generateContent`, `streamGenerateContent`,
+`embedContent` and `batchEmbedContents` for `models/*`. Leave `GEMINI_BASE_URL` unset (or at the
+Google default) when the host can reach Google directly. A geo-blocked `400` is not retried —
+permanent provider client errors fail fast to `search_only` instead of burning retry attempts.
 
 ### Prove the adapters without a key
 

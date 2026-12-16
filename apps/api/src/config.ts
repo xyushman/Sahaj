@@ -50,6 +50,8 @@ const EnvSchema = z.object({
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1024),
 
   GEMINI_API_KEY: z.string().optional(),
+  /** Override the Gemini API base, e.g. a relay in a supported region. */
+  GEMINI_BASE_URL: z.string().url().default("https://generativelanguage.googleapis.com/v1beta"),
   GEMINI_CHAT_MODEL: z.string().default("gemini-2.5-flash"),
   GEMINI_EMBEDDING_MODEL: z.string().default("gemini-embedding-2"),
   /** Gemini 3.x reasoning level. Defaults to "low" for gemini-3 models. */
@@ -193,6 +195,7 @@ export const aiConfig: AiConfig = {
   flashrankUrl: env.FLASHRANK_URL,
   flashrankTimeoutMs: env.FLASHRANK_TIMEOUT_MS,
   geminiApiKey: env.GEMINI_API_KEY,
+  geminiBaseUrl: env.GEMINI_BASE_URL,
   geminiChatModel: env.GEMINI_CHAT_MODEL,
   geminiEmbeddingModel: env.GEMINI_EMBEDDING_MODEL,
   geminiThinkingLevel: env.GEMINI_THINKING_LEVEL,
