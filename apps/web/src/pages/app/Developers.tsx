@@ -138,8 +138,9 @@ export function DevelopersPage(): ReactNode {
         <Card title="Live surfaces">
           <p className="card-copy">
             Dev runs the widget and console as separate servers; production serves the console at{" "}
-            <span className="mono">/console/</span> and the widget playground at{" "}
-            <span className="mono">/widget/</span>. Both mount the real components, not mock-ups.
+            <span className="mono">/console/</span> and the widget browser redirect at{" "}
+            <span className="mono">/widget/</span> using the same landing UI as this page. The
+            embeddable component itself ships at <span className="mono">/sahaj-widget.js</span>.
           </p>
           <div className="card-links">
             <a className="text-link" href={WIDGET_URL} target="_blank" rel="noreferrer">
