@@ -180,8 +180,11 @@ stay on a persistent host. `vercel.json` pins the build to `pnpm build:vercel`
 | `/sahaj-widget.js` | `packages/widget` embeddable web component script       |
 
 The current deployment runs at `https://sahej.xyushman.qzz.io` with the API at
-`https://sahaj.go.altare.global`. The widget URL is a compiled JavaScript bundle, not an HTML
-page: opening `/sahaj-widget.js` directly shows code, while `/widget/` mounts it in a page.
+`https://sahaj.go.altare.global`. Opening `/sahaj-widget.js` in a browser redirects to the
+playground at `/widget/` so the visitor sees the mounted widget, while a `<script type="module">`
+tag still receives the compiled JavaScript bundle. The redirect matches only HTML navigations;
+script loads and API probes receive the bundle with `Cache-Control: private, no-store` so a cached
+asset can never mask the redirect.
 
 The project is static only: no Fastify route, worker loop or SSE stream runs on Vercel. The
 browser talks to the API directly from `VITE_API_BASE`, so the API must be reachable over HTTPS
@@ -239,10 +242,10 @@ API so the boot-time CORS list and key origins both pick it up. On the current d
 </sahaj-widget>
 ```
 
-`/sahaj-widget.js` is the web component script itself; loading it in a browser tab shows
-JavaScript rather than a page. Use `https://sahej.xyushman.qzz.io/widget/` to preview the mounted
-widget. The origin allowlist is exact — no wildcards — and changes require a seed plus an API
-restart.
+`/sahaj-widget.js` is the web component script itself: in a browser tab the HTML navigation
+redirects to the mounted playground at `https://sahej.xyushman.qzz.io/widget/`, while the embed
+snippet receives JavaScript. The origin allowlist is exact — no wildcards — and changes require a
+seed plus an API restart.
 
 `pnpm build:vercel` also works locally with the same variables
 (`VITE_API_BASE=... VITE_SAHAJ_KEY=... pnpm build:vercel`) and writes the same git-ignored `dist/`

@@ -17,7 +17,7 @@
       "source": "/sahaj-widget.js",
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=300" }
+        { "key": "Cache-Control", "value": "private, no-store" }
       ]
     },
     {
@@ -27,6 +27,22 @@
     {
       "source": "/console/assets/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/sahaj-widget.js",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": {
+            "re": "text/html"
+          }
+        }
+      ],
+      "destination": "/widget/",
+      "permanent": false
     }
   ],
   "rewrites": [

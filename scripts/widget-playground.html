@@ -224,9 +224,10 @@
         <section class="card">
           <h2>Serve it</h2>
           <p>
-            <code>/sahaj-widget.js</code> is the compiled component, not an HTML page. Add the
-            embedding site's exact origin to <code>ALLOWED_ORIGINS</code> and the site key's allowed
-            origins, then reseed and restart the API.
+            The same URL returns this page when opened in a browser and returns the JavaScript
+            component when loaded with <code>&lt;script type="module"&gt;</code>. Add the embedding
+            site's exact origin to <code>ALLOWED_ORIGINS</code> and the site key's allowed origins,
+            then reseed and restart the API.
           </p>
           <p class="note">
             <strong>Local dev:</strong> <code>pnpm dev:widget</code> serves the playground at
