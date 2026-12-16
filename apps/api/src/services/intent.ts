@@ -118,7 +118,7 @@ export function detectIntentByRules(message: string): IntentResult {
 
   if (
     ADVICE_REQUEST.test(text) ||
-    /\b(should i|should we|kya mujhe)\b.{0,40}\b(invest|buy|sell|switch|sip|mutual fund|stock|gold|fd|rd)\b/iu.test(
+    /\b(should i|should we|kya mujhe)\b.{0,60}\b(?:invest\w*|buy|sell|switch|sip|mutual funds?|stocks?|equity|gold|fd|rd)\b/iu.test(
       text,
     )
   ) {
