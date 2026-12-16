@@ -40,8 +40,12 @@ export async function reindexCorpus(): Promise<ReindexReport> {
       const next = allocation.rows[0]!.version;
 
       const chunkRows = allChunks();
+      const pageTitles = new Map(CORPUS_PAGES.map((page) => [page.id, page.title]));
       const vectors = await ai.embeddings.embed(
-        chunkRows.map((chunk) => `${chunk.heading} ${chunk.text} ${chunk.keywords.join(" ")}`),
+        chunkRows.map(
+          (chunk) =>
+            `${pageTitles.get(chunk.pageId) ?? ""} ${chunk.heading} ${chunk.text} ${chunk.keywords.join(" ")}`,
+        ),
       );
 
       // A retried build must not inherit rows from the failed attempt.
@@ -91,7 +95,10 @@ export async function reindexCorpus(): Promise<ReindexReport> {
                (id, page_id, page_version_id, index_version, corpus_id, ord, heading_path, anchor,
                 text, token_count, tsv, embedding, embedding_model, lang)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-                     to_tsvector('simple', $9), $11::vector, $12, 'en')`,
+                     setweight(to_tsvector('simple', $11), 'A') ||
+                     setweight(to_tsvector('simple', $12), 'B') ||
+                     setweight(to_tsvector('simple', $9), 'C'),
+                     $13::vector, $14, 'en')`,
             [
               chunkId,
               pageId,
@@ -103,6 +110,8 @@ export async function reindexCorpus(): Promise<ReindexReport> {
               item.anchor,
               item.text,
               item.text.split(/\s+/).length,
+              `${item.heading} ${item.keywords.join(" ")}`,
+              page.title,
               `[${vector.join(",")}]`,
               curatedEmbeddingModelId,
             ],

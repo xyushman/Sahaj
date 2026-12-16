@@ -5,10 +5,11 @@ import { ai } from "../src/ai";
 import { closeRedis } from "../src/redis";
 import { answerQuestion } from "../src/services/answer";
 import { resetBreaker } from "../src/services/breaker";
-import { retrieve } from "../src/services/retrieval";
+import { retrieve, splitSubQueries } from "../src/services/retrieval";
 import { verifyAnswer } from "../src/services/verifier";
 import { detectLang } from "../src/services/language";
 import { detectIntentByRules } from "../src/services/intent";
+import { resolveFollowUp, rememberTurn } from "../src/services/memory";
 import { normalizeQuery } from "../src/services/normalize";
 import type { Citation } from "@sahaj/types";
 
@@ -34,6 +35,62 @@ describe("multilingual query normalization", () => {
     );
     expect(normalizeQuery("breakfast").expandedTokens).not.toContain("fastag");
   });
+
+  it("keeps unknown words for coverage but sends only corpus terms to FTS", () => {
+    const unknown = normalizeQuery("explain asteroid launch countdown");
+    expect(unknown.expandedTokens).toEqual(
+      expect.arrayContaining(["asteroid", "launch", "countdown"]),
+    );
+    expect(unknown.matchTokens).not.toContain("asteroid");
+
+    const query = normalizeQuery("चालू खात नयूनतम बैलेन्स कितना?");
+    expect(query.matchTokens).toEqual(
+      expect.arrayContaining(["current", "account", "minimum", "balance"]),
+    );
+    expect(query.matchTokens.every((token) => !/[\u0900-\u097f]/u.test(token))).toBe(true);
+
+    const typo = normalizeQuery("एफडी की नयूनतम रकम क्या है?");
+    expect(typo.matchTokens).toEqual(
+      expect.arrayContaining(["fixed", "deposit", "minimum", "amount"]),
+    );
+  });
+
+  it("splits explicit multi-part joiners in English, Hindi and Hinglish", () => {
+    expect(splitSubQueries("What paperwork is needed for a gold loan?")).toHaveLength(1);
+    expect(
+      splitSubQueries(
+        "क्या अल्टुरा क्रेडिट कार्ड पर जॉइनिंग शुल्क है? साथ में बताओ, बचत खाते का ब्याज कब जमा होता है?",
+      ),
+    ).toHaveLength(2);
+    expect(
+      splitSubQueries(
+        "FD par deposit insurance kitne tak hai? Saath mein batao, salaried home loan documents?",
+      ),
+    ).toHaveLength(2);
+  });
+
+  it("preserves the previous product across an elliptical follow-up", () => {
+    rememberTurn("follow-up-test", "Who is eligible for a salary account?", "answer", "en");
+    const followUp = resolveFollowUp("follow-up-test", "And what benefits come with that account?");
+    expect(followUp.isFollowUp).toBe(true);
+    expect(followUp.query.toLowerCase()).toContain("salary account");
+    expect(followUp.query.toLowerCase()).not.toContain("eligible");
+
+    rememberTurn("follow-up-test", "FD pe deposit insurance kitne tak hai?", "answer", "hinglish");
+    const deposit = resolveFollowUp(
+      "follow-up-test",
+      "Agar maturity se pehle deposit nikalun toh kya hoga?",
+    );
+    expect(deposit.query.toLowerCase()).toContain("fixed deposit");
+    expect(deposit.query.toLowerCase()).not.toContain("insurance");
+
+    rememberTurn("follow-up-test", "Who is eligible for a salary account?", "answer", "en");
+    const newTopic = resolveFollowUp(
+      "follow-up-test",
+      "What is the minimum balance for a savings account?",
+    );
+    expect(newTopic.isFollowUp).toBe(false);
+  });
 });
 
 describe("retrieval", () => {
@@ -52,6 +109,21 @@ describe("retrieval", () => {
   it("finds the card-controls chunk for a Hinglish question", async () => {
     const result = await retrieve("Debit card kho gaya, kaise block karun?", "hinglish");
     expect(result.chunks.map((chunk) => chunk.id)).toContain("debit.controls");
+  });
+
+  it("finds current-account balance after a Hindi typo", async () => {
+    const result = await retrieve("चालू खात न्यूनतम बैलेन्स कितना?", "hi");
+    expect(result.chunks.slice(0, 2).map((chunk) => chunk.id)).toContain("current.balance");
+  });
+
+  it("retrieves both halves of a multi-part question near the top", async () => {
+    const result = await retrieve(
+      "क्या अल्टुरा क्रेडिट कार्ड पर जॉइनिंग शुल्क है? साथ में बताइए, बचत खाते का ब्याज कब जमा होता है?",
+      "hi",
+    );
+    const top = result.chunks.slice(0, 4).map((chunk) => chunk.id);
+    expect(top).toContain("credit.fees");
+    expect(top).toContain("savings.interest");
   });
 });
 

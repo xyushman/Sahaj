@@ -135,11 +135,12 @@ export async function retrieve(
     : {
         tokens,
         expandedTokens: tokens.filter((token) => !EN_STOPWORDS.has(token)),
+        matchTokens: tokens.filter((token) => !EN_STOPWORDS.has(token)),
         expandedText: rawQuery,
         normalized: rawQuery.toLowerCase(),
       };
   const mode = options.mode ?? "hybrid";
-  const known = normalized.expandedTokens.filter(
+  const known = normalized.matchTokens.filter(
     (token) =>
       token.length > 2 &&
       !LOCAL_STOPWORDS.has(token) &&
@@ -172,7 +173,7 @@ export async function retrieve(
         );
 
   const fromDb = await retrieveFromDb(
-    normalized.expandedTokens,
+    normalized.matchTokens,
     queryVector,
     limit,
     options.indexVersion,
@@ -197,17 +198,17 @@ export async function retrieve(
   }
 
   if (mode !== "lexical-only") await ensureCorpusVectors();
-  const bm25Scores = mode === "vector-only" ? [] : scoreBm25(index, normalized.expandedTokens);
+  const bm25Scores = mode === "vector-only" ? [] : scoreBm25(index, normalized.matchTokens);
 
   const scored = index.docs.map((doc, i) => {
     const bm25 = bm25Scores[i] ?? 0;
     const vector = cosineSimilarity(queryVector, corpusVectors.get(doc.chunk.id) ?? []);
-    const titleBonus = normalized.expandedTokens.some((term) =>
+    const titleBonus = normalized.matchTokens.some((term) =>
       doc.title.toLowerCase().includes(term),
     )
       ? 0.05
       : 0;
-    const keywordBonus = normalized.expandedTokens.some((term) =>
+    const keywordBonus = normalized.matchTokens.some((term) =>
       doc.chunk.keywords.some((keyword) => keyword.toLowerCase().includes(term)),
     )
       ? 0.04
@@ -275,7 +276,7 @@ export async function retrieve(
 
   const selected = await rankCandidates(
     rawQuery,
-    normalized.expandedTokens,
+    normalized.matchTokens,
     chunks,
     limit,
     mode,
@@ -310,7 +311,7 @@ const SUB_QUERY_SPLITTERS: RegExp[] = [
   /\s+साथ\s+ही\s+/gu,
   /\s+और\s+बताइए[,]?\s*/gu,
   /\s+तथा\s+/gu,
-  /\s+saath\s+mein\s+batai?ye[,]?\s*/giu,
+  /\s+saath\s+mein\s+bata(?:i?ye|o|ein)[,]?\s*/giu,
   /\s+aur\s+batai?ye[,]?\s*/giu,
   /\s+aur\s+batao[,]?\s*/giu,
 ];
@@ -514,7 +515,7 @@ function intersectUnknown(results: RetrievalResult[]): string[] {
 
 export function searchOfficial(rawQuery: string, limit: number, lang: Lang = "en"): SearchResult[] {
   const normalized = normalizeQuery(rawQuery);
-  const bm25Scores = scoreBm25(index, normalized.expandedTokens);
+  const bm25Scores = scoreBm25(index, normalized.matchTokens);
   const maxBm25 = bm25Scores.reduce((max, score) => Math.max(max, score), 0) || 1;
 
   const byPage = new Map<
@@ -650,6 +651,7 @@ interface DbChunkRow {
   last_seen_at: Date | null;
   rank?: number;
   score?: number;
+  coverage?: number;
 }
 
 interface DbFactRow {
@@ -696,7 +698,7 @@ function selectCitations(citations: Map<string, Citation>, chunks: RetrievedChun
 }
 
 async function retrieveFromDb(
-  expandedTokens: string[],
+  matchTokens: string[],
   queryVector: number[],
   limit: number,
   selectedVersion?: number,
@@ -722,28 +724,49 @@ async function retrieveFromDb(
     const indexVersion = state.rows[0]?.version;
     if (!indexVersion) return null;
     const live = state.rows[0]!.live;
-    const terms = expandedTokens.join(" ");
 
     const vectorLiteral = queryVector.length > 0 ? `[${queryVector.join(",")}]` : null;
 
     const ftsPromise =
-      mode === "vector-only"
+      mode === "vector-only" || matchTokens.length === 0
         ? Promise.resolve({ rows: [] as DbChunkRow[] })
         : dbQuery<DbChunkRow>(
-            `SELECT c.id, c.corpus_id, c.page_id, coalesce(ip.title, p.title) AS title, p.canonical_url, coalesce(ip.content_type, p.content_type) AS content_type, c.text,
-              c.heading_path, c.anchor, coalesce(ip.verified_at, p.last_seen_at) AS last_seen_at,
-              ts_rank_cd(c.tsv, input.q) AS rank
-         FROM chunks c
-         JOIN pages p ON p.id = c.page_id
-         LEFT JOIN crawl_index_pages ip ON ip.index_version = c.index_version AND ip.page_id = c.page_id
-         CROSS JOIN (SELECT
-           to_tsquery('simple', coalesce((SELECT string_agg(quote_literal(term) ||
-             CASE WHEN length(term) >= 4 THEN ':*' ELSE '' END, ' | ')
-             FROM unnest(tsvector_to_array(to_tsvector('simple', $2))) term), '')) AS q) input
-        WHERE c.index_version = $1 AND c.tsv @@ input.q AND ${PUBLIC_PASSAGE}
-        ORDER BY rank DESC, c.corpus_id, c.id
-        LIMIT 30`,
-            [indexVersion, terms],
+            `WITH public_chunks AS (
+               SELECT c.id, c.corpus_id, c.page_id, coalesce(ip.title, p.title) AS title,
+                 p.canonical_url, coalesce(ip.content_type, p.content_type) AS content_type, c.text,
+                 c.heading_path, c.anchor, coalesce(ip.verified_at, p.last_seen_at) AS last_seen_at,
+                 c.tsv
+               FROM chunks c
+               JOIN pages p ON p.id = c.page_id
+               LEFT JOIN crawl_index_pages ip ON ip.index_version = c.index_version AND ip.page_id = c.page_id
+              WHERE c.index_version = $1 AND ${PUBLIC_PASSAGE}
+             ),
+             terms AS (
+               SELECT DISTINCT term,
+                 quote_literal(term) || CASE WHEN length(term) >= 4 THEN ':*' ELSE '' END AS lex
+               FROM unnest($2::text[]) AS t(term)
+              WHERE length(term) > 0
+             ),
+             q AS (SELECT to_tsquery('simple', string_agg(lex, ' | ')) AS query FROM terms),
+             stats AS (
+               SELECT t.term, t.lex,
+                 (SELECT count(*) FROM public_chunks pc
+                   WHERE pc.tsv @@ to_tsquery('simple', t.lex))::float AS df
+               FROM terms t
+             ),
+             total AS (SELECT greatest(count(*), 1)::float AS n FROM public_chunks)
+             SELECT pc.id, pc.corpus_id, pc.page_id, pc.title, pc.canonical_url, pc.content_type,
+               pc.text, pc.heading_path, pc.anchor, pc.last_seen_at,
+               ts_rank_cd(pc.tsv, q.query) AS rank,
+               (SELECT coalesce(sum(ln((total.n + 1.0) / (s.df + 1.0))), 0)
+                  FROM stats s WHERE pc.tsv @@ to_tsquery('simple', s.lex)) AS coverage
+             FROM public_chunks pc
+             CROSS JOIN q
+             CROSS JOIN total
+             WHERE pc.tsv @@ q.query
+             ORDER BY coverage DESC, rank DESC, pc.corpus_id, pc.id
+             LIMIT 30`,
+            [indexVersion, matchTokens],
           );
 
     const vectorPromise = vectorLiteral
@@ -775,32 +798,113 @@ async function retrieveFromDb(
 
     const fused = new Map<
       string,
-      { row: DbChunkRow; score: number; bm25: number; vector: number }
+      {
+        row: DbChunkRow;
+        coverage: number;
+        ftsRank: number;
+        ftsPos: number;
+        vector: number;
+        vectorPos: number;
+      }
     >();
 
     fts.rows.forEach((row, rank) => {
       fused.set(row.id, {
         row,
-        score: 1 / (60 + rank + 1),
-        bm25: row.rank ?? 0,
+        coverage: Math.max(0, Number(row.coverage ?? 0)),
+        ftsRank: Math.max(0, Number(row.rank ?? 0)),
+        ftsPos: rank,
         vector: 0,
+        vectorPos: -1,
       });
     });
     vector.rows.forEach((row, rank) => {
+      const vectorScore = Math.max(0, Number(row.score ?? 0));
       const existing = fused.get(row.id);
-      const vectorScore = Math.max(0, row.score ?? 0);
       if (existing) {
-        existing.score += 1 / (60 + rank + 1);
+        existing.row =
+          (existing.row.coverage ?? 0) >= (row.coverage ?? 0) ? existing.row : row;
         existing.vector = vectorScore;
+        existing.vectorPos = rank;
       } else {
-        fused.set(row.id, { row, score: 1 / (60 + rank + 1), bm25: 0, vector: vectorScore });
+        fused.set(row.id, {
+          row,
+          coverage: 0,
+          ftsRank: 0,
+          ftsPos: -1,
+          vector: vectorScore,
+          vectorPos: rank,
+        });
       }
     });
 
-    const top = [...fused.values()]
-      .sort((a, b) => b.score - a.score)
+    const fusedEntries = [...fused.values()];
+    const maxCoverage = Math.max(...fusedEntries.map((entry) => entry.coverage), 0);
+    const maxFtsRank = Math.max(...fusedEntries.map((entry) => entry.ftsRank), 0);
+    const maxVector = Math.max(...fusedEntries.map((entry) => entry.vector), 0);
+    const maxRrf = Math.max(
+      ...fusedEntries.map(
+        (entry) =>
+          (entry.ftsPos >= 0 ? 1 / (60 + entry.ftsPos + 1) : 0) +
+          (entry.vectorPos >= 0 ? 1 / (60 + entry.vectorPos + 1) : 0),
+      ),
+      1e-9,
+    );
+    const hasSavings = matchTokens.some((token) => token === "saving" || token === "savings");
+    const hasFees = matchTokens.some(
+      (token) => token === "fee" || token === "charge" || token === "charges",
+    );
+    const wantsClosure =
+      matchTokens.some(
+        (token) =>
+          token.startsWith("clos") || token === "band" || token === "bandh" || token === "cancel",
+      ) || /बंद|bandh|clos/i.test(rawQuery);
+    const hasFollowUpCue =
+      /\b(?:that|this|these|those|its|baad|after)\b|(?:यह|वह|इस|उस|उसके|इसके|उसकी|इसकी|बाद)/iu.test(
+        rawQuery,
+      );
+
+    const top = fusedEntries
+      .map((entry) => {
+        const lexical =
+          maxCoverage > 0
+            ? 0.8 * (entry.coverage / maxCoverage) +
+              0.2 * (maxFtsRank > 0 ? entry.ftsRank / maxFtsRank : 0)
+            : 0;
+        const semantic = maxVector > 0 ? entry.vector / maxVector : 0;
+        const rrf =
+          ((entry.ftsPos >= 0 ? 1 / (60 + entry.ftsPos + 1) : 0) +
+            (entry.vectorPos >= 0 ? 1 / (60 + entry.vectorPos + 1) : 0)) /
+          maxRrf;
+        let score =
+          mode === "lexical-only"
+            ? 0.88 * lexical + 0.12 * rrf
+            : mode === "vector-only"
+              ? 0.85 * semantic + 0.15 * rrf
+              : 0.6 * lexical + 0.35 * Math.max(0, entry.vector) + 0.05 * rrf;
+        const corpusId = entry.row.corpus_id ?? "";
+        // A bare "charges on a savings account" question wants shortfall/card
+        // charges, not the closure page, unless the user asked about closing
+        // (or is following up on a fee). Same routing rule as the fallback.
+        if (
+          !wantsClosure &&
+          !hasFollowUpCue &&
+          hasSavings &&
+          hasFees &&
+          corpusId.startsWith("fees.")
+        ) {
+          score += corpusId === "fees.closure" ? -0.08 : 0.06;
+        }
+        return { ...entry, finalScore: clamp(score) };
+      })
+      .sort(
+        (a, b) =>
+          b.finalScore - a.finalScore ||
+          b.vector - a.vector ||
+          b.coverage - a.coverage ||
+          (a.row.corpus_id ?? "").localeCompare(b.row.corpus_id ?? ""),
+      )
       .slice(0, candidateLimit(limit, mode));
-    const maxFused = top[0]?.score ?? 1;
 
     const chunks: RetrievedChunk[] = [];
     const citations = new Map<string, Citation>();
@@ -823,7 +927,7 @@ async function retrieveFromDb(
         title: citation.title,
         url: citation.url,
         text: row.text,
-        score: round(Math.min(1, 0.4 + (entry.score / (maxFused || 1)) * 0.6)),
+        score: round(clamp(0.35 + 0.65 * entry.finalScore)),
         pageType: row.content_type,
         ...(corpusPage
           ? {
@@ -836,7 +940,7 @@ async function retrieveFromDb(
       });
     }
 
-    const selected = await rankCandidates(rawQuery, expandedTokens, chunks, limit, mode, strict);
+    const selected = await rankCandidates(rawQuery, matchTokens, chunks, limit, mode, strict);
     const facts = await loadDbFacts(
       indexVersion,
       selected.map((chunk) => chunk.id),
@@ -917,7 +1021,7 @@ export function retrievalDebug(
   rawQuery: string,
 ): Array<{ id: string; title: string; score: number; bm25: number }> {
   const normalized = normalizeQuery(rawQuery);
-  const bm25Scores = scoreBm25(index, normalized.expandedTokens);
+  const bm25Scores = scoreBm25(index, normalized.matchTokens);
   const max = Math.max(...bm25Scores, 1);
   return index.docs
     .map((doc, i) => ({

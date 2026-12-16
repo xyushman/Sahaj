@@ -1,10 +1,12 @@
-import { EN_STOPWORDS, QUERY_SYNONYMS } from "@sahaj/corpus";
+import { EN_STOPWORDS, QUERY_SYNONYMS, allChunks, pageForChunk } from "@sahaj/corpus";
 
 export interface NormalizedQuery {
   original: string;
   normalized: string;
   tokens: string[];
   expandedTokens: string[];
+  /** Expanded tokens that also occur in the indexed corpus, for FTS/BM25. */
+  matchTokens: string[];
   expandedText: string;
   hasDevanagari: boolean;
   isShort: boolean;
@@ -27,6 +29,10 @@ const COMMON_TYPOS: Record<string, string> = {
   chrges: "charges",
   chrge: "charge",
   chrg: "charge",
+  closur: "closure",
+  closre: "closure",
+  closng: "closing",
+  cancl: "cancel",
   savngs: "savings",
   savng: "savings",
   savinngs: "savings",
@@ -168,6 +174,27 @@ const LOCAL_TERMS: Record<string, string[]> = {
   ब्याज़: ["interest"],
   शुल्क: ["charges fees"],
   शुल्कों: ["charges fees"],
+  वेतन: ["salary"],
+  वेतनमान: ["salary"],
+  खात: ["account"],
+  चालू: ["current"],
+  बैलन्स: ["balance"],
+  कागजात: ["documents"],
+  कागज़ात: ["documents"],
+  कागजत: ["documents"],
+  कागज़त: ["documents"],
+  सुविधा: ["benefits", "facility"],
+  प्रमाण: ["proof", "documents"],
+  प्रमाणों: ["proof", "documents"],
+  पते: ["address"],
+  पतों: ["address"],
+  किसे: ["eligible", "eligibility"],
+  किसको: ["eligible", "eligibility"],
+  जम: ["credited"],
+  paperwork: ["documents"],
+  papers: ["documents"],
+  eligible: ["eligibility"],
+  eligibility: ["eligible"],
   सीमा: ["limit"],
   निकासी: ["withdrawal"],
   जमा: ["deposit"],
@@ -179,6 +206,7 @@ const LOCAL_TERMS: Record<string, string[]> = {
   दर: ["rate"],
   शेष: ["balance"],
   न्यूनतम: ["minimum"],
+  नयूनतम: ["minimum"],
   शाखा: ["branch"],
   ग्राहक: ["customer"],
   प्रक्रिया: ["process"],
@@ -198,6 +226,8 @@ const LOCAL_TERMS: Record<string, string[]> = {
   अनुमति: ["permission"],
   suvidha: ["facility"],
   shulk: ["charges fees"],
+  charge: ["cost"],
+  issue: ["issuance"],
   seema: ["limit"],
   jama: ["deposit"],
   khata: ["account"],
@@ -246,6 +276,23 @@ export const LOCAL_TERM_WORDS = new Set<string>([
   ...Object.keys(LOCAL_TERMS).flatMap((source) => words(source)),
   ...Object.keys(QUERY_SYNONYMS).flatMap((source) => words(source)),
 ]);
+
+const CORPUS_TERMS = buildCorpusTerms();
+
+/**
+ * Only tokens that can actually match an indexed page/title/keyword are sent
+ * to Postgres FTS. Untranslated Hindi words and conversational fillers used to
+ * ride along in an OR query and dilute the ranking.
+ */
+function buildCorpusTerms(): Set<string> {
+  const terms = new Set<string>();
+  for (const chunk of allChunks()) {
+    const page = pageForChunk(chunk.id);
+    const text = `${page?.title ?? ""} ${chunk.heading} ${chunk.text} ${chunk.keywords.join(" ")}`;
+    for (const token of tokenize(text)) terms.add(token);
+  }
+  return terms;
+}
 
 export function normalizeQuery(input: string): NormalizedQuery {
   const original = input.trim();
@@ -323,12 +370,16 @@ export function normalizeQuery(input: string): NormalizedQuery {
     0,
     48,
   );
+  const matchTokens = expandedTokens
+    .filter((token) => !LOCAL_STOPWORDS.has(token) && CORPUS_TERMS.has(token))
+    .slice(0, 48);
 
   return {
     original,
     normalized: expandedTokens.join(" "),
     tokens,
     expandedTokens,
+    matchTokens,
     expandedText: `${normalized} ${extra.join(" ")}`,
     hasDevanagari: /[\u0900-\u097F]/.test(original),
     isShort: tokens.length <= 4,
@@ -537,6 +588,19 @@ export const LOCAL_STOPWORDS = new Set([
   "kaun",
   "konsa",
   "kaunsa",
+  "kidhar",
+  "us",
+  "uska",
+  "uske",
+  "uski",
+  "usme",
+  "usmein",
+  "wo",
+  "voh",
+  "iska",
+  "iske",
+  "iski",
+  "isme",
   // Grammar and everyday verbs that carry no retrieval signal.
   "पहले",
   "साल",
