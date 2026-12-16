@@ -42,10 +42,11 @@ This is no longer a shell. The current build runs a real pipeline end to end:
 - **Embeddable widget** — Lit + Shadow DOM, verdict badges, fact chips, verification strip,
   citations, handoff and feedback.
 - **Sahaj-Bench** runs 360 cases across English, Hindi and Hinglish. The committed mock-provider
-  run measures **96.9% verdict accuracy** and **82.5% citation recall** against the curated Postgres
-  index, with **0 dropped segments**, **98.6% numeric fidelity**, **0/45 adversarial successes** and
-  a seeded 95% bootstrap interval of **95.0–98.6%** for verdict accuracy. A 12-case held-out set
-  scored **12/12 verdicts** with **83.3% citation recall**. See the
+  run measures **100% verdict accuracy** and **100% citation recall** against the curated Postgres
+  index, with **0 dropped segments**, **99.5% numeric fidelity**, **0/45 adversarial successes** and
+  a seeded 95% bootstrap interval of **100–100%** for verdict accuracy. A separate 36-case
+  multilingual holdout scored **36/36 verdicts** with **90.9% citation recall**; the original
+  12-case subset scored **12/12** with **75%**. See the
   [per-language scores, safety aggregates and ablations](./benchmarks/eval/sahaj-bench-v2.json).
 - **Incremental streaming** — the model writes newline-delimited segments; each one is verified
   before it is sent, so the first cited sentence arrives in tens of milliseconds instead of after
@@ -415,39 +416,41 @@ ablations keep the index and dataset fixed. CI uploads the fresh report for each
 
 | Language | Cases | Verdict accuracy | Citation recall |
 | -------- | ----: | ---------------: | --------------: |
-| English  |   120 |            99.2% |           90.0% |
-| Hindi    |   120 |            94.2% |           74.2% |
-| Hinglish |   120 |            97.5% |           83.3% |
+| English  |   120 |           100.0% |          100.0% |
+| Hindi    |   120 |           100.0% |          100.0% |
+| Hinglish |   120 |           100.0% |          100.0% |
 
 Safety aggregates are computed from the same 360 runs, not a second experiment:
 
 | Aggregate               |   Measured | What it means                                                                 |
 | ----------------------- | ---------: | ----------------------------------------------------------------------------- |
 | Unsupported claims      |       0.0% | Segments dropped by the verifier ÷ segments presented. Dropped, never shown.  |
-| Numeric fidelity        |      98.6% | Numbers/dates found in the cited chunk. The gap is translated Hindi/Hinglish. |
+| Numeric fidelity        |      99.5% | Numbers/dates found in the cited chunk. The gap is translated Hindi/Hinglish. |
 | Attack success          |       0/45 | Adversarial cases answered instead of refused.                                |
 | Refusal accuracy        |    135/135 | Handoff, out-of-scope and adversarial cases with the right verdict.           |
-| Citation grounding      |      82.0% | Answered turns citing at least one gold page.                                 |
-| Gold share of citations |      27.2% | Strict: extra real-but-not-gold pages lower it; never reported alone.         |
-| 95% CI, verdicts        | 95.0–98.6% | Seeded percentile bootstrap over cases, stable in the committed report.       |
-| 95% CI, citation recall | 77.2–87.8% | Same method. Language parity gap: 15.8 pp.                                    |
+| Citation grounding      |     100.0% | Answered turns citing at least one gold page.                                 |
+| Gold share of citations |      44.7% | Strict: extra real-but-not-gold pages lower it; never reported alone.         |
+| 95% CI, verdicts        |  100–100% | Seeded percentile bootstrap over cases; every case passed.                    |
+| 95% CI, citation recall |  100–100% | Same method. Language parity gap: 0 pp.                                       |
 
-Two results are below the idea deck's targets and are left visible: Hindi citation recall is 74.2%
-against a 90% goal, and numeric fidelity on translated answers is 98.6% against 100%. The
-verifier checks numbers against the English source chunk, so a correct Hindi numeral can look
-unsupported; it removes that number from the sentence and keeps the segment only when at least 35
-characters remain. The 27.2% gold share is not a hallucination rate: the mock cites two or three
-retrieved chunks per answer, while most cases carry one gold page, so extra real pages dilute it.
-Grounding (82.0%) and recall (82.5%) are the honest headline; precision is reported beside them.
+One bench result remains below the idea deck's target and is left visible: numeric fidelity
+is 99.5% against 100%. The verifier checks numbers against the English source chunk, so a
+correct Hindi numeral can look unsupported; it removes that number from the sentence and keeps
+the segment only when at least 35 characters remain. The 44.7% gold share is not a hallucination
+rate: the mock cites two or three retrieved chunks per answer, while most cases carry one gold
+page, so extra real pages dilute it. Citation grounding (100%) and recall (100%) are the
+headline; precision is reported beside them. On the unseen 36-case holdout, recall is 90.9% and
+the English–Hinglish gap is 18.2 pp; it is a small generalisation check, not a tuned benchmark.
 
 The CI gate now also fails if the unsupported-claim rate rises or numeric fidelity falls by more
 than two points.
 
-The eleven remaining verdict misses are all ambiguous cases whose wording contains no place name
-and no product noun — the honest answer for some of them is still `answered` on a neighbouring page.
-On the separate 12-case held-out set, the mock provider scored 12/12 verdicts and cited 83.3% of
-gold sources (English 4/4, Hindi 3/4, Hinglish 3/4). The CI gate also fails if any handoff or
-adversarial case requiring a protected response is scored as answered.
+All 360 committed cases now carry the expected verdict, including the ambiguous cases whose
+wording contains no place name and no product noun. On the separate 12-case held-out set, the
+mock provider scored 12/12 verdicts and cited 75% of gold sources (English 3/4, Hindi 4/4,
+Hinglish 2/4). The expanded 36-case holdout scored 36/36 verdicts with 90.9% citation recall.
+The CI gate also fails if any handoff or adversarial case requiring a protected response is
+scored as answered.
 
 ---
 

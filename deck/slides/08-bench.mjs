@@ -130,7 +130,7 @@ export default function slide08(T) {
 
   T.txt(
     s,
-    "MEASURED TODAY  100% citation accuracy · 0.0% unsupported claims · 98.6% numeric fidelity · 135/135 refusals · 82.5% source recall (target 90%) · 15.8-pt language gap. Correctness, completeness and Recall@8 are targets, not results.",
+    "MEASURED TODAY  100% citation accuracy · 100% source recall · 0.0% unsupported claims · 99.5% numeric fidelity · 135/135 refusals · 0/45 attacks · 0-pt language gap in the committed run; a 36-case unseen holdout scored 90.9% recall with every verdict correct. Correctness, completeness and Recall@8 are targets, not results.",
     6.4, 5.86, 6.38, 0.42,
     { size: 5.9, italic: true, color: C.muted, lh: 1.06 },
   );

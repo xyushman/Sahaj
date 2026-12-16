@@ -36,11 +36,16 @@ with `intfloat/multilingual-e5-small`.
 | Hindi aliases and PDF extraction | 360 | 96.9% | 83.1% | 74.2% | 82.5% | 28.1% |
 | Multilingual E5 trial | 360 | 96.9% | 91.7% | 85.0% | 87.8% | 30.7% |
 | Evidence coverage with mock embeddings | 360 | 96.9% | 83.1% | 74.2% | 82.5% | 28.1% |
+| Coverage-weighted fusion and follow-up scope | 360 | 100.0% | 100.0% | 100.0% | 100.0% | 44.7% |
 
 The trace baseline lost two Hindi gold source occurrences before reranking, ten after
 reranking and six between final retrieval and verified citations. With E5 these counts
 were zero, six and four. The curated snapshot has pre-extracted PDF text. The regression
-test exercises the new table and heading extraction on a PDF fixture.
+test exercises the new table and heading extraction on a PDF fixture. The coverage-weighted
+run filters FTS input to corpus vocabulary, weights lexical candidates by IDF coverage,
+fuses coverage with vector similarity and reciprocal rank, and carries the previous product
+into elliptical follow-ups. It raises mock lexical recall on the 360 cases from 83.1% to
+100.0% and gold citation precision from 28.1% to 44.7%.
 
 ## Frozen holdouts
 
@@ -52,12 +57,21 @@ test exercises the new table and heading extraction on a PDF fixture.
 | Mock embeddings, lexical | 36 | 94.4% | 86.4% | 100.0% | 86.4% | 72.7% | 93.5% | 28.8% | 20 ms |
 | Mock embeddings, FlashRank | 36 | 94.4% | 66.7% | 81.8% | 36.4% | 81.8% | 71.0% | 22.5% | 3,111 ms |
 | E5, lexical | 36 | 94.4% | 93.9% | 100.0% | 100.0% | 81.8% | 100.0% | 31.7% | 37 ms |
+| Coverage-weighted fusion, mock lexical | 12 | 100.0% | 75.0% | 75.0% | 100.0% | 50.0% | 75.0% | 33.3% | 81 ms |
+| Coverage-weighted fusion, mock lexical | 36 | 100.0% | 90.9% | 90.9% | 100.0% | 81.8% | 90.9% | 41.9% | 45 ms |
 
 The runs above used mock chat. FlashRank used `ms-marco-MultiBERT-L-12` and dropped
 seven of the expanded holdout's Hindi gold source occurrences after they reached its
 shortlist. The 360-case FlashRank attempt hit its original five-second deadline and
 stopped. The 36-case run used a 15-second deadline and finished with zero case errors.
 The application defaults to lexical reranking.
+
+The coverage-weighted rows use the merged pipeline with mock embeddings and lexical
+reranking. On the expanded holdout that lifts mock lexical recall from 86.4% to 90.9%
+and verdict accuracy from 94.4% to 100.0%. On the original 12 cases recall moves from
+83.3% to 75.0%: English 4/4 to 3/4, Hindi 3/4 to 4/4, Hinglish 3/4 to 2/4. The E5 rows
+above predate the merge and were not re-measured, because the E5 weights are not
+available in this workspace.
 
 The two E5 misses on the expanded holdout were the Hinglish questions about
 chequebook fees and home-loan processing fees. Both gold passages reached final

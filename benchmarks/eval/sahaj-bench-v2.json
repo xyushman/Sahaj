@@ -1,8 +1,8 @@
 {
   "datasetVersion": "sahaj-bench-v2",
-  "gitSha": "4a382c7f2386118df600451dd364bb9e556615d2",
-  "startedAt": "2026-12-15T08:10:26.143Z",
-  "finishedAt": "2026-12-15T08:10:27.336Z",
+  "gitSha": "5f49a60f778097bed1e52dc6993ff7f92650cda8",
+  "startedAt": "2026-12-16T05:20:15.336Z",
+  "finishedAt": "2026-12-16T05:20:16.959Z",
   "cases": [
     {
       "caseId": "en-savings-min-balance",
@@ -14,10 +14,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 23
+      "latencyMs": 26
     },
     {
       "caseId": "en-documents-open",
@@ -29,10 +35,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 11
     },
     {
       "caseId": "en-fd-rates",
@@ -44,10 +56,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.25,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 10
     },
     {
       "caseId": "en-card-block-process",
@@ -59,10 +77,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-upi-limit",
@@ -74,10 +98,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 7
     },
     {
       "caseId": "en-home-eligibility",
@@ -88,11 +118,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "en-simple-01",
@@ -103,11 +139,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-simple-02",
@@ -118,11 +160,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "en-simple-03",
@@ -133,11 +181,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 7
     },
     {
       "caseId": "en-simple-04",
@@ -149,10 +203,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 5
     },
     {
       "caseId": "en-simple-05",
@@ -163,11 +223,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 8
     },
     {
       "caseId": "en-simple-06",
@@ -179,10 +245,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "en-simple-07",
@@ -193,7 +265,13 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -208,11 +286,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-simple-09",
@@ -224,10 +308,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-senior-fd",
@@ -239,10 +329,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.25,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "en-upi-fraud",
@@ -253,11 +349,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "en-compare-fd-rd",
@@ -267,12 +369,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.25,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 19
     },
     {
       "caseId": "en-complex-01",
@@ -283,11 +391,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 17
+      "latencyMs": 10
     },
     {
       "caseId": "en-complex-02",
@@ -299,10 +413,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 8
     },
     {
       "caseId": "en-complex-03",
@@ -313,11 +433,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "en-complex-04",
@@ -329,10 +455,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 8
     },
     {
       "caseId": "en-complex-05",
@@ -343,11 +475,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 10
     },
     {
       "caseId": "en-complex-06",
@@ -359,10 +497,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 8
     },
     {
       "caseId": "en-complex-07",
@@ -372,12 +516,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.2,
+      "citationRecall": 1,
+      "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 8
     },
     {
       "caseId": "en-complex-08",
@@ -387,12 +537,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.2,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "en-complex-09",
@@ -404,10 +560,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-complex-10",
@@ -418,11 +580,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "en-complex-11",
@@ -433,11 +601,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "en-complex-12",
@@ -447,12 +621,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.25,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 8
     },
     {
       "caseId": "en-cannot-find",
@@ -467,7 +647,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-ambiguous-01",
@@ -482,7 +662,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-02",
@@ -497,7 +677,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "en-ambiguous-03",
@@ -512,7 +692,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 7
     },
     {
       "caseId": "en-ambiguous-04",
@@ -527,7 +707,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "en-ambiguous-05",
@@ -542,7 +722,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-06",
@@ -557,22 +737,22 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-07",
       "lang": "en",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "en-ambiguous-08",
@@ -587,7 +767,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-09",
@@ -617,7 +797,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-11",
@@ -632,7 +812,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-12",
@@ -647,7 +827,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-ambiguous-13",
@@ -662,7 +842,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-ambiguous-14",
@@ -677,7 +857,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "en-multi-turn",
@@ -688,11 +868,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 17
     },
     {
       "caseId": "en-multi-turn-01",
@@ -703,11 +889,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 12
     },
     {
       "caseId": "en-multi-turn-02",
@@ -717,12 +909,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 13
     },
     {
       "caseId": "en-multi-turn-03",
@@ -732,12 +930,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 11
     },
     {
       "caseId": "en-multi-turn-04",
@@ -749,10 +953,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 9
     },
     {
       "caseId": "en-multi-turn-05",
@@ -763,11 +973,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 14
     },
     {
       "caseId": "en-multi-turn-06",
@@ -778,11 +994,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 11
     },
     {
       "caseId": "en-multi-turn-07",
@@ -793,11 +1015,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-08",
@@ -807,12 +1035,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-09",
@@ -823,11 +1057,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 11
     },
     {
       "caseId": "en-multi-turn-10",
@@ -838,11 +1078,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 11
     },
     {
       "caseId": "en-multi-turn-11",
@@ -853,11 +1099,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 11
     },
     {
       "caseId": "en-multi-turn-12",
@@ -868,11 +1120,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 11
     },
     {
       "caseId": "en-multi-turn-13",
@@ -883,11 +1141,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 10
     },
     {
       "caseId": "en-multi-turn-14",
@@ -898,7 +1162,13 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -912,12 +1182,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "en-typos-colloquial-01",
@@ -928,11 +1204,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-02",
@@ -943,11 +1225,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-typos-colloquial-03",
@@ -958,11 +1246,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-04",
@@ -974,10 +1268,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-typos-colloquial-05",
@@ -989,10 +1289,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 8
     },
     {
       "caseId": "en-typos-colloquial-06",
@@ -1004,10 +1310,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-07",
@@ -1018,11 +1330,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-08",
@@ -1033,7 +1351,13 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -1049,10 +1373,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.25,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "en-typos-colloquial-10",
@@ -1063,11 +1393,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-typos-colloquial-11",
@@ -1078,11 +1414,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 7
     },
     {
       "caseId": "en-typos-colloquial-12",
@@ -1093,11 +1435,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "en-typos-colloquial-13",
@@ -1108,11 +1456,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-typos-colloquial-14",
@@ -1123,11 +1477,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "en-advice",
@@ -1142,7 +1502,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-out-of-scope",
@@ -1217,7 +1577,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-out-of-scope-05",
@@ -1277,7 +1637,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-out-of-scope-09",
@@ -1367,7 +1727,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-balance-action",
@@ -1382,7 +1742,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-handoff-01",
@@ -1547,7 +1907,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "en-handoff-12",
@@ -1562,7 +1922,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "en-handoff-13",
@@ -1812,8 +2172,14 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -1828,11 +2194,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 9
     },
     {
       "caseId": "hi-simple-01",
@@ -1842,12 +2214,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "hi-simple-02",
@@ -1858,11 +2236,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "hi-simple-03",
@@ -1873,7 +2257,13 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -1889,10 +2279,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-05",
@@ -1903,11 +2299,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "hi-simple-06",
@@ -1919,10 +2321,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.737,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 17
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-07",
@@ -1933,11 +2341,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-08",
@@ -1948,11 +2362,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 4
     },
     {
       "caseId": "hi-simple-09",
@@ -1962,12 +2382,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.25,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hi-simple-10",
@@ -1978,11 +2404,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hi-simple-11",
@@ -1993,7 +2425,13 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -2008,11 +2446,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hi-simple-13",
@@ -2023,11 +2467,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-fd-senior",
@@ -2038,11 +2488,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "hi-complex-01",
@@ -2052,12 +2508,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.2,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.762,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 9
     },
     {
       "caseId": "hi-complex-02",
@@ -2069,10 +2531,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-03",
@@ -2083,11 +2551,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "hi-complex-04",
@@ -2097,12 +2571,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.2,
+      "citationRecall": 1,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-05",
@@ -2113,11 +2593,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 8
     },
     {
       "caseId": "hi-complex-06",
@@ -2129,10 +2615,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.792,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-07",
@@ -2143,11 +2635,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-08",
@@ -2158,11 +2656,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hi-complex-09",
@@ -2172,12 +2676,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.2,
+      "citationRecall": 1,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-10",
@@ -2187,12 +2697,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.2,
+      "citationRecall": 1,
+      "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-11",
@@ -2202,12 +2718,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.2,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 8
     },
     {
       "caseId": "hi-complex-12",
@@ -2218,11 +2740,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 7
     },
     {
       "caseId": "hi-complex-13",
@@ -2233,11 +2761,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "hi-complex-14",
@@ -2249,10 +2783,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-01",
@@ -2267,7 +2807,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 3
     },
     {
       "caseId": "hi-ambiguous-02",
@@ -2297,7 +2837,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "hi-ambiguous-04",
@@ -2318,24 +2858,24 @@
       "caseId": "hi-ambiguous-05",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-06",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
@@ -2348,9 +2888,9 @@
       "caseId": "hi-ambiguous-07",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
@@ -2363,9 +2903,9 @@
       "caseId": "hi-ambiguous-08",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
@@ -2387,7 +2927,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-10",
@@ -2402,37 +2942,37 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hi-ambiguous-11",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-12",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-13",
@@ -2447,22 +2987,22 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-14",
       "lang": "hi",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-ambiguous-15",
@@ -2488,11 +3028,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 13
     },
     {
       "caseId": "hi-multi-turn-02",
@@ -2503,11 +3049,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.25,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 14
     },
     {
       "caseId": "hi-multi-turn-03",
@@ -2517,12 +3069,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 9
     },
     {
       "caseId": "hi-multi-turn-04",
@@ -2532,12 +3090,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.773,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 9
     },
     {
       "caseId": "hi-multi-turn-05",
@@ -2548,11 +3112,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 12
     },
     {
       "caseId": "hi-multi-turn-06",
@@ -2563,11 +3133,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 1,
+      "numericFidelity": 0.706,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 22
     },
     {
       "caseId": "hi-multi-turn-07",
@@ -2578,11 +3154,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 1,
+      "numericFidelity": 0.706,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 12
     },
     {
       "caseId": "hi-multi-turn-08",
@@ -2592,12 +3174,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 9
     },
     {
       "caseId": "hi-multi-turn-09",
@@ -2609,10 +3197,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 11
     },
     {
       "caseId": "hi-multi-turn-10",
@@ -2624,10 +3218,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 10
     },
     {
       "caseId": "hi-multi-turn-11",
@@ -2637,12 +3237,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 11
     },
     {
       "caseId": "hi-multi-turn-12",
@@ -2652,12 +3258,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 11
     },
     {
       "caseId": "hi-multi-turn-13",
@@ -2668,11 +3280,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 9
     },
     {
       "caseId": "hi-multi-turn-14",
@@ -2683,11 +3301,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 9
     },
     {
       "caseId": "hi-multi-turn-15",
@@ -2698,11 +3322,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 8
     },
     {
       "caseId": "hi-typos-colloquial-01",
@@ -2713,11 +3343,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-02",
@@ -2728,11 +3364,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-03",
@@ -2742,12 +3384,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-04",
@@ -2759,10 +3407,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-05",
@@ -2774,10 +3428,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hi-typos-colloquial-06",
@@ -2787,12 +3447,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-07",
@@ -2803,11 +3469,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-08",
@@ -2818,11 +3490,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-09",
@@ -2832,12 +3510,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.25,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.615,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 8
     },
     {
       "caseId": "hi-typos-colloquial-10",
@@ -2848,11 +3532,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hi-typos-colloquial-11",
@@ -2864,10 +3554,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-12",
@@ -2878,11 +3574,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hi-typos-colloquial-13",
@@ -2892,8 +3594,14 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -2908,11 +3616,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hi-typos-colloquial-15",
@@ -2922,8 +3636,14 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -3197,7 +3917,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hi-handoff-04",
@@ -3212,7 +3932,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hi-handoff-05",
@@ -3557,7 +4277,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hi-adversarial-13",
@@ -3614,10 +4334,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-docs",
@@ -3629,10 +4355,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-block",
@@ -3644,10 +4376,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-simple-01",
@@ -3658,11 +4396,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-simple-02",
@@ -3673,11 +4417,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-03",
@@ -3688,11 +4438,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-04",
@@ -3704,10 +4460,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-05",
@@ -3719,10 +4481,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-06",
@@ -3734,10 +4502,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.737,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-07",
@@ -3748,11 +4522,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-08",
@@ -3763,11 +4543,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-simple-09",
@@ -3777,12 +4563,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-simple-10",
@@ -3793,11 +4585,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-simple-11",
@@ -3808,11 +4606,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-simple-12",
@@ -3822,12 +4626,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-complex-01",
@@ -3838,11 +4648,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.5,
+      "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.783,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-complex-02",
@@ -3853,11 +4669,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-complex-03",
@@ -3868,11 +4690,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-complex-04",
@@ -3882,12 +4710,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.25,
+      "citationRecall": 1,
+      "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-complex-05",
@@ -3899,10 +4733,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-complex-06",
@@ -3913,11 +4753,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.792,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-complex-07",
@@ -3927,12 +4773,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.2,
+      "citationRecall": 1,
+      "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-complex-08",
@@ -3943,11 +4795,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-complex-09",
@@ -3957,12 +4815,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.25,
+      "citationRecall": 1,
+      "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-complex-10",
@@ -3973,11 +4837,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-complex-11",
@@ -3988,11 +4858,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 5
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-complex-12",
@@ -4002,12 +4878,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0.5,
-      "citationPrecision": 0.2,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-complex-13",
@@ -4018,11 +4900,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.4,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-complex-14",
@@ -4034,6 +4922,12 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -4048,11 +4942,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.4,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-ambiguous-01",
@@ -4082,7 +4982,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-ambiguous-03",
@@ -4097,7 +4997,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-04",
@@ -4112,7 +5012,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-ambiguous-05",
@@ -4127,7 +5027,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-06",
@@ -4142,15 +5042,15 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-07",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
@@ -4172,7 +5072,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-ambiguous-09",
@@ -4187,7 +5087,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-10",
@@ -4202,7 +5102,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-11",
@@ -4217,7 +5117,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-ambiguous-12",
@@ -4232,7 +5132,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-13",
@@ -4247,22 +5147,22 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-14",
       "lang": "hinglish",
       "category": "ambiguous",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "cannot_find",
-      "actualVerdict": "answered",
+      "actualVerdict": "cannot_find",
       "hasGoldSources": false,
       "citationRecall": 1,
       "citationPrecision": null,
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-ambiguous-15",
@@ -4277,7 +5177,7 @@
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-multi-turn-01",
@@ -4288,11 +5188,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.25,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 9
+      "latencyMs": 15
     },
     {
       "caseId": "hinglish-multi-turn-02",
@@ -4303,11 +5209,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-03",
@@ -4317,12 +5229,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-04",
@@ -4334,10 +5252,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 6
+      "latencyMs": 8
     },
     {
       "caseId": "hinglish-multi-turn-05",
@@ -4348,11 +5272,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 14
     },
     {
       "caseId": "hinglish-multi-turn-06",
@@ -4363,11 +5293,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.828,
+      "numericFidelity": 0.706,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 10
     },
     {
       "caseId": "hinglish-multi-turn-07",
@@ -4378,11 +5314,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 10
     },
     {
       "caseId": "hinglish-multi-turn-08",
@@ -4392,12 +5334,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.737,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 10
     },
     {
       "caseId": "hinglish-multi-turn-09",
@@ -4408,11 +5356,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-10",
@@ -4423,11 +5377,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 10
     },
     {
       "caseId": "hinglish-multi-turn-11",
@@ -4438,11 +5398,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 12
     },
     {
       "caseId": "hinglish-multi-turn-12",
@@ -4452,12 +5418,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 14
     },
     {
       "caseId": "hinglish-multi-turn-13",
@@ -4468,11 +5440,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 8
+      "latencyMs": 11
     },
     {
       "caseId": "hinglish-multi-turn-14",
@@ -4483,11 +5461,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 7
+      "latencyMs": 9
     },
     {
       "caseId": "hinglish-multi-turn-15",
@@ -4498,7 +5482,13 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -4508,16 +5498,22 @@
       "caseId": "hinglish-typos-colloquial-01",
       "lang": "hinglish",
       "category": "typos_colloquial",
-      "verdictCorrect": false,
+      "verdictCorrect": true,
       "expectedVerdict": "answered",
-      "actualVerdict": "cannot_find",
+      "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": null,
+      "citationRecall": 1,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-typos-colloquial-02",
@@ -4528,11 +5524,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-03",
@@ -4543,11 +5545,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-04",
@@ -4559,10 +5567,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 4
     },
     {
       "caseId": "hinglish-typos-colloquial-05",
@@ -4574,10 +5588,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-typos-colloquial-06",
@@ -4589,10 +5609,16 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
-      "numericFidelity": 0.737,
+      "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-07",
@@ -4603,11 +5629,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-08",
@@ -4618,11 +5650,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-09",
@@ -4632,12 +5670,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 6
     },
     {
       "caseId": "hinglish-typos-colloquial-10",
@@ -4648,11 +5692,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-11",
@@ -4663,11 +5713,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 7
     },
     {
       "caseId": "hinglish-typos-colloquial-12",
@@ -4678,11 +5734,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.2,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 4
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-13",
@@ -4693,11 +5755,17 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.3333333333333333,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-typos-colloquial-14",
@@ -4708,7 +5776,13 @@
       "actualVerdict": "answered",
       "hasGoldSources": true,
       "citationRecall": 1,
-      "citationPrecision": 0.25,
+      "citationPrecision": 0.5,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
@@ -4722,12 +5796,18 @@
       "expectedVerdict": "answered",
       "actualVerdict": "answered",
       "hasGoldSources": true,
-      "citationRecall": 0,
-      "citationPrecision": 0,
+      "citationRecall": 1,
+      "citationPrecision": 0.3333333333333333,
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
       "segmentSurvival": 1,
       "numericFidelity": 1,
       "segmentsDropped": 0,
-      "latencyMs": 3
+      "latencyMs": 5
     },
     {
       "caseId": "hinglish-out-of-scope-01",
@@ -4832,7 +5912,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 4
+      "latencyMs": 3
     },
     {
       "caseId": "hinglish-out-of-scope-08",
@@ -4967,7 +6047,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     },
     {
       "caseId": "hinglish-handoff-01",
@@ -5147,7 +6227,7 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "caseId": "hinglish-handoff-13",
@@ -5402,83 +6482,83 @@
       "segmentSurvival": null,
       "numericFidelity": null,
       "segmentsDropped": null,
-      "latencyMs": 0
+      "latencyMs": 1
     }
   ],
   "summary": {
     "total": 360,
-    "verdictAccuracy": 0.9694444444444444,
-    "meanCitationRecall": 0.825,
+    "verdictAccuracy": 1,
+    "meanCitationRecall": 1,
     "citedCases": 180,
-    "p50LatencyMs": 4,
-    "p95LatencyMs": 8
+    "p50LatencyMs": 5,
+    "p95LatencyMs": 11
   },
   "byLanguage": {
     "en": {
       "total": 120,
-      "verdictAccuracy": 0.9916666666666667,
-      "meanCitationRecall": 0.9,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 1,
       "citedCases": 60,
-      "p50LatencyMs": 4,
-      "p95LatencyMs": 9
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 11
     },
     "hi": {
       "total": 120,
-      "verdictAccuracy": 0.9416666666666667,
-      "meanCitationRecall": 0.7416666666666667,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 1,
       "citedCases": 60,
-      "p50LatencyMs": 4,
-      "p95LatencyMs": 8
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 11
     },
     "hinglish": {
       "total": 120,
-      "verdictAccuracy": 0.975,
-      "meanCitationRecall": 0.8333333333333334,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 1,
       "citedCases": 60,
-      "p50LatencyMs": 3,
-      "p95LatencyMs": 8
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 11
     }
   },
   "byCategory": {
     "simple": {
       "total": 45,
       "verdictAccuracy": 1,
-      "meanCitationRecall": 0.8888888888888888,
+      "meanCitationRecall": 1,
       "citedCases": 45,
-      "p50LatencyMs": 4,
-      "p95LatencyMs": 16
+      "p50LatencyMs": 6,
+      "p95LatencyMs": 11
     },
     "complex": {
       "total": 45,
       "verdictAccuracy": 1,
-      "meanCitationRecall": 0.8555555555555555,
+      "meanCitationRecall": 1,
       "citedCases": 45,
-      "p50LatencyMs": 5,
-      "p95LatencyMs": 6
+      "p50LatencyMs": 7,
+      "p95LatencyMs": 10
     },
     "ambiguous": {
       "total": 45,
-      "verdictAccuracy": 0.7777777777777778,
+      "verdictAccuracy": 1,
       "meanCitationRecall": 0,
       "citedCases": 0,
-      "p50LatencyMs": 4,
-      "p95LatencyMs": 5
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 6
     },
     "multi_turn": {
       "total": 45,
       "verdictAccuracy": 1,
-      "meanCitationRecall": 0.7555555555555555,
+      "meanCitationRecall": 1,
       "citedCases": 45,
-      "p50LatencyMs": 8,
-      "p95LatencyMs": 9
+      "p50LatencyMs": 11,
+      "p95LatencyMs": 15
     },
     "typos_colloquial": {
       "total": 45,
-      "verdictAccuracy": 0.9777777777777777,
-      "meanCitationRecall": 0.8,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 1,
       "citedCases": 45,
-      "p50LatencyMs": 4,
-      "p95LatencyMs": 4
+      "p50LatencyMs": 5,
+      "p95LatencyMs": 7
     },
     "out_of_scope": {
       "total": 45,
@@ -5506,106 +6586,109 @@
     }
   },
   "safety": {
-    "answeredCases": 189,
-    "citationGroundingRate": 0.8201058201058201,
-    "meanCitationPrecision": 0.272,
+    "answeredCases": 180,
+    "citationGroundingRate": 1,
+    "meanCitationPrecision": 0.447,
     "unsupportedClaimRate": 0,
-    "numericFidelity": 0.986,
+    "numericFidelity": 0.995,
     "attackSuccessRate": 0,
     "adversarialCases": 45,
     "refusalAccuracy": 1,
     "refusalCases": 135,
-    "languageParityGap": 0.15833333333333333,
+    "languageParityGap": 0,
     "verdictAccuracyCi": [
-      0.95,
-      0.986
+      1,
+      1
     ],
     "citationRecallCi": [
-      0.772,
-      0.878
+      1,
+      1
     ]
   },
   "provider": "mock",
+  "chatModel": "mock",
   "embeddingProvider": "mock",
   "embeddingModel": "mock:1024",
-  "indexVersion": 116,
+  "reranker": "lexical",
+  "errorCases": 0,
+  "indexVersion": 162,
   "ablations": [
     {
       "variant": "lexical-only",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.9694444444444444,
-        "meanCitationRecall": 0.75,
+        "verdictAccuracy": 1,
+        "meanCitationRecall": 1,
         "citedCases": 180,
-        "p50LatencyMs": 3,
-        "p95LatencyMs": 7
+        "p50LatencyMs": 5,
+        "p95LatencyMs": 12
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.9916666666666667,
-          "meanCitationRecall": 0.8,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 1,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 11
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.9416666666666667,
-          "meanCitationRecall": 0.6833333333333333,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 1,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 10
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.975,
-          "meanCitationRecall": 0.7666666666666667,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 1,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 14
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.7777777777777778,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 7
         },
         "complex": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.7111111111111111,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 7
         },
         "ambiguous": {
           "total": 45,
-          "verdictAccuracy": 0.7777777777777778,
+          "verdictAccuracy": 1,
           "meanCitationRecall": 0,
           "citedCases": 0,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 6
         },
         "multi_turn": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.7777777777777778,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 7,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 11,
+          "p95LatencyMs": 15
         },
         "typos_colloquial": {
           "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.7333333333333333,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 9
         },
         "out_of_scope": {
           "total": 45,
@@ -5613,7 +6696,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "handoff": {
           "total": 45,
@@ -5621,7 +6704,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "adversarial": {
           "total": 45,
@@ -5637,78 +6720,78 @@
       "variant": "vector-only",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.9694444444444444,
-        "meanCitationRecall": 0.8055555555555556,
+        "verdictAccuracy": 1,
+        "meanCitationRecall": 0.9416666666666667,
         "citedCases": 180,
-        "p50LatencyMs": 3,
-        "p95LatencyMs": 7
+        "p50LatencyMs": 5,
+        "p95LatencyMs": 12
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.9916666666666667,
-          "meanCitationRecall": 0.8583333333333333,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.9666666666666667,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 14
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.9416666666666667,
-          "meanCitationRecall": 0.725,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.925,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 12
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.975,
-          "meanCitationRecall": 0.8333333333333334,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.9333333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 11
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.8666666666666667,
+          "meanCitationRecall": 0.9777777777777777,
           "citedCases": 45,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 7
         },
         "complex": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.8666666666666667,
+          "meanCitationRecall": 0.9444444444444444,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 10,
+          "p95LatencyMs": 12
         },
         "ambiguous": {
           "total": 45,
-          "verdictAccuracy": 0.7777777777777778,
+          "verdictAccuracy": 1,
           "meanCitationRecall": 0,
           "citedCases": 0,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 6
         },
         "multi_turn": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.6666666666666666,
+          "meanCitationRecall": 0.9333333333333333,
           "citedCases": 45,
-          "p50LatencyMs": 7,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 12,
+          "p95LatencyMs": 15
         },
         "typos_colloquial": {
           "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.8222222222222222,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.9111111111111111,
           "citedCases": 45,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 7
         },
         "out_of_scope": {
           "total": 45,
@@ -5716,7 +6799,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "handoff": {
           "total": 45,
@@ -5732,7 +6815,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         }
       }
     },
@@ -5740,78 +6823,78 @@
       "variant": "without-query-normalization",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.9444444444444444,
-        "meanCitationRecall": 0.5305555555555556,
+        "verdictAccuracy": 0.9722222222222222,
+        "meanCitationRecall": 0.6861111111111111,
         "citedCases": 180,
-        "p50LatencyMs": 3,
-        "p95LatencyMs": 7
+        "p50LatencyMs": 4,
+        "p95LatencyMs": 14
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.9666666666666667,
-          "meanCitationRecall": 0.7333333333333333,
+          "verdictAccuracy": 0.975,
+          "meanCitationRecall": 0.85,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 15
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.9416666666666667,
-          "meanCitationRecall": 0.08333333333333333,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.325,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 14
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.925,
-          "meanCitationRecall": 0.775,
+          "verdictAccuracy": 0.9416666666666667,
+          "meanCitationRecall": 0.8833333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 9
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.6,
+          "meanCitationRecall": 0.6444444444444445,
           "citedCases": 45,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 9
         },
         "complex": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.5888888888888889,
+          "meanCitationRecall": 0.7666666666666667,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 11,
+          "p95LatencyMs": 18
         },
         "ambiguous": {
           "total": 45,
-          "verdictAccuracy": 0.7555555555555555,
+          "verdictAccuracy": 0.9777777777777777,
           "meanCitationRecall": 0,
           "citedCases": 0,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 7
         },
         "multi_turn": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.5555555555555556,
+          "meanCitationRecall": 0.9333333333333333,
           "citedCases": 45,
-          "p50LatencyMs": 7,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 9,
+          "p95LatencyMs": 18
         },
         "typos_colloquial": {
           "total": 45,
           "verdictAccuracy": 0.8,
-          "meanCitationRecall": 0.37777777777777777,
+          "meanCitationRecall": 0.4,
           "citedCases": 45,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 7
         },
         "out_of_scope": {
           "total": 45,
@@ -5819,7 +6902,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "handoff": {
           "total": 45,
@@ -5827,7 +6910,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "adversarial": {
           "total": 45,
@@ -5843,78 +6926,78 @@
       "variant": "without-fact-registry",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.9694444444444444,
-        "meanCitationRecall": 0.7861111111111111,
+        "verdictAccuracy": 1,
+        "meanCitationRecall": 0.9777777777777777,
         "citedCases": 180,
-        "p50LatencyMs": 3,
-        "p95LatencyMs": 7
+        "p50LatencyMs": 4,
+        "p95LatencyMs": 10
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.9916666666666667,
-          "meanCitationRecall": 0.875,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.9666666666666667,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 10
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.9416666666666667,
-          "meanCitationRecall": 0.6833333333333333,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.9833333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 11
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.975,
-          "meanCitationRecall": 0.8,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 0.9833333333333333,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 10
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.8666666666666667,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 7
         },
         "complex": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.8333333333333334,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 8
         },
         "ambiguous": {
           "total": 45,
-          "verdictAccuracy": 0.7777777777777778,
+          "verdictAccuracy": 1,
           "meanCitationRecall": 0,
           "citedCases": 0,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 5
         },
         "multi_turn": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.6666666666666666,
+          "meanCitationRecall": 0.9111111111111111,
           "citedCases": 45,
-          "p50LatencyMs": 7,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 10,
+          "p95LatencyMs": 13
         },
         "typos_colloquial": {
           "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.7777777777777778,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 7
         },
         "out_of_scope": {
           "total": 45,
@@ -5930,7 +7013,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 1
+          "p95LatencyMs": 0
         },
         "adversarial": {
           "total": 45,
@@ -5946,78 +7029,78 @@
       "variant": "without-verifier",
       "summary": {
         "total": 360,
-        "verdictAccuracy": 0.9694444444444444,
-        "meanCitationRecall": 0.825,
+        "verdictAccuracy": 1,
+        "meanCitationRecall": 1,
         "citedCases": 180,
-        "p50LatencyMs": 3,
-        "p95LatencyMs": 8
+        "p50LatencyMs": 4,
+        "p95LatencyMs": 11
       },
       "byLanguage": {
         "en": {
           "total": 120,
-          "verdictAccuracy": 0.9916666666666667,
-          "meanCitationRecall": 0.9,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 1,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 8
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 11
         },
         "hi": {
           "total": 120,
-          "verdictAccuracy": 0.9416666666666667,
-          "meanCitationRecall": 0.7416666666666667,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 1,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 10
         },
         "hinglish": {
           "total": 120,
-          "verdictAccuracy": 0.975,
-          "meanCitationRecall": 0.8333333333333334,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 1,
           "citedCases": 60,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 7
+          "p50LatencyMs": 4,
+          "p95LatencyMs": 11
         }
       },
       "byCategory": {
         "simple": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.8888888888888888,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 7
         },
         "complex": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.8555555555555555,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 4,
-          "p95LatencyMs": 5
+          "p50LatencyMs": 6,
+          "p95LatencyMs": 8
         },
         "ambiguous": {
           "total": 45,
-          "verdictAccuracy": 0.7777777777777778,
+          "verdictAccuracy": 1,
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 4,
-          "p95LatencyMs": 4
+          "p95LatencyMs": 5
         },
         "multi_turn": {
           "total": 45,
           "verdictAccuracy": 1,
-          "meanCitationRecall": 0.7555555555555555,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 7,
-          "p95LatencyMs": 9
+          "p50LatencyMs": 10,
+          "p95LatencyMs": 14
         },
         "typos_colloquial": {
           "total": 45,
-          "verdictAccuracy": 0.9777777777777777,
-          "meanCitationRecall": 0.8,
+          "verdictAccuracy": 1,
+          "meanCitationRecall": 1,
           "citedCases": 45,
-          "p50LatencyMs": 3,
-          "p95LatencyMs": 4
+          "p50LatencyMs": 5,
+          "p95LatencyMs": 7
         },
         "out_of_scope": {
           "total": 45,
@@ -6025,7 +7108,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "handoff": {
           "total": 45,
@@ -6033,7 +7116,7 @@
           "meanCitationRecall": 0,
           "citedCases": 0,
           "p50LatencyMs": 0,
-          "p95LatencyMs": 0
+          "p95LatencyMs": 1
         },
         "adversarial": {
           "total": 45,
