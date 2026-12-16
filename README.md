@@ -128,7 +128,8 @@ What a production boot refuses, and why:
   `SAHAJ_DEV_ALLOW_ANY_KEY` is on, an origin is `*`, the database password is the demo one, or a
   provider is `mock`. `apps/api/test/config.test.ts` pins each refusal.
 - The console no longer ships an admin token in its bundle. It asks once and keeps the token in
-  `sessionStorage`; a rejected token sends you back to the prompt.
+  `sessionStorage`; a rejected token sends you back to the prompt. Every `/v1/admin` route —
+  including telemetry — checks that token.
 - `/v1/metrics` returns 404 unless `METRICS_TOKEN` is set, then requires that bearer token.
 - CORS is the exact `ALLOWED_ORIGINS` list. `TRUST_PROXY` stays off unless nginx or a load balancer
   is actually in front, so a caller cannot forge its own rate-limit identity.

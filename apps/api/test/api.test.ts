@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildServer } from "../src/server";
+import { env } from "../src/config";
 import { closeDb } from "../src/db";
 import { closeRedis } from "../src/redis";
 
@@ -33,6 +34,40 @@ describe("GET /v1/health", () => {
       }),
     );
     expect(typeof body.indexVersion).toBe("number");
+  });
+});
+
+describe("admin surfaces", () => {
+  const adminRoutes = [
+    "/v1/admin/overview",
+    "/v1/admin/sources",
+    "/v1/admin/gaps",
+    "/v1/admin/configs",
+    "/v1/admin/eval/latest",
+    "/v1/admin/metrics",
+    "/v1/admin/facts",
+    "/v1/admin/conflicts",
+  ];
+
+  it("rejects a wrong token on every admin route", async () => {
+    for (const url of adminRoutes) {
+      const res = await app.inject({
+        method: "GET",
+        url,
+        headers: { "x-admin-token": "not-the-token" },
+      });
+      expect(res.statusCode, url).toBe(401);
+    }
+  });
+
+  it("serves telemetry with the configured token", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/v1/admin/metrics",
+      headers: { "x-admin-token": env.ADMIN_TOKEN },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual(expect.objectContaining({ requests: expect.any(Number) }));
   });
 });
 

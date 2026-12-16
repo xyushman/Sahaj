@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { env } from "../config";
+import { assertAdmin } from "../lib/admin-auth";
 import { metricsSnapshot, prometheusMetrics } from "../services/metrics";
 
 export async function metricsRoutes(app: FastifyInstance): Promise<void> {
@@ -25,7 +26,12 @@ export async function metricsRoutes(app: FastifyInstance): Promise<void> {
     return prometheusMetrics();
   });
 
-  app.get("/v1/admin/metrics", async () => metricsSnapshot());
+  app.get("/v1/admin/metrics", async (req) => {
+    // A sibling plugin does not inherit the admin hook, so this route checks
+    // for itself. Leaving it open leaked request counts and cost to anyone.
+    assertAdmin(req);
+    return metricsSnapshot();
+  });
 }
 
 function safeEqual(a: string, b: string): boolean {

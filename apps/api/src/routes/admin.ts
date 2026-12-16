@@ -1,7 +1,6 @@
 import { registerFactReviewRoutes } from "./facts";
 import { registerCrawlRoutes } from "./crawl";
-import { timingSafeEqual } from "node:crypto";
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { WidgetConfigSchema } from "@sahaj/types";
 import {
   CORPUS_AS_OF,
@@ -15,6 +14,7 @@ import { ai } from "../ai";
 import { env, officialHosts } from "../config";
 import { getIndexVersion, pingDb } from "../db";
 import { AppError } from "../lib/errors";
+import { assertAdmin } from "../lib/admin-auth";
 import { reindexCorpus, rollbackIndex } from "../services/corpus-index";
 import { getLastBenchmark, isBenchmarkRunning, runBenchmark } from "../services/eval-runner";
 import { listGaps } from "../services/gaps";
@@ -212,22 +212,4 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       cases: result.report.cases,
     };
   });
-}
-
-function assertAdmin(req: FastifyRequest): void {
-  const provided = req.headers["x-admin-token"];
-  if (env.NODE_ENV === "development" && provided === undefined) return;
-  if (typeof provided !== "string" || provided.length === 0) {
-    throw new AppError(401, "UNAUTHENTICATED", "Missing admin token");
-  }
-  if (!safeEqual(provided, env.ADMIN_TOKEN)) {
-    throw new AppError(401, "UNAUTHENTICATED", "Invalid admin token");
-  }
-}
-
-function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  if (left.length !== right.length) return false;
-  return timingSafeEqual(left, right);
 }
