@@ -25,6 +25,13 @@ if (missingEnv.length > 0) {
   );
 }
 
+const demoToken = process.env.VITE_DEMO_ADMIN_TOKEN?.trim();
+if (demoToken) {
+  console.warn(
+    "Demo unlock is ON: the console bundle contains the deployment admin token. Use only for a demo build and rotate the token afterwards.",
+  );
+}
+
 // Force production mode so Vite never bakes dev-only fallbacks into a bundle.
 const env = { ...process.env, NODE_ENV: "production" };
 

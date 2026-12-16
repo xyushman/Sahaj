@@ -204,18 +204,25 @@ and its exact Vercel origin must be allowed.
    | `VITE_ADMIN_URL`  | Optional; production builds default to `/console/`                                 |
    | `VITE_WIDGET_URL` | Optional; production builds default to `/sahaj-widget.js`                          |
 
-   Do not set `VITE_ADMIN_TOKEN` or `VITE_DEMO_ADMIN_TOKEN` in production: the console prompts for
-   the admin token and keeps it in `sessionStorage`. Define the two required variables for every
-   Vercel environment you build (Production and any Preview branch you test), otherwise the build
-   stops with a missing-environment error.
+   For a hackathon/demo deployment, also set `VITE_DEMO_ADMIN_TOKEN` to the backend's
+   `ADMIN_TOKEN`. That bakes the token into the console bundle and renders **Fill demo token** on
+   the login card, so a judge can unlock the console in one click. It is visible to anyone who
+   fetches the bundle; omit it for a real deployment, or rotate `ADMIN_TOKEN` after the event.
+   Never set `VITE_ADMIN_TOKEN`: the console prompts for the admin token and keeps it in
+   `sessionStorage`.
+
+   Define the two required variables for every Vercel environment you build (Production and any
+   Preview branch you test), otherwise the build stops with a missing-environment error. Set
+   `VITE_DEMO_ADMIN_TOKEN` only in the environment that should have the demo button.
 
 3. **Deploy and verify.** `npx vercel --prod` (or connect the Git repository in Vercel) publishes
    `/`, `/app`, `/console/` and `/sahaj-widget.js`. Check `/`, open `/app/developers`, confirm
-   `/console/` loads and accepts the admin token, confirm the API answers CORS from the Vercel
-   origin, and ask one question in each language. Preview deployments have their own origins;
-   because CORS and site-key origins are exact, add each origin you use or test only against the
-   production alias/custom domain. List every product origin (production alias and custom domain)
-   in `ALLOWED_ORIGINS` and rerun the seed.
+   `/console/` loads and accepts the admin token (or shows **Fill demo token** when
+   `VITE_DEMO_ADMIN_TOKEN` is set), confirm the API answers CORS from the Vercel origin, and ask
+   one question in each language. Preview deployments have their own origins; because CORS and
+   site-key origins are exact, add each origin you use or test only against the production
+   alias/custom domain. List every product origin (production alias and custom domain) in
+   `ALLOWED_ORIGINS` and rerun the seed.
 
 To embed the widget on another site, add that site's origin to the backend's `ALLOWED_ORIGINS`
 and site key allowed origins, then add:
