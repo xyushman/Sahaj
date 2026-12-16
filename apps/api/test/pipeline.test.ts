@@ -388,7 +388,7 @@ describe("paraphrase and entity handling", () => {
 });
 
 describe("degradation to search-only", () => {
-  it("retries a transient provider error in a strict candidate evaluation", async () => {
+  it("retries a transient provider error and returns the verified answer", async () => {
     const original = ai.chat.generate.bind(ai.chat);
     const generate = vi
       .spyOn(ai.chat, "generate")
@@ -401,7 +401,6 @@ describe("degradation to search-only", () => {
         lang: "en",
         evaluation: {
           indexVersion: await getIndexVersion(),
-          strictProvider: true,
           providerRetries: 2,
           providerRetryBaseMs: 1,
         },
@@ -415,24 +414,23 @@ describe("degradation to search-only", () => {
     }
   });
 
-  it("stops a strict candidate evaluation after retry attempts are exhausted", async () => {
+  it("stops after configured retry attempts are exhausted", async () => {
     const generate = vi
       .spyOn(ai.chat, "generate")
       .mockRejectedValue(new Error("Gemini chat failed (503): unavailable"));
     try {
-      await expect(
-        answerQuestion("What is the minimum average monthly balance?", {
-          useCache: false,
-          lang: "en",
-          evaluation: {
-            indexVersion: await getIndexVersion(),
-            strictProvider: true,
-            providerRetries: 1,
-            providerRetryBaseMs: 1,
-          },
-        }),
-      ).rejects.toThrow("503");
+      const payload = await answerQuestion("What is the minimum average monthly balance?", {
+        useCache: false,
+        lang: "en",
+        evaluation: {
+          indexVersion: await getIndexVersion(),
+          providerRetries: 1,
+          providerRetryBaseMs: 1,
+        },
+      });
       expect(generate).toHaveBeenCalledTimes(2);
+      expect(payload.done.verdict).toBe("search_only");
+      expect(payload.done.fallback?.attempts).toBe(2);
     } finally {
       generate.mockRestore();
       resetBreaker();
