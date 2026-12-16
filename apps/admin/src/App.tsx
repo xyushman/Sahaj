@@ -128,15 +128,22 @@ export function App(): ReactElement {
           <span className="brandmark" aria-hidden="true">
             <svg
               viewBox="0 0 24 24"
-              width="17"
-              height="17"
+              width="29"
+              height="29"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.8"
             >
               <path d="M8.4 3.9H4.1v16.2h4.3" />
               <path d="M15.6 3.9h4.3v16.2h-4.3" />
-              <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
+              <circle
+                className="brandmark__dot"
+                cx="12"
+                cy="12"
+                r="2.7"
+                fill="currentColor"
+                stroke="none"
+              />
             </svg>
           </span>
           <span>

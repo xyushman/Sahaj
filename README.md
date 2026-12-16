@@ -686,14 +686,15 @@ On a phone the product is single-column, the knowledge table becomes a stacked l
 fills the width with a 12 px inset. On a tablet the workspace nav collapses to the menu button and
 the widget keeps its fixed panel.
 
-The wide pass found three real UI issues: a 10.5 px footnote stretched to 1,093 px on the
-evaluations page, a widget playground that filled 38% of a 1920 screen, and a widget and operations
-console carrying a separate violet palette. All three are fixed: the footnote is 12 px and capped at
-82ch, the playground is a two-column product page, and both secondary surfaces now use the product's
-one red. The widget's brand colour is published through the same versioned config path the console
-uses. The harness itself had two bugs worth naming, because both made earlier runs lie: it measured
-a section box instead of the first rendered text when checking the header, and a spawned Chrome kept
-Node's event loop alive so a finished run could never exit. Both are fixed in
+The wide pass found two real UI issues: a 10.5 px footnote stretched to 1,093 px on the
+evaluations page, and a widget playground that filled 38% of a 1920 screen. Both are fixed: the
+footnote is 12 px and capped at 82ch, and the playground is a two-column product page. A later
+pass aligned the operations console with the product surface: same Manrope and Panchang stack,
+same white cards, same one red accent; the separate violet console palette is gone. The widget's
+brand colour is published through the same versioned config path the console uses. The harness
+itself had two bugs worth naming, because both made earlier runs lie: it measured a section box
+instead of the first rendered text when checking the header, and a spawned Chrome kept Node's
+event loop alive so a finished run could never exit. Both are fixed in
 [`scripts/qa-wide.mjs`](./scripts/qa-wide.mjs).
 
 ---

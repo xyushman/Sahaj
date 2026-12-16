@@ -1026,7 +1026,9 @@ export function retrievalDebug(
   return index.docs
     .map((doc, i) => ({
       id: doc.chunk.id,
-      title: doc.title,
+      title: pageForChunk(doc.chunk.id)
+        ? `${pageForChunk(doc.chunk.id)!.title} - ${doc.chunk.heading}`
+        : doc.chunk.heading,
       score: round((bm25Scores[i] ?? 0) / max),
       bm25: round(bm25Scores[i] ?? 0),
     }))
