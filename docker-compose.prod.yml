@@ -1,7 +1,7 @@
 # Production-shaped stack: built bundles, one origin, no published database.
 #
 #   pnpm prod:env          # once, writes .env.production with random secrets
-#   pnpm prod:up           # build + start
+#   pnpm prod:up           # build + start (one-shot migrate gates API x2 + worker)
 #   pnpm prod:down         # stop, keep the database volume
 #
 # Run from the repository root; Docker Compose reads .env.production explicitly.
@@ -45,10 +45,28 @@ services:
     restart: unless-stopped
     networks: [internal]
 
+  # One-shot schema boot step. API replicas and the worker wait for it to exit 0,
+  # so no process can query a partially migrated schema.
+  migrate:
+    build:
+      context: .
+      target: api
+    command: ["sh", "-c", "node scripts/migrate.mjs && node scripts/seed.mjs"]
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    networks: [internal]
+
   api:
     build:
       context: .
       target: api
+    command: ["node", "--import", "tsx", "apps/api/src/index.ts"]
     env_file: .env.production
     environment:
       NODE_ENV: production
@@ -56,12 +74,18 @@ services:
       REDIS_URL: redis://redis:6379
       TRUST_PROXY: "true"
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
     expose:
       - "8080"
+    # Two API replicas by default; nginx re-resolves `api` through Docker DNS.
+    # `docker compose ... up --scale api=3` overrides this for a larger drill.
+    deploy:
+      replicas: 2
     restart: unless-stopped
     networks: [internal]
 
@@ -93,6 +117,8 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: redis://redis:6379
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:

@@ -1,0 +1,109 @@
+# Prometheus alert rules for the production-shaped stack.
+#
+# These rules are loadable with:
+#   promtool check rules deploy/alerts.yml
+#
+# They assume the scrape job is named `sahaj-api` (see deploy/prometheus.yml).
+# There is no pager integration in this repository: routes and thresholds are
+# deliberately visible, but a real deployment must wire Alertmanager to its
+# on-call channel. Thresholds are starting points, not SLOs.
+groups:
+  - name: sahaj-api
+    rules:
+      - alert: SahajApiDown
+        expr: up{job="sahaj-api"} == 0
+        for: 2m
+        labels:
+          severity: page
+          service: sahaj-api
+        annotations:
+          summary: A Sahaj API replica is not being scraped
+          description: Prometheus cannot scrape {{ $labels.instance }} for 2 minutes.
+          runbook: deploy/runbook.md#api-replica-down
+
+      - alert: SahajApiErrorRateHigh
+        expr: |
+          sum(rate(sahaj_errors_total[5m]))
+          /
+          clamp_min(sum(rate(sahaj_requests_total[5m])), 0.001)
+          > 0.02
+        for: 10m
+        labels:
+          severity: page
+          service: sahaj-api
+        annotations:
+          summary: Sahaj API error rate is above 2%
+          description: Unhandled request errors have exceeded 2% for 10 minutes.
+          runbook: deploy/runbook.md#error-rate
+
+      - alert: SahajApiP95LatencyHigh
+        expr: max(sahaj_answer_latency_ms{quantile="0.95"}) > 5000
+        for: 10m
+        labels:
+          severity: ticket
+          service: sahaj-api
+        annotations:
+          summary: Sahaj answer p95 latency is above 5 seconds
+          description: The in-process p95 answer latency has stayed above 5 s for 10 minutes.
+          runbook: deploy/runbook.md#latency
+
+      - alert: SahajSearchOnlySpike
+        expr: |
+          sum(rate(sahaj_search_only_total[10m]))
+          /
+          clamp_min(sum(rate(sahaj_requests_total[10m])), 0.001)
+          > 0.2
+        for: 10m
+        labels:
+          severity: ticket
+          service: sahaj-api
+        annotations:
+          summary: More than 20% of turns are degrading to search-only
+          description: The provider or verifier may be failing; check /v1/health and provider logs.
+          runbook: deploy/runbook.md#search-only
+
+      - alert: SahajDailyCostHigh
+        expr: sum(increase(sahaj_cost_usd_total[24h])) > 25
+        for: 30m
+        labels:
+          severity: ticket
+          service: sahaj-api
+        annotations:
+          summary: Estimated model spend is above the demo budget
+          description: The 24-hour estimated provider cost is above USD 25; adjust the budget for your environment.
+          runbook: deploy/runbook.md#cost
+
+  - name: sahaj-content
+    rules:
+      - alert: SahajStaleContent
+        expr: max(sahaj_stale_findings) > 0
+        for: 1h
+        labels:
+          severity: ticket
+          service: sahaj-crawler
+        annotations:
+          summary: The active index has standing Content Health findings
+          description: One or more pages are stale, missing from the sitemap, conflicted or past their effective date.
+          runbook: deploy/runbook.md#stale-content
+
+      - alert: SahajCrawlOverdue
+        expr: (time() - max(sahaj_crawl_last_success_timestamp_seconds)) > 129600
+        for: 30m
+        labels:
+          severity: page
+          service: sahaj-crawler
+        annotations:
+          summary: The last successful live crawl is more than 36 hours old
+          description: The 24-hour refresh guarantee plus a 12-hour grace window has been missed.
+          runbook: deploy/runbook.md#crawl-overdue
+
+      - alert: SahajCrawlNeverSucceeded
+        expr: absent_over_time(sahaj_crawl_last_success_timestamp_seconds[24h])
+        for: 1h
+        labels:
+          severity: ticket
+          service: sahaj-crawler
+        annotations:
+          summary: No successful live crawl has been recorded in 24 hours
+          description: This is expected on a fresh demo stack until the first crawl succeeds; it is a problem once content should be live.
+          runbook: deploy/runbook.md#crawl-overdue

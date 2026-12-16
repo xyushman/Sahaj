@@ -118,8 +118,9 @@ curl -X POST http://localhost:8080/v1/sessions \
 ### Production deployment
 
 The compose file at the repository root is the local one. `docker-compose.prod.yml` builds the real
-artifacts: an API image and an nginx gateway that serves the product at `/`, the console at
-`/console/` and the API at `/v1/` from a single origin.
+artifacts: an API image (two replicas by default), a worker and an nginx gateway that serves the
+product at `/`, the console at `/console/` and the API at `/v1/` from a single origin. The gateway
+re-resolves `api` through Docker DNS, so `up --scale api=3` joins the load balancer without a rebuild.
 
 ```bash
 pnpm prod:env     # once: writes .env.production with random secrets (mode 600)
@@ -148,6 +149,10 @@ What a production boot refuses, and why:
 - Probes are `/v1/health/live` (no dependencies) and `/v1/health/ready` (Postgres + model).
   Shutdown has a 15 s watchdog so an open SSE stream cannot hold a replaced container forever.
 - nginx turns proxy buffering off for `/v1/chat`; otherwise the answer would arrive in one lump.
+- A one-shot `migrate` service runs migrations and the idempotent seed before the API replicas
+  and worker start; `service_completed_successfully` gates both, so no process queries a
+  half-migrated schema. The migration runner also takes a Postgres advisory lock for concurrent
+  manual runs.
 
 Measured on 16 Dec 2026 against a clean build with live Gemini 2.5 Flash: 20/20 gateway checks
 (three surfaces, deep links, build-time site key, both probes, admin and metrics auth, a cited
@@ -784,6 +789,38 @@ back to whole-document parsing, which is simply not incremental. If the final ve
 rewrites a segment the server emits `retract` and the client replaces the text, so displayed words
 always match the verified answer.
 
+### Operations: replicas, alerts and restores
+
+- **Load balancing** — the production gateway re-resolves `api` through Docker's embedded DNS and
+  balances across healthy replicas. Measured on the production Compose stack: two healthy API
+  replicas split 24 `/v1/health` requests 12/12; after `docker compose ... up -d --scale api=3`
+  and one DNS refresh, 30 requests split 10/10/10 across the three replicas, then scaled back to 2.
+- **Migration gate** — a one-shot `migrate` service runs migrations + seed, and both API replicas
+  and the worker start only after it exits 0. A fresh-reset boot before this gate had the worker
+  query `crawl_runs.source` before migration 0004 landed (logged `column "source" does not exist`);
+  with the gate, a fresh boot ran migrations once and the worker started cleanly. The migration
+  runner also holds a Postgres advisory lock for concurrent manual runs.
+- **Metrics** — `/v1/metrics` (bearer `METRICS_TOKEN`, 404 without it in production) exports request,
+  error, verdict, retrieval, latency, cost, search-only, plus operational gauges for active index
+  version, standing stale findings, in-flight crawls and last successful/attempted crawl timestamps.
+  `deploy/prometheus.yml` scrapes every `api` replica via Docker DNS; `deploy/alerts.yml` holds eight
+  rules (replica down, error rate, p95 latency, search-only spike, daily cost, stale content, crawl
+  overdue, no successful crawl in 24h), validated with `promtool`. Live check with Prometheus
+  2.55.1 on the Compose network: both API targets `up`, `sahaj_index_version` returned the same
+  value from both replicas, and all eight rules loaded. There is no Alertmanager/pager in this
+  repository; thresholds are starting points.
+- **Backup/restore** — `pnpm db:backup` / `db:restore` / `db:drill` (and `prod:backup` / `prod:drill`
+  through the Compose database) dump with `pg_dump --format=custom`, restore into a scratch database
+  with `pg_restore --exit-on-error`, verify core table counts, active index version, latest migration
+  and pgvector version, then drop the scratch database. The latest measured production-stack drill
+  (`benchmarks/ops/restore-drill.json`, post-reindex database): 336,010-byte dump in 276 ms, restore
+  in 661 ms, 6,047 ms total including scratch drop/verification; restored counts matched (19 pages,
+  49 chunks, 38 facts, index version 3, migration `0007_stale_by_version.sql`, pgvector 0.8.7). A
+  local host drill also passed (2.5 MB dump, ~1.6 s dump, ~1.7 s restore). Backups stay gitignored.
+- **Runbook** — failure steps, scaling, rollback and honest limits live in
+  [`deploy/runbook.md`](./deploy/runbook.md). The AWS/Bedrock adapters remain stubs and no cloud
+  deployment is shipped.
+
 ---
 
 ## Layout QA at four widths
@@ -897,37 +934,40 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 
 ## Scripts
 
-| Command                         | What it does                                                                                                  |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `pnpm demo`                     | Whole stack in one command: Docker, migrate, seed, four surfaces, banner (`--once`, `--no-docker`, `--reset`) |
-| `pnpm sync:workspace`           | Re-mirror workspace packages on Windows hosts that block pnpm junctions (the demo does this too)              |
-| `pnpm dev`                      | Run all dev tasks through Turborepo                                                                           |
-| `pnpm dev:api`                  | Fastify API with watch                                                                                        |
-| `pnpm dev:web`                  | Landing page + live console on 5173                                                                           |
-| `pnpm dev:admin`                | Trust console on 5174                                                                                         |
-| `pnpm dev:widget`               | Widget demo on 5175                                                                                           |
-| `pnpm dev:worker`               | Worker skeleton with DB/Redis heartbeat                                                                       |
-| `pnpm build`                    | Build API, web, admin and widget                                                                              |
-| `pnpm typecheck`                | TypeScript across every workspace package                                                                     |
-| `pnpm test`                     | Vitest: contracts, AI mock, guard, eval, API                                                                  |
-| `pnpm bench`                    | Load and score the Sahaj-Bench set                                                                            |
-| `pnpm human:sample`             | Build the blind 60-case human-eval packet, answer key and rater templates                                     |
-| `pnpm human:template`           | Create an additional rater CSV from `answer-key.json`                                                         |
-| `pnpm human:eval`               | Validate human ratings and write kappa/correlation report (pending until real raters submit)                  |
-| `pnpm ai:data`                  | Regenerate Unsloth router/grounded datasets                                                                   |
-| `pnpm deck`                     | Rebuild the idea-phase PPTX                                                                                   |
-| `pnpm db:up` / `db:down`        | Compose Postgres (pgvector) + Redis + PgBouncer on :6432                                                      |
-| `pnpm db:migrate` / `db:seed`   | Apply SQL migrations / dev seed                                                                               |
-| `pnpm load`                     | SSE load probe against `/v1/chat`                                                                             |
-| `pnpm qa:wide`                  | Layout QA at 375/768/1440/1920 over CDP                                                                       |
-| `pnpm qa:a11y`                  | axe-core, keyboard walk, widget dialog and token contrast                                                     |
-| `pnpm prove:crawl`              | Crawl → publish → cite proof on a fixture                                                                     |
-| `pnpm prove:provider`           | Chat + embedding adapters against a local OpenAI-compatible fixture                                           |
-| `pnpm prove:gemini`             | Live Gemini stream, citation verification, refusal and `cannot_find` (skips with exit 2 when no key)          |
-| `pnpm prove:fallback`           | Timeout, retry, circuit breaker and `search_only` degradation proof                                           |
-| `pnpm prod:env`                 | Generate `.env.production` with random secrets (`--force` rotates; `--demo` enables console one-click unlock) |
-| `pnpm prod:up` / `prod:down`    | Build and run the production stack behind nginx / stop it (volume kept)                                       |
-| `pnpm prod:logs` / `prod:reset` | Follow production logs / stop and delete the production volume                                                |
+| Command                           | What it does                                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `pnpm demo`                       | Whole stack in one command: Docker, migrate, seed, four surfaces, banner (`--once`, `--no-docker`, `--reset`) |
+| `pnpm sync:workspace`             | Re-mirror workspace packages on Windows hosts that block pnpm junctions (the demo does this too)              |
+| `pnpm dev`                        | Run all dev tasks through Turborepo                                                                           |
+| `pnpm dev:api`                    | Fastify API with watch                                                                                        |
+| `pnpm dev:web`                    | Landing page + live console on 5173                                                                           |
+| `pnpm dev:admin`                  | Trust console on 5174                                                                                         |
+| `pnpm dev:widget`                 | Widget demo on 5175                                                                                           |
+| `pnpm dev:worker`                 | Crawl worker + daily refresh scheduler (Postgres/Redis)                                                       |
+| `pnpm build`                      | Build API, web, admin and widget                                                                              |
+| `pnpm typecheck`                  | TypeScript across every workspace package                                                                     |
+| `pnpm test`                       | Vitest: contracts, AI mock, guard, eval, API                                                                  |
+| `pnpm bench`                      | Load and score the Sahaj-Bench set                                                                            |
+| `pnpm human:sample`               | Build the blind 60-case human-eval packet, answer key and rater templates                                     |
+| `pnpm human:template`             | Create an additional rater CSV from `answer-key.json`                                                         |
+| `pnpm human:eval`                 | Validate human ratings and write kappa/correlation report (pending until real raters submit)                  |
+| `pnpm ai:data`                    | Regenerate Unsloth router/grounded datasets                                                                   |
+| `pnpm deck`                       | Rebuild the idea-phase PPTX                                                                                   |
+| `pnpm db:up` / `db:down`          | Compose Postgres (pgvector) + Redis + PgBouncer on :6432                                                      |
+| `pnpm db:migrate` / `db:seed`     | Apply SQL migrations / dev seed                                                                               |
+| `pnpm load`                       | SSE load probe against `/v1/chat`                                                                             |
+| `pnpm qa:wide`                    | Layout QA at 375/768/1440/1920 over CDP                                                                       |
+| `pnpm qa:a11y`                    | axe-core, keyboard walk, widget dialog and token contrast                                                     |
+| `pnpm prove:crawl`                | Crawl → publish → cite proof on a fixture                                                                     |
+| `pnpm prove:provider`             | Chat + embedding adapters against a local OpenAI-compatible fixture                                           |
+| `pnpm prove:gemini`               | Live Gemini stream, citation verification, refusal and `cannot_find` (skips with exit 2 when no key)          |
+| `pnpm prove:fallback`             | Timeout, retry, circuit breaker and `search_only` degradation proof                                           |
+| `pnpm db:backup` / `db:restore`   | Custom-format Postgres dump / restore a dump into a scratch database (via pgvector image)                     |
+| `pnpm db:drill`                   | Real backup → restore → verify counts/version/migration/pgvector → drop scratch drill; writes JSON report     |
+| `pnpm prod:env`                   | Generate `.env.production` with random secrets (`--force` rotates; `--demo` enables console one-click unlock) |
+| `pnpm prod:up` / `prod:down`      | Build and run the production stack behind nginx / stop it (volume kept)                                       |
+| `pnpm prod:logs` / `prod:reset`   | Follow production logs / stop and delete the production volume                                                |
+| `pnpm prod:backup` / `prod:drill` | Dump the Compose Postgres service / run the verified restore drill inside the production stack                |
 
 Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7**.
 
@@ -966,6 +1006,17 @@ Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7
 - Sahaj does not authenticate users, read balances, move money, or accept card/OTP data.
 - The workspace has no accounts or server-side history. Queries, verdicts and timings are stored in
   this browser's `localStorage` and can be cleared from Insights.
+- **No guardrail stack is jailbreak-proof.** The guard, refusal paths, prompt labeling and verifier
+  reduce prompt-injection and invention risk; they do not make it impossible. The 0/45 adversarial
+  route is measured on the committed mock-provider benchmark, not a proof against unseen attacks.
+- The production-shaped stack is one host with two API replicas by default, not multi-AZ or
+  multi-region. The AWS/Bedrock adapters are interface stubs and are not deployed; the provided AWS
+  sandbox is unused. Prometheus rules are committed and validated, but no Alertmanager/pager is
+  configured, and the backup drill restores locally rather than to a second site.
+- Human-evaluation ratings are pending; no human κ or preference numbers are claimed. Live Gemini
+  holdout numbers are not claimed because the provider returned 503s during earlier runs.
+- Speech input/output uses the browser's Web Speech APIs; there is no server-side ASR/TTS, and
+  browser support and Hinglish recognition accuracy vary.
 
 Detailed product, architecture, contract and security context lives in [`.context/`](./.context).
 Start with [`.context/build-plan.md`](./.context/build-plan.md).

@@ -1,0 +1,34 @@
+# Example scrape configuration for the production-shaped Compose stack.
+#
+# Prometheus must run on the `sahaj-prod_internal` Docker network so DNS
+# discovery can see every `api` replica:
+#
+#   docker run --rm -p 9090:9090 \
+#     --network sahaj-prod_internal \
+#     -v "$PWD/deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
+#     -v "$PWD/deploy/alerts.yml:/etc/prometheus/alerts.yml:ro" \
+#     -v "$PWD/deploy/metrics-token:/etc/prometheus/metrics-token:ro" \
+#     prom/prometheus:v2.55.1
+#
+# `deploy/metrics-token` is a one-line file containing METRICS_TOKEN from
+# .env.production. It is gitignored; never commit the token.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  - job_name: sahaj-api
+    metrics_path: /v1/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics-token
+    dns_sd_configs:
+      - names:
+          - api
+        type: A
+        port: 8080
+        refresh_interval: 15s

@@ -12,9 +12,14 @@ const connectionString = process.env.DATABASE_URL ?? "postgres://sahaj:sahaj@loc
 
 const { Client } = pg;
 const client = new Client({ connectionString });
+let lockAcquired = false;
 
 try {
   await client.connect();
+  // The one-shot production migrate service gates API/worker startup, and an
+  // advisory lock keeps concurrent manual runs single-writer so DDL never races.
+  await client.query("SELECT pg_advisory_lock(hashtext('sahaj_schema_migrations'))");
+  lockAcquired = true;
   await client.query(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
       name text PRIMARY KEY,
@@ -48,5 +53,10 @@ try {
 
   console.log("Migrations complete.");
 } finally {
+  if (lockAcquired) {
+    await client
+      .query("SELECT pg_advisory_unlock(hashtext('sahaj_schema_migrations'))")
+      .catch(() => {});
+  }
   await client.end();
 }

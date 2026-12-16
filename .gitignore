@@ -11,11 +11,13 @@ deck/render/
 
 # runtime
 var/
+backups/
 .env
 .env.local
 .env.*.local
 .env.production
 .env.production.*
+deploy/metrics-token
 
 # tooling
 .DS_Store

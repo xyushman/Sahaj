@@ -1,0 +1,40 @@
+{
+  "drillAt": "2026-12-16T12:16:58.855Z",
+  "environment": "docker-compose.prod",
+  "source": {
+    "target": "sahaj-prod postgres service",
+    "database": "sahaj"
+  },
+  "scratchDatabase": "sahaj_restore_drill",
+  "scratchDropped": true,
+  "verified": true,
+  "differences": [],
+  "timings": {
+    "dumpMs": 276,
+    "restoreMs": 661,
+    "dropScratchMs": 316,
+    "totalMs": 6047
+  },
+  "dumpBytes": 336010,
+  "dumpRetained": false,
+  "restored": {
+    "activeIndexVersion": 3,
+    "latestMigration": "0007_stale_by_version.sql",
+    "pgvectorVersion": "0.8.7",
+    "tables": {
+      "schema_migrations": 7,
+      "index_state": 1,
+      "pages": 19,
+      "chunks": 49,
+      "facts": 38,
+      "config_versions": 1,
+      "crawl_runs": 1,
+      "stale_findings": 0
+    }
+  },
+  "sourceSummary": {
+    "activeIndexVersion": 3,
+    "latestMigration": "0007_stale_by_version.sql",
+    "pgvectorVersion": "0.8.7"
+  }
+}

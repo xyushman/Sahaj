@@ -275,6 +275,21 @@ describe.skipIf(!dbUp)("postgres index", () => {
     }
   });
 
+  it("exports database-backed operational gauges on /v1/metrics", async () => {
+    const app = await buildServer();
+    try {
+      const res = await app.inject({ url: "/v1/metrics" });
+      expect(res.statusCode).toBe(200);
+      expect(res.headers["content-type"]).toContain("text/plain");
+      expect(res.body).toContain("sahaj_requests_total");
+      expect(res.body).toMatch(/^sahaj_index_version \d+$/m);
+      expect(res.body).toMatch(/^sahaj_stale_findings \d+$/m);
+      expect(res.body).toMatch(/^sahaj_crawl_inflight \d+$/m);
+    } finally {
+      await app.close();
+    }
+  });
+
   it("reports the crawl schedule state and stale findings to the console", async () => {
     const app = await buildServer();
     const headers = { "x-admin-token": "dev-admin-token" };
