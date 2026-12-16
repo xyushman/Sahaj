@@ -116,6 +116,20 @@ describe("Gemini chat adapter", () => {
       "https://relay.example.test/api/gemini/models/gemini-3.5-flash:generateContent",
     );
     expect(headersOf(fetch.mock.calls[0]!)["x-goog-api-key"]).toBe("test-key");
+    expect(headersOf(fetch.mock.calls[0]!)["x-sahaj-gemini-path"]).toBe(
+      "models/gemini-3.5-flash:generateContent",
+    );
+  });
+
+  it("omits the relay header for direct Google calls", async () => {
+    const fetch = stubFetch(() =>
+      Response.json({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }),
+    );
+
+    await new GeminiChatProvider(base).generate(request);
+
+    expect(headersOf(fetch.mock.calls[0]!)["x-sahaj-gemini-path"]).toBeUndefined();
+    expect(fetch.mock.calls[0]![0]).toMatch(/^https:\/\/generativelanguage\.googleapis\.com\//);
   });
 });
 

@@ -28,6 +28,11 @@ function geminiBase(cfg: GeminiConfig): string {
   return (cfg.baseUrl?.trim() || GEMINI_BASE).replace(/\/+$/, "");
 }
 
+/** Tell the Vercel relay which Gemini method to call; direct Google calls omit it. */
+function relayHeaders(cfg: GeminiConfig, pathAndQuery: string): Record<string, string> {
+  return cfg.baseUrl?.trim() ? { "x-sahaj-gemini-path": pathAndQuery } : {};
+}
+
 /**
  * Gemini chat + embeddings via the REST API (no SDK dependency).
  * Docs: https://ai.google.dev/gemini-api/docs
@@ -73,7 +78,8 @@ export class GeminiChatProvider implements ChatProvider {
     const method = stream ? "streamGenerateContent" : "generateContent";
     // The key travels in a header, never in the URL: query strings land in proxy
     // logs and error reports.
-    const url = `${geminiBase(this.cfg)}/models/${encodeURIComponent(this.cfg.chatModel)}:${method}${stream ? "?alt=sse" : ""}`;
+    const relayPath = `models/${encodeURIComponent(this.cfg.chatModel)}:${method}${stream ? "?alt=sse" : ""}`;
+    const url = `${geminiBase(this.cfg)}/${relayPath}`;
 
     // Gemini 3.x thinks before answering by default. Measured live on this key,
     // that put the first streamed token 66 s out; thinkingLevel "low" brings it
@@ -104,6 +110,7 @@ export class GeminiChatProvider implements ChatProvider {
           "content-type": "application/json",
           "x-goog-api-key": this.cfg.apiKey,
           accept: stream ? "text/event-stream" : "application/json",
+          ...relayHeaders(this.cfg, relayPath),
         },
         signal: AbortSignal.timeout(this.cfg.timeoutMs),
         body: JSON.stringify(body),
@@ -170,7 +177,8 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
     }
     if (texts.length === 0) return [];
 
-    const url = `${geminiBase(this.cfg)}/models/${encodeURIComponent(this.cfg.embeddingModel)}:batchEmbedContents`;
+    const relayPath = `models/${encodeURIComponent(this.cfg.embeddingModel)}:batchEmbedContents`;
+    const url = `${geminiBase(this.cfg)}/${relayPath}`;
 
     const body = {
       requests: texts.map((text) => ({
@@ -185,7 +193,11 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
 
     const res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": this.cfg.apiKey },
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": this.cfg.apiKey,
+        ...relayHeaders(this.cfg, relayPath),
+      },
       signal: AbortSignal.timeout(this.cfg.timeoutMs),
       body: JSON.stringify(body),
     }).catch((error: unknown) => {

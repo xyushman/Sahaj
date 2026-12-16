@@ -51,7 +51,10 @@ const EnvSchema = z.object({
 
   GEMINI_API_KEY: z.string().optional(),
   /** Override the Gemini API base, e.g. a relay in a supported region. */
-  GEMINI_BASE_URL: z.string().url().default("https://generativelanguage.googleapis.com/v1beta"),
+  GEMINI_BASE_URL: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().url().optional(),
+  ),
   GEMINI_CHAT_MODEL: z.string().default("gemini-2.5-flash"),
   GEMINI_EMBEDDING_MODEL: z.string().default("gemini-embedding-2"),
   /** Gemini 3.x reasoning level. Defaults to "low" for gemini-3 models. */

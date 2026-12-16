@@ -55,6 +55,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/gemini/:path*", "destination": "/api/gemini" },
     { "source": "/app", "destination": "/index.html" },
     { "source": "/app/:path*", "destination": "/index.html" },
     { "source": "/console", "destination": "/console/index.html" },

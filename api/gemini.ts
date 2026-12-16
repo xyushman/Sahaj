@@ -9,8 +9,10 @@ import type { IncomingMessage, ServerResponse } from "node:http";
  * `iad1` region instead.
  *
  * The caller's key travels in `x-goog-api-key` and is forwarded as-is; this
- * function stores no credentials. Only the model generation and embedding
- * methods are forwarded, so it cannot be used as an open Google proxy.
+ * function stores no credentials. The target Gemini method travels in
+ * `x-sahaj-gemini-path` (the Vercel rewrite strips the URL suffix). Only model
+ * generation and embedding methods are forwarded, so it cannot be used as an
+ * open Google proxy.
  */
 const UPSTREAM_BASE = "https://generativelanguage.googleapis.com/v1beta";
 const ROUTE_PREFIX = "/api/gemini/";
@@ -28,14 +30,8 @@ export default async function handler(req: RelayRequest, res: ServerResponse): P
     return;
   }
 
-  const url = new URL(req.url ?? "/", "http://relay.local");
-  if (!url.pathname.startsWith(ROUTE_PREFIX)) {
-    sendJson(res, 404, { error: { message: "Not found" } });
-    return;
-  }
-
-  const modelPath = url.pathname.slice(ROUTE_PREFIX.length);
-  if (!ALLOWED_PATH.test(modelPath)) {
+  const target = resolveTarget(req);
+  if (!target) {
     sendJson(res, 404, { error: { message: "Unsupported Gemini endpoint" } });
     return;
   }
@@ -59,8 +55,8 @@ export default async function handler(req: RelayRequest, res: ServerResponse): P
     return;
   }
 
-  const upstreamUrl = new URL(`${UPSTREAM_BASE}/${modelPath}`);
-  if (url.searchParams.get("alt") === "sse") upstreamUrl.searchParams.set("alt", "sse");
+  const upstreamUrl = new URL(`${UPSTREAM_BASE}/${target.path}`);
+  if (target.searchParams.get("alt") === "sse") upstreamUrl.searchParams.set("alt", "sse");
 
   let upstream: Response;
   try {
@@ -105,6 +101,22 @@ export default async function handler(req: RelayRequest, res: ServerResponse): P
     reader.releaseLock();
     if (!res.writableEnded) res.end();
   }
+}
+
+function resolveTarget(req: RelayRequest): { path: string; searchParams: URLSearchParams } | null {
+  const header = req.headers["x-sahaj-gemini-path"];
+  const headerValue = (Array.isArray(header) ? header[0] : header)?.trim();
+  if (headerValue) {
+    const [rawPath, rawQuery = ""] = headerValue.replace(/^\/+/, "").split("?", 2);
+    if (!rawPath || !ALLOWED_PATH.test(rawPath)) return null;
+    return { path: rawPath, searchParams: new URLSearchParams(rawQuery) };
+  }
+
+  const url = new URL(req.url ?? "/", "http://relay.local");
+  if (!url.pathname.startsWith(ROUTE_PREFIX)) return null;
+  const rawPath = url.pathname.slice(ROUTE_PREFIX.length);
+  if (!ALLOWED_PATH.test(rawPath)) return null;
+  return { path: rawPath, searchParams: url.searchParams };
 }
 
 async function readBody(req: RelayRequest): Promise<Buffer | null> {

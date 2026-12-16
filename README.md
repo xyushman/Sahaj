@@ -367,10 +367,11 @@ GEMINI_BASE_URL=https://sahej.xyushman.qzz.io/api/gemini
 ```
 
 Both chat and embeddings then travel through the relay with `GEMINI_API_KEY` in
-`x-goog-api-key`; the relay accepts only `generateContent`, `streamGenerateContent`,
-`embedContent` and `batchEmbedContents` for `models/*`. Leave `GEMINI_BASE_URL` unset (or at the
-Google default) when the host can reach Google directly. A geo-blocked `400` is not retried —
-permanent provider client errors fail fast to `search_only` instead of burning retry attempts.
+`x-goog-api-key` and the target method in `x-sahaj-gemini-path` (the relay rewrite collapses the
+URL suffix); the relay accepts only `generateContent`, `streamGenerateContent`, `embedContent`
+and `batchEmbedContents` for `models/*`. Leave `GEMINI_BASE_URL` unset when the host can reach
+Google directly. A geo-blocked `400` is not retried — permanent provider client errors fail fast
+to `search_only` instead of burning retry attempts.
 
 ### Prove the adapters without a key
 
