@@ -847,6 +847,12 @@ Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7
 - The starting corpus is a curated demo snapshot with illustrative figures. Live coverage is shown after a successful crawl.
 - The default answer provider is deterministic. The committed 360-case gate is measured on that
   stack only; `pnpm prove:gemini` measures the live adapter on a handful of cases, not the whole set.
+- Admin access is one shared token (`ADMIN_TOKEN`), rotated by regenerating `.env.production`. There
+  is no OIDC, per-user identity or role split yet; the design contract's role model would need an
+  identity provider in front.
+- `docker-compose.prod.yml` is one-host Docker Compose with health-gated starts, not a multi-region
+  or rolling deploy. The committed 500-concurrent load evidence is mock-provider; the live Gemini
+  check was 5 concurrent turns through the gateway (5/5, p95 completion 7.5 s).
 - Hosted providers have their own availability: `gemini-2.5-flash` returned transient 503s during
   this build. Retries, the circuit breaker and `search_only` exist for exactly that, and no answer
   is invented when the model is unavailable.
