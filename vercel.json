@@ -29,9 +29,9 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ],
-  "redirects": [
+  "routes": [
     {
-      "source": "/sahaj-widget.js",
+      "src": "^/sahaj-widget\\.js$",
       "has": [
         {
           "type": "header",
@@ -41,8 +41,11 @@
           }
         }
       ],
-      "destination": "/widget/",
-      "permanent": false
+      "headers": {
+        "Location": "/widget/",
+        "Cache-Control": "private, no-store"
+      },
+      "status": 307
     }
   ],
   "rewrites": [
