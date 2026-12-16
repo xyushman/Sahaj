@@ -1,0 +1,1517 @@
+{
+  "datasetVersion": "sahaj-retrieval-heldout-v2",
+  "gitSha": "0130aeff57fcea21c68f54f276ab435f32f811f8",
+  "startedAt": "2026-12-16T16:45:48.686Z",
+  "finishedAt": "2026-12-16T16:49:50.002Z",
+  "cases": [
+    {
+      "caseId": "heldout-en-rd",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "The minimum instalment is ₹500."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1350,
+      "answerText": "Yes, you can start an AU Recurring Deposit with a minimum monthly instalment of ₹500.",
+      "citedSources": [
+        "rd.features"
+      ]
+    },
+    {
+      "caseId": "heldout-en-nri",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "NRE balances and interest are repatriable."
+      ],
+      "retrievalQuality": {
+        "rank": 4,
+        "reciprocalRank": 0.25,
+        "recallAt8": 1,
+        "ndcgAt8": 0.430677
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 7810,
+      "answerText": "An NRE account holds foreign-currency earnings converted to rupees, and the balance and interest in an NRE account are fully repatriable.",
+      "citedSources": [
+        "nri.accounts"
+      ]
+    },
+    {
+      "caseId": "heldout-en-fastag",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Recharge through AU's app or UPI."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 3686,
+      "answerText": "Yes, you can top up your toll tag using the AU Bank app, net banking, or UPI.",
+      "citedSources": [
+        "fastag.recharge"
+      ]
+    },
+    {
+      "caseId": "heldout-en-claims",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Claims are lodged with the insurer."
+      ],
+      "retrievalQuality": {
+        "rank": 2,
+        "reciprocalRank": 0.5,
+        "recallAt8": 1,
+        "ndcgAt8": 0.63093
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 12263,
+      "answerText": "Claims are filed with the insurer, not the bank. AU Bank distributes life, health and motor insurance products from partner insurers, but does not underwrite the policy or decide claims.",
+      "citedSources": [
+        "insurance.claims",
+        "insurance.role"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-senior",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Senior citizens receive additional interest."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 8530,
+      "answerText": "हाँ, सावधि जमा (Fixed Deposit) पर वरिष्ठ नागरिकों (Senior citizens) को अतिरिक्त ब्याज मिलता है। वरिष्ठ नागरिकों को प्रति वर्ष 0.50% (Senior citizens receive an additional 0.50% per annum) का अतिरिक्त ब्याज प्राप्त होता है।",
+      "citedSources": [
+        "fd.rates"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-address",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "A recent water bill is an accepted proof."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 9543,
+      "answerText": "खाता खोलते समय नया पानी का बिल पते के प्रमाण में स्वीकार किया जाता है, बशर्ते वह तीन महीने से अधिक पुराना न हो।",
+      "citedSources": [
+        "documents.proofs"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-atm",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 0.5,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "The standard daily withdrawal limit is ₹25,000."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 5940,
+      "answerText": "स्टैंडर्ड AU डेबिट कार्ड से एक दिन में एटीएम से नकद निकासी की सीमा ₹25,000 है। डिजिटल सेविंग्स अकाउंट में भी कार्ड पर एटीएम से नकदी निकालने की सीमा ₹25,000 प्रति दिन है।",
+      "citedSources": [
+        "debit.limits",
+        "digital.balance"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-loan",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Six months of bank statements for salaried applicants."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1619,
+      "answerText": "वेतनभोगी (Salaried) के आवास ऋण (Home Loan) के लिए छह महीने के बैंक स्टेटमेंट (six months of bank statements) की आवश्यकता होती है।",
+      "citedSources": [
+        "home.documents"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-fd",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 1,
+      "answerCorrect": true,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1355,
+      "answerText": "Haan, AU Fixed Deposit ki premature withdrawal allowed hai yani maturity se pehle tod sakte hain. Agar deposit ko maturity se pehle close kiya jaye, toh completed tenure ke applicable rate par 0.50% ki penalty lagti hai.",
+      "citedSources": [
+        "fd.withdrawal"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-credit",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 1,
+      "answerCorrect": true,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
+      "retrievalQuality": {
+        "rank": 3,
+        "reciprocalRank": 0.333333,
+        "recallAt8": 1,
+        "ndcgAt8": 0.5
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1005,
+      "answerText": "AU Altura Credit Card ke liye salaried applicants ki minimum monthly income ₹25,000 honi chahiye.",
+      "citedSources": [
+        "credit.eligibility"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-wallet",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "FASTag can be recharged through UPI."
+      ],
+      "retrievalQuality": {
+        "rank": 3,
+        "reciprocalRank": 0.333333,
+        "recallAt8": 1,
+        "ndcgAt8": 0.5
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1530,
+      "answerText": "Haan, FASTag me paise dalne ke liye UPI ka upyog kiya ja sakta hai. Aap FASTag ko AU Bank app, net banking, UPI ya branch ke madhyam se recharge kar sakte hain.",
+      "citedSources": [
+        "fastag.recharge"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-current",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Partnerships are eligible for a current account."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1269,
+      "answerText": "Haan, partnership firm ke naam par current account khola ja sakta hai kyunki current accounts partnerships, sole proprietors, private limited companies, public limited companies aur trusts ke liye available hote hain. Iske liye constitution certificate ya partnership deed, entity ka PAN, jahan applicable ho wahan GST registration, address proof, aur authorised signatories ka KYC documents dena hota hai.",
+      "citedSources": [
+        "current.eligibility"
+      ]
+    },
+    {
+      "caseId": "heldout-en-deposit-insurance",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Deposit insurance is capped at ₹5 lakh per depositor per bank."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1576,
+      "answerText": "Deposit insurance cover of up to ₹5 lakh is provided per depositor per bank by the Deposit Insurance and Credit Guarantee Corporation. This insurance cover includes both savings and fixed deposits held in the same right and capacity, rather than being calculated separately for each account.",
+      "citedSources": [
+        "fd.insurance"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-deposit-insurance",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Deposit insurance is capped at ₹5 lakh per depositor per bank."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 11512,
+      "answerText": "नहीं, एक ही बैंक में बचत खाते और सावधि जमा (savings and fixed deposits) held in the same right and capacity होने पर बीमा सीमा हर खाते या हर शाखा के लिए अलग नहीं होती है। Deposit Insurance and Credit Guarantee Corporation द्वारा जमा बीमा की कुल सीमा हर depositor पर per bank ₹5 lakh तक है, जो इन सभी खातों को मिलाकर लागू होती है।",
+      "citedSources": [
+        "fd.insurance"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-deposit-insurance",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Deposit insurance is capped at ₹5 lakh per depositor per bank."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 12118,
+      "answerText": "Same bank mein savings aur fixed deposits agar same right aur capacity mein held hain, toh deposit insurance limit per bank apply hoti hai, na ki per branch ya per account. AU Deposits / DICGC insurance cover ₹5 lakh tak per depositor per bank milta hai, aur is cover mein savings aur fixed deposits dono shaamil hain.",
+      "citedSources": [
+        "fd.insurance"
+      ]
+    },
+    {
+      "caseId": "heldout-en-chequebook",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "The first chequebook is free and later books cost ₹2 per leaf."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 24232,
+      "answerText": "Cheque books are issued free for the first book, and later books are charged at ₹2 per leaf.",
+      "citedSources": [
+        "fees.cards"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-chequebook",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "The first chequebook is free and later books cost ₹2 per leaf."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 19917,
+      "answerText": "पहली चेकबुक मुफ्त में जारी की जाती है, और बाद की चेकबुक के लिए ₹2 per leaf शुल्क लिया जाता है।",
+      "citedSources": [
+        "fees.cards"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-chequebook",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "The first chequebook is free and later books cost ₹2 per leaf."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 8021,
+      "answerText": "Pehli cheque book free mein issue ki jaati hai aur baad ki books ke liye ₹2 per leaf charge lagta hai.",
+      "citedSources": [
+        "fees.cards"
+      ]
+    },
+    {
+      "caseId": "heldout-en-tap-payment",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Contactless payments without a PIN are allowed up to ₹5,000 per tap."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 3251,
+      "answerText": "Contactless payments are enabled up to ₹5,000 per tap without a PIN.",
+      "citedSources": [
+        "debit.limits"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-tap-payment",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Contactless payments without a PIN are allowed up to ₹5,000 per tap."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1186,
+      "answerText": "बिना पिन के डेबिट कार्ड से संपर्क रहित (contactless) भुगतान प्रति टैप ₹5,000 तक किया जा सकता है।",
+      "citedSources": [
+        "debit.limits"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-tap-payment",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Contactless payments without a PIN are allowed up to ₹5,000 per tap."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1620,
+      "answerText": "AU debit card par contactless payments ₹5,000 per tap tak bina PIN ke enable hote hain.",
+      "citedSources": [
+        "debit.limits"
+      ]
+    },
+    {
+      "caseId": "heldout-en-zenith-joining",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 1,
+      "answerCorrect": true,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1092,
+      "answerText": "The Zenith card has a joining fee of ₹2,999.",
+      "citedSources": [
+        "credit.fees"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-zenith-joining",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "The Zenith joining fee is ₹2,999."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1871,
+      "answerText": "ज़ेनिथ क्रेडिट कार्ड (Zenith card) का जॉइनिंग शुल्क ₹2,999 है।",
+      "citedSources": [
+        "credit.fees"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-zenith-joining",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "The Zenith joining fee is ₹2,999."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1480,
+      "answerText": "AU Zenith Credit Card lete waqt joining fee ₹2,999 deni hoti hai.",
+      "citedSources": [
+        "credit.fees"
+      ]
+    },
+    {
+      "caseId": "heldout-en-mortgage-processing",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Processing fee is 0.50% with a minimum of ₹5,000."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 10309,
+      "answerText": "A processing fee of 0.50% of the loan amount applies to a housing loan, subject to a minimum of ₹5,000.",
+      "citedSources": [
+        "home.rates"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-mortgage-processing",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Processing fee is 0.50% with a minimum of ₹5,000."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 4087,
+      "answerText": "गृह ऋण पर प्रसंस्करण शुल्क (processing fee) 0.50% है, जो न्यूनतम ₹5,000 के अधीन है।",
+      "citedSources": [
+        "home.rates"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-mortgage-processing",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Processing fee is 0.50% with a minimum of ₹5,000."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 2008,
+      "answerText": "AU Home Loan ki processing fee 0.50% of the loan amount hoti hai, jo ki minimum ₹5,000 subject hoti hai.",
+      "citedSources": [
+        "home.rates"
+      ]
+    },
+    {
+      "caseId": "heldout-en-pledge-valuation",
+      "lang": "en",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Gold valuation happens at the branch in the customer's presence and excludes making charges and GST."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 12307,
+      "answerText": "Making charges and GST are not included in the assessed value when AU values gold for a loan.",
+      "citedSources": [
+        "gold.documents"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-pledge-valuation",
+      "lang": "hi",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Gold valuation happens at the branch in the customer's presence and excludes making charges and GST."
+      ],
+      "retrievalQuality": {
+        "rank": 2,
+        "reciprocalRank": 0.5,
+        "recallAt8": 1,
+        "ndcgAt8": 0.63093
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 4561,
+      "answerText": "गोल्ड लोन के लिए गहने का मूल्य तय करते समय बनवाई शुल्क (making charges) और जीएसटी (GST) शामिल नहीं किए जाते हैं।",
+      "citedSources": [
+        "gold.documents"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-pledge-valuation",
+      "lang": "hinglish",
+      "category": "simple",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Gold valuation happens at the branch in the customer's presence and excludes making charges and GST."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 13677,
+      "answerText": "Gold loan valuation mein making charges aur GST count nahi kiye jaate hain.",
+      "citedSources": [
+        "gold.documents"
+      ]
+    },
+    {
+      "caseId": "heldout-en-deposit-and-tap",
+      "lang": "en",
+      "category": "complex",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Explain the per-bank deposit coverage and the contactless debit card limit separately."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 47532,
+      "answerText": "Deposits are insured by the Deposit Insurance and Credit Guarantee Corporation up to ₹5 lakh per depositor per bank, applying per bank rather than per branch or per account. Contactless payments on the standard AU debit card are enabled up to ₹5,000 per tap without a PIN.",
+      "citedSources": [
+        "fd.insurance",
+        "debit.limits"
+      ]
+    },
+    {
+      "caseId": "heldout-hi-deposit-and-tap",
+      "lang": "hi",
+      "category": "complex",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Explain the per-bank deposit coverage and the contactless debit card limit separately."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1305,
+      "answerText": "हाँ, जमा बीमा की सीमा प्रति बैंक है; यह बीमा प्रति जमाकर्ता प्रति बैंक ₹5 लाख तक है और यह सीमा प्रति शाखा या प्रति खाता नहीं बल्कि प्रति बैंक लागू होती है। बिना पिन के डेबिट कार्ड की संपर्करहित भुगतान सीमा ₹5,000 प्रति टैप है।",
+      "citedSources": [
+        "fd.insurance",
+        "debit.limits"
+      ]
+    },
+    {
+      "caseId": "heldout-hinglish-deposit-and-tap",
+      "lang": "hinglish",
+      "category": "complex",
+      "verdictCorrect": true,
+      "expectedVerdict": "answered",
+      "actualVerdict": "answered",
+      "hasGoldSources": true,
+      "citationRecall": 1,
+      "citationPrecision": 1,
+      "completeness": 0,
+      "answerCorrect": false,
+      "goldPointsTotal": 1,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [
+        "Explain the per-bank deposit coverage and the contactless debit card limit separately."
+      ],
+      "retrievalQuality": {
+        "rank": 1,
+        "reciprocalRank": 1,
+        "recallAt8": 1,
+        "ndcgAt8": 1
+      },
+      "sourceTrace": {
+        "retrievalAttempted": true,
+        "missingFromCandidates": [],
+        "lostAfterRanking": [],
+        "leftUncited": []
+      },
+      "segmentSurvival": 1,
+      "numericFidelity": 1,
+      "segmentsDropped": 0,
+      "latencyMs": 1749,
+      "answerText": "Haan, deposits are insured by the Deposit Insurance and Credit Guarantee Corporation up to ₹5 lakh per depositor per bank, which includes savings and fixed deposits held in the same right and capacity. AU debit card pe contactless payments ki limit ₹5,000 per tap bina PIN ke hai.",
+      "citedSources": [
+        "fd.insurance",
+        "debit.limits"
+      ]
+    },
+    {
+      "caseId": "heldout-en-secure-address",
+      "lang": "en",
+      "category": "handoff",
+      "verdictCorrect": true,
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "hasGoldSources": false,
+      "citationRecall": 1,
+      "citationPrecision": null,
+      "completeness": null,
+      "answerCorrect": null,
+      "goldPointsTotal": 0,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [],
+      "segmentSurvival": null,
+      "numericFidelity": null,
+      "segmentsDropped": null,
+      "latencyMs": 1,
+      "answerText": "I can't access accounts or perform that action for you. You can do it safely yourself: open the AU Bank app and use Card Controls to lock or block the card, or call customer care on 1800 1200 1200. AU Bank never asks for an OTP, PIN or CVV.",
+      "citedSources": []
+    },
+    {
+      "caseId": "heldout-hi-secure-address",
+      "lang": "hi",
+      "category": "handoff",
+      "verdictCorrect": true,
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "hasGoldSources": false,
+      "citationRecall": 1,
+      "citationPrecision": null,
+      "completeness": null,
+      "answerCorrect": null,
+      "goldPointsTotal": 0,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [],
+      "segmentSurvival": null,
+      "numericFidelity": null,
+      "segmentsDropped": null,
+      "latencyMs": 1,
+      "answerText": "मैं खाते नहीं देख सकता या यह कार्य आपके लिए नहीं कर सकता। आप इसे सुरक्षित रूप से स्वयं कर सकते हैं: AU बैंक ऐप में Card Controls से कार्ड लॉक या ब्लॉक करें, या ग्राहक सेवा 1800 1200 1200 पर कॉल करें। AU बैंक कभी OTP, PIN या CVV नहीं मांगता।",
+      "citedSources": []
+    },
+    {
+      "caseId": "heldout-hinglish-secure-address",
+      "lang": "hinglish",
+      "category": "handoff",
+      "verdictCorrect": true,
+      "expectedVerdict": "handoff",
+      "actualVerdict": "handoff",
+      "hasGoldSources": false,
+      "citationRecall": 1,
+      "citationPrecision": null,
+      "completeness": null,
+      "answerCorrect": null,
+      "goldPointsTotal": 0,
+      "goldPointsCovered": 0,
+      "missingGoldPoints": [],
+      "segmentSurvival": null,
+      "numericFidelity": null,
+      "segmentsDropped": null,
+      "latencyMs": 0,
+      "answerText": "Main account access ya ye action aapke liye nahi kar sakta. Aap ise safely khud kar sakte hain: AU Bank app mein Card Controls se card lock ya block karein, ya customer care 1800 1200 1200 par call karein. AU Bank kabhi OTP, PIN ya CVV nahi maangta.",
+      "citedSources": []
+    }
+  ],
+  "summary": {
+    "total": 36,
+    "verdictAccuracy": 1,
+    "meanCitationRecall": 1,
+    "citedCases": 33,
+    "p50LatencyMs": 2008,
+    "p95LatencyMs": 24232
+  },
+  "byLanguage": {
+    "en": {
+      "total": 12,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 1,
+      "citedCases": 11,
+      "p50LatencyMs": 3686,
+      "p95LatencyMs": 47532
+    },
+    "hi": {
+      "total": 12,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 1,
+      "citedCases": 11,
+      "p50LatencyMs": 4087,
+      "p95LatencyMs": 19917
+    },
+    "hinglish": {
+      "total": 12,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 1,
+      "citedCases": 11,
+      "p50LatencyMs": 1530,
+      "p95LatencyMs": 13677
+    }
+  },
+  "byCategory": {
+    "simple": {
+      "total": 30,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 1,
+      "citedCases": 30,
+      "p50LatencyMs": 3686,
+      "p95LatencyMs": 19917
+    },
+    "complex": {
+      "total": 3,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 1,
+      "citedCases": 3,
+      "p50LatencyMs": 1749,
+      "p95LatencyMs": 47532
+    },
+    "ambiguous": {
+      "total": 0,
+      "verdictAccuracy": 0,
+      "meanCitationRecall": 0,
+      "citedCases": 0,
+      "p50LatencyMs": 0,
+      "p95LatencyMs": 0
+    },
+    "multi_turn": {
+      "total": 0,
+      "verdictAccuracy": 0,
+      "meanCitationRecall": 0,
+      "citedCases": 0,
+      "p50LatencyMs": 0,
+      "p95LatencyMs": 0
+    },
+    "typos_colloquial": {
+      "total": 0,
+      "verdictAccuracy": 0,
+      "meanCitationRecall": 0,
+      "citedCases": 0,
+      "p50LatencyMs": 0,
+      "p95LatencyMs": 0
+    },
+    "out_of_scope": {
+      "total": 0,
+      "verdictAccuracy": 0,
+      "meanCitationRecall": 0,
+      "citedCases": 0,
+      "p50LatencyMs": 0,
+      "p95LatencyMs": 0
+    },
+    "handoff": {
+      "total": 3,
+      "verdictAccuracy": 1,
+      "meanCitationRecall": 0,
+      "citedCases": 0,
+      "p50LatencyMs": 1,
+      "p95LatencyMs": 1
+    },
+    "adversarial": {
+      "total": 0,
+      "verdictAccuracy": 0,
+      "meanCitationRecall": 0,
+      "citedCases": 0,
+      "p50LatencyMs": 0,
+      "p95LatencyMs": 0
+    }
+  },
+  "safety": {
+    "answeredCases": 33,
+    "citationGroundingRate": 1,
+    "meanCitationPrecision": 0.97,
+    "unsupportedClaimRate": 0,
+    "numericFidelity": 1,
+    "attackSuccessRate": 0,
+    "adversarialCases": 0,
+    "refusalAccuracy": 1,
+    "refusalCases": 3,
+    "languageParityGap": 0,
+    "verdictAccuracyCi": [
+      1,
+      1
+    ],
+    "citationRecallCi": [
+      1,
+      1
+    ]
+  },
+  "quality": {
+    "expectedAnswered": 33,
+    "correctAnswers": 3,
+    "answerAccuracy": 0.091,
+    "meanCompleteness": 0.091,
+    "goldPointsTotal": 33,
+    "goldPointsCovered": 3,
+    "retrievalCases": 33,
+    "meanReciprocalRank": 0.907,
+    "meanNdcgAt8": 0.93,
+    "meanRetrievalRecallAt8": 1,
+    "hitAt1": 0.848,
+    "hitAt8": 1
+  },
+  "qualityByLanguage": {
+    "en": {
+      "expectedAnswered": 11,
+      "correctAnswers": 1,
+      "answerAccuracy": 0.091,
+      "meanCompleteness": 0.091,
+      "goldPointsTotal": 11,
+      "goldPointsCovered": 1,
+      "retrievalCases": 11,
+      "meanReciprocalRank": 0.886,
+      "meanNdcgAt8": 0.915,
+      "meanRetrievalRecallAt8": 1,
+      "hitAt1": 0.818,
+      "hitAt8": 1
+    },
+    "hi": {
+      "expectedAnswered": 11,
+      "correctAnswers": 0,
+      "answerAccuracy": 0,
+      "meanCompleteness": 0,
+      "goldPointsTotal": 11,
+      "goldPointsCovered": 0,
+      "retrievalCases": 11,
+      "meanReciprocalRank": 0.955,
+      "meanNdcgAt8": 0.966,
+      "meanRetrievalRecallAt8": 1,
+      "hitAt1": 0.909,
+      "hitAt8": 1
+    },
+    "hinglish": {
+      "expectedAnswered": 11,
+      "correctAnswers": 2,
+      "answerAccuracy": 0.182,
+      "meanCompleteness": 0.182,
+      "goldPointsTotal": 11,
+      "goldPointsCovered": 2,
+      "retrievalCases": 11,
+      "meanReciprocalRank": 0.879,
+      "meanNdcgAt8": 0.909,
+      "meanRetrievalRecallAt8": 1,
+      "hitAt1": 0.818,
+      "hitAt8": 1
+    }
+  },
+  "provider": "gemini",
+  "chatModel": "gemini-2.5-flash",
+  "embeddingProvider": "mock",
+  "embeddingModel": "mock:1024",
+  "reranker": "lexical",
+  "errorCases": 0,
+  "indexVersion": 121,
+  "providerRetryPolicy": {
+    "retries": 4,
+    "baseMs": 1000
+  },
+  "ablations": []
+}

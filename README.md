@@ -52,8 +52,13 @@ This is no longer a shell. The current build runs a real pipeline end to end:
   lexical rubric, **100% retrieval Recall@8 / 0.937 nDCG@8**, and a seeded 95% bootstrap interval
   of **100–100%** for verdict accuracy. A separate 36-case
   multilingual holdout scored **36/36 verdicts** with **93.9% citation recall**; the original
-  12-case subset scored **12/12** with **83.3%**. See the
-  [per-language scores, quality aggregates, safety and ablations](./benchmarks/eval/sahaj-bench-v2.json).
+  12-case subset scored **12/12** with **83.3%**. A live Gemini 2.5 Flash run on that 36-case
+  holdout completed with **36/36 verdicts**, **100% citation recall**, **0 dropped segments**,
+  **100% numeric fidelity** and **0% unsupported claims**; its 9.1% lexical answer score is not
+  semantically comparable because the holdout gold points sit outside the rubric's concept
+  groups. See the
+  [per-language mock scores, quality aggregates, safety and ablations](./benchmarks/eval/sahaj-bench-v2.json)
+  and the [separate live Gemini holdout report](./benchmarks/eval/sahaj-live-gemini-heldout-v2.json).
 - **Incremental streaming** — the model writes newline-delimited segments; each one is verified
   before it is sent, so the first cited sentence arrives in tens of milliseconds instead of after
   the whole answer.
@@ -456,9 +461,14 @@ pnpm bench:live         # live chat provider on the 36-case holdout, with bounde
 stack, and retries transient provider errors four times with 1–8 s exponential backoff. It
 writes `benchmarks/eval/sahaj-live-gemini-heldout-v2.json` by default, carrying its own
 provider, model, timestamps and retry policy; it refuses to overwrite the mock baseline and
-exits 2 without a key. A run on 16 Dec 2026 did not complete because Gemini returned 503s
-and then a 429 quota error after retries, so no live holdout score is claimed. The separate
-`pnpm prove:gemini` live adapter spot check passed on that date.
+exits 2 without a key. On 16 Dec 2026 it completed the 36-case holdout after recovering from
+14 transient provider failures (11 503s, 3 429s) through bounded exponential-backoff
+retries: 36/36 verdicts,
+100% citation recall, 0 dropped segments, 100% numeric fidelity, 0% unsupported claims, and
+9.1% lexical answer correctness. The holdout gold points are mostly outside the rubric's
+concept groups, so Gemini's correct paraphrases mostly miss that lexical judge; the live run
+is kept in its own report and never mixed into the mock baseline. The separate
+`pnpm prove:gemini` live adapter spot check also passed on that date.
 
 Sahaj-Bench v2 has 15 cases per category per language, for 120 cases each in English,
 Hindi and Hinglish. Its eight categories cover simple, complex, ambiguous, multi-turn,
@@ -541,10 +551,14 @@ No gold answer point or rubric rule was changed.
 
 The 36.7% gold share is not a hallucination rate: the extractive mock cites more than one
 retrieved chunk per answer, while most cases carry one gold page, so extra real pages dilute it.
-On the unseen 36-case holdout, verdict accuracy is 36/36 and citation recall is 93.9% with a
-9.1 pp language gap; the original 12-case subset is 12/12 with 83.3% recall. The holdout gold
-points are mostly outside the rubric's listed concept groups, so its lexical answer-correctness
-score is not comparable to the 360-case score.
+On the unseen 36-case holdout, mock verdict accuracy is 36/36 and citation recall is 93.9%
+with a 9.1 pp language gap; the original 12-case subset is 12/12 with 83.3% recall. The
+holdout gold points are mostly outside the rubric's listed concept groups, so its lexical
+answer-correctness score is not comparable to the 360-case score. The live Gemini run scored
+36/36 verdicts, 100% citation recall, 0 dropped segments, 100% numeric fidelity and 0%
+unsupported claims on the same 36 cases, but only 3/33 lexical answer-correctness points;
+most of its answers are correct paraphrases that the fallback word-overlap rule cannot see.
+No gold answer point or rubric rule was changed to fit either run.
 
 Two of 180 answered cases remain uncredited, and both are visible rather than tuned away:
 `en-senior-fd` states "7.50% for 2 to 3 years" but the rubric requires the word "base" for the
@@ -1028,9 +1042,12 @@ Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7
   multi-region. The AWS/Bedrock adapters are interface stubs and are not deployed; the provided AWS
   sandbox is unused. Prometheus rules are committed and validated, but no Alertmanager/pager is
   configured, and the backup drill restores locally rather than to a second site.
-- Human-evaluation ratings are pending; no human κ or preference numbers are claimed. Live Gemini
-  holdout numbers are not claimed: a 16 Dec 2026 run with bounded retries stopped after Gemini
-  returned 503s and a 429 quota error, while the separate `pnpm prove:gemini` spot check passed.
+- Human-evaluation ratings are pending; no human κ or preference numbers are claimed. The live
+  Gemini 36-case holdout completed on 16 Dec 2026 with 36/36 verdicts, 100% citation recall,
+  0 dropped segments, 100% numeric fidelity and 0% unsupported claims, after recovering from
+  11 transient 503s and 3 429s. Its 9.1% automated answer correctness is a lexical-rubric
+  artifact on free-form paraphrases, not a semantic error rate; the mock baseline remains the
+  gating result.
 - Speech input/output uses the browser's Web Speech APIs; there is no server-side ASR/TTS, and
   browser support and Hinglish recognition accuracy vary.
 
