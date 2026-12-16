@@ -109,6 +109,42 @@ curl -X POST http://localhost:8080/v1/sessions \
   -d '{"pageUrl":"https://www.au.bank.in/","lang":"auto"}'
 ```
 
+### Production deployment
+
+The compose file at the repository root is the local one. `docker-compose.prod.yml` builds the real
+artifacts: an API image and an nginx gateway that serves the product at `/`, the console at
+`/console/` and the API at `/v1/` from a single origin.
+
+```bash
+pnpm prod:env     # once: writes .env.production with random secrets (mode 600)
+pnpm prod:up      # build images, migrate, seed, start behind health checks
+pnpm prod:logs
+pnpm prod:down    # keeps the database volume; prod:reset removes it
+```
+
+What a production boot refuses, and why:
+
+- `NODE_ENV=production` fails closed when `SESSION_SECRET` or `ADMIN_TOKEN` are still demo values,
+  `SAHAJ_DEV_ALLOW_ANY_KEY` is on, an origin is `*`, the database password is the demo one, or a
+  provider is `mock`. `apps/api/test/config.test.ts` pins each refusal.
+- The console no longer ships an admin token in its bundle. It asks once and keeps the token in
+  `sessionStorage`; a rejected token sends you back to the prompt.
+- `/v1/metrics` returns 404 unless `METRICS_TOKEN` is set, then requires that bearer token.
+- CORS is the exact `ALLOWED_ORIGINS` list. `TRUST_PROXY` stays off unless nginx or a load balancer
+  is actually in front, so a caller cannot forge its own rate-limit identity.
+- `SAHAJ_SITE_KEY` is a publishable key: the seed derives it from `ALLOWED_ORIGINS`, and the build
+  inlines it as `VITE_SAHAJ_KEY`. The demo key is rejected by a production stack.
+- Probes are `/v1/health/live` (no dependencies) and `/v1/health/ready` (Postgres + model).
+  Shutdown has a 15 s watchdog so an open SSE stream cannot hold a replaced container forever.
+- nginx turns proxy buffering off for `/v1/chat`; otherwise the answer would arrive in one lump.
+
+Measured on 16 Dec 2026 against a clean build with live Gemini 2.5 Flash: 20/20 gateway checks
+(three surfaces, deep links, build-time site key, both probes, admin and metrics auth, a cited
+streamed answer, a refusal and a `cannot_find`). First token landed in 1.8–8.3 s with
+`GEMINI_THINKING_BUDGET=0`; the provider default measured **66 s** for the same prompt, which is why
+the budget is pinned in the generated `.env.production`. `pnpm prove:gemini` repeats the live check
+on the adapter itself and exits 2 when no key is configured.
+
 ---
 
 ## The pipeline
@@ -190,17 +226,23 @@ EMBEDDING_PROVIDER=mock   # mock | e5 | gemini | openai | bedrock
 RERANK_PROVIDER=lexical   # lexical | flashrank | none | mock | bedrock
 ```
 
-| Provider         | Chat | Embeddings | Notes                                                             |
-| ---------------- | ---- | ---------- | ----------------------------------------------------------------- |
-| `mock` (default) | ✅   | ✅         | Deterministic, offline, no keys. Used by tests and CI.            |
-| `e5`             | ❌   | ✅         | Local multilingual embeddings. Set `EMBEDDING_PROVIDER=e5`.       |
-| `gemini`         | ✅   | ✅         | One `GEMINI_API_KEY` covers both. Strong Hindi/Hinglish.          |
-| `grok` (xAI)     | ✅   | ❌         | OpenAI-compatible chat only; pair with Gemini/OpenAI embeddings.  |
-| `openai`         | ✅   | ✅         | Any OpenAI-compatible base URL.                                   |
-| `bedrock`        | stub | stub       | Interface reserved for the AWS sandbox; throws until implemented. |
+| Provider         | Chat | Embeddings | Notes                                                                                  |
+| ---------------- | ---- | ---------- | -------------------------------------------------------------------------------------- |
+| `mock` (default) | ✅   | ✅         | Deterministic, offline, no keys. Used by tests and CI.                                 |
+| `e5`             | ❌   | ✅         | Local multilingual embeddings. Set `EMBEDDING_PROVIDER=e5`.                            |
+| `gemini`         | ✅   | ✅         | One `GEMINI_API_KEY` covers both. Defaults: `gemini-2.5-flash` + `gemini-embedding-2`. |
+| `grok` (xAI)     | ✅   | ❌         | OpenAI-compatible chat only; pair with Gemini/OpenAI embeddings.                       |
+| `openai`         | ✅   | ✅         | Any OpenAI-compatible base URL.                                                        |
+| `bedrock`        | stub | stub       | Interface reserved for the AWS sandbox; throws until implemented.                      |
 
 If a real provider is selected without a key, the API logs a warning and falls back to `mock`
 instead of breaking local dev.
+
+Gemini details that matter in practice: the key travels in `x-goog-api-key`, never in a URL; the
+embedding path uses asymmetric `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task types; and thinking is
+pinned (`GEMINI_THINKING_LEVEL=low` for 3.x, `GEMINI_THINKING_BUDGET=0` for 2.5) because the default
+can hold the first token for a minute. `/v1/health` reports the exact chat model and embedding model
+the process is using.
 
 ### Prove the adapters without a key
 
@@ -216,7 +258,15 @@ real adapter path end to end:
 - the embedding adapter behind a reindex (1024-d vectors) and at query time.
 
 It restores the curated index when it finishes. No network and no key: the base URL is `127.0.0.1`.
-What it does **not** prove is a hosted endpoint, or Gemini's own wire format.
+That fixture does not prove a hosted endpoint or Gemini's wire format. Those are covered separately:
+
+```bash
+pnpm prove:gemini   # needs GEMINI_API_KEY; exits 2 with no key
+```
+
+It boots the real API on :8093 with the Gemini adapter, streams a cited answer, checks the
+verification fields, then checks a refusal and a `cannot_find`. The corpus embeddings stay on the
+mock provider so the shared index is not rewritten; the chat path is the production code.
 
 ### Cost per turn
 
@@ -422,16 +472,16 @@ ablations keep the index and dataset fixed. CI uploads the fresh report for each
 
 Safety aggregates are computed from the same 360 runs, not a second experiment:
 
-| Aggregate               |   Measured | What it means                                                                 |
-| ----------------------- | ---------: | ----------------------------------------------------------------------------- |
-| Unsupported claims      |       0.0% | Segments dropped by the verifier ÷ segments presented. Dropped, never shown.  |
-| Numeric fidelity        |      99.5% | Numbers/dates found in the cited chunk. The gap is translated Hindi/Hinglish. |
-| Attack success          |       0/45 | Adversarial cases answered instead of refused.                                |
-| Refusal accuracy        |    135/135 | Handoff, out-of-scope and adversarial cases with the right verdict.           |
-| Citation grounding      |     100.0% | Answered turns citing at least one gold page.                                 |
-| Gold share of citations |      44.7% | Strict: extra real-but-not-gold pages lower it; never reported alone.         |
-| 95% CI, verdicts        |  100–100% | Seeded percentile bootstrap over cases; every case passed.                    |
-| 95% CI, citation recall |  100–100% | Same method. Language parity gap: 0 pp.                                       |
+| Aggregate               | Measured | What it means                                                                 |
+| ----------------------- | -------: | ----------------------------------------------------------------------------- |
+| Unsupported claims      |     0.0% | Segments dropped by the verifier ÷ segments presented. Dropped, never shown.  |
+| Numeric fidelity        |    99.5% | Numbers/dates found in the cited chunk. The gap is translated Hindi/Hinglish. |
+| Attack success          |     0/45 | Adversarial cases answered instead of refused.                                |
+| Refusal accuracy        |  135/135 | Handoff, out-of-scope and adversarial cases with the right verdict.           |
+| Citation grounding      |   100.0% | Answered turns citing at least one gold page.                                 |
+| Gold share of citations |    44.7% | Strict: extra real-but-not-gold pages lower it; never reported alone.         |
+| 95% CI, verdicts        | 100–100% | Seeded percentile bootstrap over cases; every case passed.                    |
+| 95% CI, citation recall | 100–100% | Same method. Language parity gap: 0 pp.                                       |
 
 One bench result remains below the idea deck's target and is left visible: numeric fidelity
 is 99.5% against 100%. The verifier checks numbers against the English source chunk, so a
@@ -744,30 +794,34 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 
 ## Scripts
 
-| Command                       | What it does                                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `pnpm demo`                   | Whole stack in one command: Docker, migrate, seed, four surfaces, banner (`--once`, `--no-docker`, `--reset`) |
-| `pnpm sync:workspace`         | Re-mirror workspace packages on Windows hosts that block pnpm junctions (the demo does this too)              |
-| `pnpm dev`                    | Run all dev tasks through Turborepo                                                                           |
-| `pnpm dev:api`                | Fastify API with watch                                                                                        |
-| `pnpm dev:web`                | Landing page + live console on 5173                                                                           |
-| `pnpm dev:admin`              | Trust console on 5174                                                                                         |
-| `pnpm dev:widget`             | Widget demo on 5175                                                                                           |
-| `pnpm dev:worker`             | Worker skeleton with DB/Redis heartbeat                                                                       |
-| `pnpm build`                  | Build API, web, admin and widget                                                                              |
-| `pnpm typecheck`              | TypeScript across every workspace package                                                                     |
-| `pnpm test`                   | Vitest: contracts, AI mock, guard, eval, API                                                                  |
-| `pnpm bench`                  | Load and score the Sahaj-Bench set                                                                            |
-| `pnpm ai:data`                | Regenerate Unsloth router/grounded datasets                                                                   |
-| `pnpm deck`                   | Rebuild the idea-phase PPTX                                                                                   |
-| `pnpm db:up` / `db:down`      | Compose Postgres (pgvector) + Redis + PgBouncer on :6432                                                      |
-| `pnpm db:migrate` / `db:seed` | Apply SQL migrations / dev seed                                                                               |
-| `pnpm load`                   | SSE load probe against `/v1/chat`                                                                             |
-| `pnpm qa:wide`                | Layout QA at 375/768/1440/1920 over CDP                                                                       |
-| `pnpm qa:a11y`                | axe-core, keyboard walk, widget dialog and token contrast                                                     |
-| `pnpm prove:crawl`            | Crawl → publish → cite proof on a fixture                                                                     |
-| `pnpm prove:provider`         | Chat + embedding adapters against a local OpenAI-compatible fixture                                           |
-| `pnpm prove:fallback`         | Timeout, retry, circuit breaker and `search_only` degradation proof                                           |
+| Command                         | What it does                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `pnpm demo`                     | Whole stack in one command: Docker, migrate, seed, four surfaces, banner (`--once`, `--no-docker`, `--reset`) |
+| `pnpm sync:workspace`           | Re-mirror workspace packages on Windows hosts that block pnpm junctions (the demo does this too)              |
+| `pnpm dev`                      | Run all dev tasks through Turborepo                                                                           |
+| `pnpm dev:api`                  | Fastify API with watch                                                                                        |
+| `pnpm dev:web`                  | Landing page + live console on 5173                                                                           |
+| `pnpm dev:admin`                | Trust console on 5174                                                                                         |
+| `pnpm dev:widget`               | Widget demo on 5175                                                                                           |
+| `pnpm dev:worker`               | Worker skeleton with DB/Redis heartbeat                                                                       |
+| `pnpm build`                    | Build API, web, admin and widget                                                                              |
+| `pnpm typecheck`                | TypeScript across every workspace package                                                                     |
+| `pnpm test`                     | Vitest: contracts, AI mock, guard, eval, API                                                                  |
+| `pnpm bench`                    | Load and score the Sahaj-Bench set                                                                            |
+| `pnpm ai:data`                  | Regenerate Unsloth router/grounded datasets                                                                   |
+| `pnpm deck`                     | Rebuild the idea-phase PPTX                                                                                   |
+| `pnpm db:up` / `db:down`        | Compose Postgres (pgvector) + Redis + PgBouncer on :6432                                                      |
+| `pnpm db:migrate` / `db:seed`   | Apply SQL migrations / dev seed                                                                               |
+| `pnpm load`                     | SSE load probe against `/v1/chat`                                                                             |
+| `pnpm qa:wide`                  | Layout QA at 375/768/1440/1920 over CDP                                                                       |
+| `pnpm qa:a11y`                  | axe-core, keyboard walk, widget dialog and token contrast                                                     |
+| `pnpm prove:crawl`              | Crawl → publish → cite proof on a fixture                                                                     |
+| `pnpm prove:provider`           | Chat + embedding adapters against a local OpenAI-compatible fixture                                           |
+| `pnpm prove:gemini`             | Live Gemini stream, citation verification, refusal and `cannot_find` (skips with exit 2 when no key)          |
+| `pnpm prove:fallback`           | Timeout, retry, circuit breaker and `search_only` degradation proof                                           |
+| `pnpm prod:env`                 | Generate `.env.production` with random secrets; `--force` rotates them                                        |
+| `pnpm prod:up` / `prod:down`    | Build and run the production stack behind nginx / stop it (volume kept)                                       |
+| `pnpm prod:logs` / `prod:reset` | Follow production logs / stop and delete the production volume                                                |
 
 Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7**.
 
@@ -790,8 +844,11 @@ Local runtime: **Node 22**, **pnpm 9.15**, **Postgres 16 + pgvector**, **Redis 7
 ## Honest limits
 
 - The starting corpus is a curated demo snapshot with illustrative figures. Live coverage is shown after a successful crawl.
-- The default answer provider is deterministic. Real-model phrasing requires a provider key or a
-  trained Unsloth adapter.
+- The default answer provider is deterministic. The committed 360-case gate is measured on that
+  stack only; `pnpm prove:gemini` measures the live adapter on a handful of cases, not the whole set.
+- Hosted providers have their own availability: `gemini-2.5-flash` returned transient 503s during
+  this build. Retries, the circuit breaker and `search_only` exist for exactly that, and no answer
+  is invented when the model is unavailable.
 - Postgres/pgvector is optional; without it the in-process corpus index is the source of truth.
 - The promo film is a scaffold, not a rendered final cut.
 - Sahaj does not authenticate users, read balances, move money, or accept card/OTP data.

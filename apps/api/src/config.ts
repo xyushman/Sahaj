@@ -18,6 +18,8 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(8080),
   HOST: z.string().default("0.0.0.0"),
   LOG_LEVEL: z.string().default("info"),
+  /** Behind nginx/ALB, take the client IP from X-Forwarded-For for rate limits. */
+  TRUST_PROXY: booleanish(false),
 
   DATABASE_URL: z.string().default("postgres://sahaj:sahaj@localhost:5432/sahaj"),
   /** Per-process client pool. Keep it small when a pooler fronts Postgres. */
@@ -27,6 +29,8 @@ const EnvSchema = z.object({
   SAHAJ_DEV_ALLOW_ANY_KEY: booleanish(true),
   SESSION_SECRET: z.string().default("dev-only-change-me"),
   ADMIN_TOKEN: z.string().default("dev-admin-token"),
+  /** Bearer token for /v1/metrics in production. Unset means not published. */
+  METRICS_TOKEN: z.string().optional(),
   /**
    * Hosts whose pages may be cited or linked in an answer. The demo's official
    * site is AU's; a bank running its own deployment sets its own domain. Every
@@ -46,8 +50,12 @@ const EnvSchema = z.object({
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1024),
 
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_CHAT_MODEL: z.string().default("gemini-2.0-flash"),
-  GEMINI_EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
+  GEMINI_CHAT_MODEL: z.string().default("gemini-2.5-flash"),
+  GEMINI_EMBEDDING_MODEL: z.string().default("gemini-embedding-2"),
+  /** Gemini 3.x reasoning level. Defaults to "low" for gemini-3 models. */
+  GEMINI_THINKING_LEVEL: z.enum(["low", "high"]).optional(),
+  /** Gemini 2.5 reasoning budget; 0 disables thinking. */
+  GEMINI_THINKING_BUDGET: z.coerce.number().int().min(0).optional(),
 
   XAI_API_KEY: z.string().optional(),
   XAI_BASE_URL: z.string().default("https://api.x.ai/v1"),
@@ -67,8 +75,8 @@ const EnvSchema = z.object({
   UNSLOTH_JSON_SCHEMA: booleanish(false),
 
   /** Hard per-call deadlines. A slow model must degrade, not hold a request open. */
-  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(12_000),
-  EMBEDDING_TIMEOUT_MS: z.coerce.number().int().positive().default(8_000),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
+  EMBEDDING_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   /** Extra attempts after the first failure, each with jittered backoff. */
   LLM_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
   /** Consecutive failures that open the circuit. */
@@ -88,6 +96,10 @@ const EnvSchema = z.object({
   RATE_LIMIT_ENABLED: booleanish(true),
   RATE_LIMIT_PER_SESSION_PER_MIN: z.coerce.number().int().positive().default(15),
   RATE_LIMIT_PER_IP_PER_MIN: z.coerce.number().int().positive().default(60),
+  /** Session minting is cheap but unlimited minting is not. */
+  RATE_LIMIT_SESSIONS_PER_IP_PER_MIN: z.coerce.number().int().positive().default(30),
+  /** Search embeds the query, so it costs money too. */
+  RATE_LIMIT_SEARCH_PER_IP_PER_MIN: z.coerce.number().int().positive().default(40),
   ANSWER_CACHE_ENABLED: booleanish(true),
   ANSWER_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
   RETRIEVAL_TOP_K: z.coerce.number().int().positive().default(6),
@@ -96,6 +108,69 @@ const EnvSchema = z.object({
 });
 
 export const env = EnvSchema.parse(process.env);
+
+const DEV_SESSION_SECRET = "dev-only-change-me";
+const DEV_ADMIN_TOKEN = "dev-admin-token";
+
+/**
+ * Production must fail closed on the values that are safe only on a laptop.
+ * These are boot errors, not warnings: a deploy that quietly runs with the
+ * demo admin token or the all-keys-accepted switch is worse than no deploy.
+ */
+function productionProblems(value: z.infer<typeof EnvSchema>): string[] {
+  if (value.NODE_ENV !== "production") return [];
+  const problems: string[] = [];
+
+  if (value.SESSION_SECRET === DEV_SESSION_SECRET || value.SESSION_SECRET.length < 32) {
+    problems.push("SESSION_SECRET must be a random value of at least 32 characters");
+  }
+  if (value.ADMIN_TOKEN === DEV_ADMIN_TOKEN || value.ADMIN_TOKEN.length < 24) {
+    problems.push("ADMIN_TOKEN must be a random value of at least 24 characters");
+  }
+  if (value.SAHAJ_DEV_ALLOW_ANY_KEY) {
+    problems.push("SAHAJ_DEV_ALLOW_ANY_KEY must be false");
+  }
+  const origins = value.ALLOWED_ORIGINS.split(",").map((origin) => origin.trim());
+  if (origins.length === 0 || origins.some((origin) => !origin || origin === "*")) {
+    problems.push("ALLOWED_ORIGINS must name the exact product origins, not *");
+  }
+  try {
+    const url = new URL(value.DATABASE_URL);
+    if (url.username === "sahaj" && url.password === "sahaj") {
+      problems.push("DATABASE_URL still carries the demo database password");
+    }
+  } catch {
+    problems.push("DATABASE_URL is not a valid connection URL");
+  }
+  if (value.CHAT_PROVIDER === "gemini" && !value.GEMINI_API_KEY) {
+    problems.push("CHAT_PROVIDER=gemini needs GEMINI_API_KEY");
+  }
+  if (value.EMBEDDING_PROVIDER === "gemini" && !value.GEMINI_API_KEY) {
+    problems.push("EMBEDDING_PROVIDER=gemini needs GEMINI_API_KEY");
+  }
+  if (value.CHAT_PROVIDER === "openai" && !value.OPENAI_API_KEY) {
+    problems.push("CHAT_PROVIDER=openai needs OPENAI_API_KEY");
+  }
+  if (value.EMBEDDING_PROVIDER === "openai" && !value.OPENAI_API_KEY) {
+    problems.push("EMBEDDING_PROVIDER=openai needs OPENAI_API_KEY");
+  }
+  if (value.CHAT_PROVIDER === "grok" && !value.XAI_API_KEY) {
+    problems.push("CHAT_PROVIDER=grok needs XAI_API_KEY");
+  }
+  if (value.CHAT_PROVIDER === "mock" || value.EMBEDDING_PROVIDER === "mock") {
+    problems.push("mock providers produce synthetic answers and cannot back production");
+  }
+  return problems;
+}
+
+const configProblems = productionProblems(env);
+if (configProblems.length > 0) {
+  throw new Error(
+    `Refusing to start with NODE_ENV=production:\n${configProblems
+      .map((problem) => `  - ${problem}`)
+      .join("\n")}`,
+  );
+}
 
 export const allowedOrigins = env.ALLOWED_ORIGINS.split(",")
   .map((origin) => origin.trim())
@@ -120,6 +195,8 @@ export const aiConfig: AiConfig = {
   geminiApiKey: env.GEMINI_API_KEY,
   geminiChatModel: env.GEMINI_CHAT_MODEL,
   geminiEmbeddingModel: env.GEMINI_EMBEDDING_MODEL,
+  geminiThinkingLevel: env.GEMINI_THINKING_LEVEL,
+  geminiThinkingBudget: env.GEMINI_THINKING_BUDGET,
   xaiApiKey: env.XAI_API_KEY,
   xaiBaseUrl: env.XAI_BASE_URL,
   xaiChatModel: env.XAI_CHAT_MODEL,

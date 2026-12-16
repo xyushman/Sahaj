@@ -28,12 +28,16 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
+  AdminAuthError,
+  clearAdminToken,
   getGaps,
   getLatestEval,
   getOverview,
   getRouting,
+  hasAdminToken,
   reindex,
   runBenchmark,
+  setAdminToken,
   type EvalReport,
   type EvalSummary,
   type Gap,
@@ -79,6 +83,7 @@ export function App(): ReactElement {
   const [gaps, setGaps] = useState<Gap[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [needsToken, setNeedsToken] = useState(() => !hasAdminToken());
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setRefreshing(true);
@@ -89,6 +94,13 @@ export function App(): ReactElement {
       if (latest?.report) setEvalReport(latest.report);
       setError(null);
     } catch (cause) {
+      if (cause instanceof AdminAuthError) {
+        clearAdminToken();
+        setOverview(null);
+        setNeedsToken(true);
+        setError(null);
+        return;
+      }
       setError(messageOf(cause));
     } finally {
       if (!quiet) setRefreshing(false);
@@ -100,14 +112,15 @@ export function App(): ReactElement {
   }, [load]);
 
   useEffect(() => {
+    if (needsToken) return;
     void load();
-  }, [load]);
+  }, [load, needsToken]);
 
   useEffect(() => {
-    if (tab !== "overview") return;
+    if (tab !== "overview" || needsToken) return;
     const timer = window.setInterval(() => void load(true), 15_000);
     return () => window.clearInterval(timer);
-  }, [tab, load]);
+  }, [tab, load, needsToken]);
 
   useEffect(() => {
     if (tab !== "gaps") return;
@@ -117,6 +130,17 @@ export function App(): ReactElement {
   }, [tab]);
 
   const active = TABS.find((entry) => entry.id === tab) ?? TABS[0]!;
+
+  if (needsToken) {
+    return (
+      <AdminLogin
+        onToken={(token) => {
+          setAdminToken(token);
+          setNeedsToken(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="admin">
@@ -1211,6 +1235,44 @@ function since(iso: string): string {
   if (minutes < 1) return "just started";
   if (minutes < 60) return `up ${minutes}m`;
   return `up ${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+}
+
+function AdminLogin({ onToken }: { onToken: (token: string) => void }): ReactElement {
+  const [value, setValue] = useState("");
+  return (
+    <main className="login">
+      <form
+        className="login__card"
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          const token = value.trim();
+          if (token) onToken(token);
+        }}
+      >
+        <p className="eyebrow">Sahaj operations</p>
+        <h1>Console access</h1>
+        <p className="login__lede">
+          This console reads live telemetry and can rebuild the index. Enter the admin token issued
+          with this deployment; it is kept for this browser session only.
+        </p>
+        <label htmlFor="admin-token">Admin token</label>
+        <input
+          id="admin-token"
+          type="password"
+          value={value}
+          autoComplete="current-password"
+          autoFocus
+          placeholder="Paste the admin token"
+          onChange={(event) => setValue(event.target.value)}
+        />
+        <button type="submit" disabled={value.trim().length === 0}>
+          <ShieldCheck size={15} />
+          Unlock console
+        </button>
+        <p className="login__foot">A wrong token is rejected by the API; nothing is stored long-term.</p>
+      </form>
+    </main>
+  );
 }
 
 function shortDate(iso: string): string {

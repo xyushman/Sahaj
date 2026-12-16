@@ -15,6 +15,13 @@ import type {
 export const API_BASE = import.meta.env.VITE_API_BASE ?? "";
 
 /**
+ * The public site key this deployment was built for. It is a publishable
+ * identifier, not a secret: it scopes sessions to a set of allowed origins.
+ * The demo fallback only works where SAHAJ_DEV_ALLOW_ANY_KEY is on.
+ */
+export const SITE_KEY = (import.meta.env.VITE_SAHAJ_KEY as string | undefined) ?? "demo-key";
+
+/**
  * The two other surfaces of the same build. Both are separate dev servers, so
  * they open in a new tab rather than inside the product router.
  */
@@ -54,7 +61,7 @@ export async function createSession(lang: "auto" | "en" | "hi" = "auto"): Promis
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-sahaj-key": "demo-key",
+      "x-sahaj-key": SITE_KEY,
     },
     body: JSON.stringify({ lang, pageUrl: window.location.href }),
   });
@@ -76,7 +83,7 @@ export async function streamChat(
       "content-type": "application/json",
       accept: "text/event-stream",
       "x-session-token": session.token,
-      "x-sahaj-key": "demo-key",
+      "x-sahaj-key": SITE_KEY,
     },
     body: JSON.stringify(request),
   });
@@ -126,7 +133,7 @@ export async function chatOnce(
     headers: {
       "content-type": "application/json",
       "x-session-token": session.token,
-      "x-sahaj-key": "demo-key",
+      "x-sahaj-key": SITE_KEY,
     },
     body: JSON.stringify(request),
   });

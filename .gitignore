@@ -14,6 +14,8 @@ var/
 .env
 .env.local
 .env.*.local
+.env.production
+.env.production.*
 
 # tooling
 .DS_Store

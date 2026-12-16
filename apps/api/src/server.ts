@@ -23,6 +23,10 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
   const app = Fastify({
     logger: options.logger ? { level: env.LOG_LEVEL } : false,
     bodyLimit: 64 * 1024,
+    // Only trust forwarding headers when the deploy says a proxy sits in front;
+    // otherwise a caller could forge its own rate-limit identity.
+    trustProxy: env.TRUST_PROXY,
+    requestTimeout: 60_000,
     genReqId: (req) => {
       const incoming = req.headers["x-request-id"];
       return typeof incoming === "string" && incoming.length > 0 ? incoming : randomUUID();
@@ -36,6 +40,7 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
       "content-type",
       "accept",
       "authorization",
+      "x-admin-token",
       "x-request-id",
       "x-sahaj-key",
       "x-session-token",
@@ -46,6 +51,10 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
 
   app.addHook("onSend", async (req, reply) => {
     reply.header("x-request-id", req.id);
+    reply.header("x-content-type-options", "nosniff");
+    reply.header("referrer-policy", "strict-origin-when-cross-origin");
+    reply.header("x-frame-options", "DENY");
+    reply.header("permissions-policy", "camera=(), microphone=(), geolocation=()");
   });
 
   app.setErrorHandler((error, req, reply) => {

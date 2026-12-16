@@ -21,7 +21,7 @@ const REPO = "https://github.com/xyushman/Sahaj";
 const CONTRACT = `${REPO}/blob/main/.context/api-contract.md`;
 
 export function DevelopersPage(): ReactNode {
-  const base = API_BASE || "http://localhost:8080";
+  const base = API_BASE || (typeof window === "undefined" ? "" : window.location.origin);
 
   return (
     <div className="page">

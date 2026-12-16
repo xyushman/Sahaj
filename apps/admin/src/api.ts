@@ -1,8 +1,41 @@
 import type { Intent, Lang } from "@sahaj/types";
 
-const TOKEN = (import.meta.env.VITE_ADMIN_TOKEN as string | undefined) ?? "dev-admin-token";
+const TOKEN_KEY = "sahaj.admin.token";
+
+/**
+ * The admin token is entered at runtime and kept in session storage. A token
+ * baked into the bundle is readable by anyone who can fetch the bundle, which
+ * makes it a password printed on the door.
+ */
+export function getAdminToken(): string {
+  const stored = sessionStorage.getItem(TOKEN_KEY);
+  if (stored) return stored;
+  const built = import.meta.env.VITE_ADMIN_TOKEN as string | undefined;
+  if (built) return built;
+  return import.meta.env.DEV ? "dev-admin-token" : "";
+}
+
+export function hasAdminToken(): boolean {
+  return getAdminToken().length > 0;
+}
+
+export function setAdminToken(token: string): void {
+  sessionStorage.setItem(TOKEN_KEY, token.trim());
+}
+
+export function clearAdminToken(): void {
+  sessionStorage.removeItem(TOKEN_KEY);
+}
+
+export class AdminAuthError extends Error {
+  constructor() {
+    super("The operations console needs a valid admin token.");
+    this.name = "AdminAuthError";
+  }
+}
+
 export const WEB_URL =
-  (import.meta.env.VITE_WEB_URL as string | undefined) ?? "http://localhost:5173";
+  (import.meta.env.VITE_WEB_URL as string | undefined) ?? (import.meta.env.DEV ? "http://localhost:5173" : "/");
 
 export interface CorpusSource {
   id: string;
@@ -155,11 +188,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: {
       accept: "application/json",
-      "x-admin-token": TOKEN,
+      "x-admin-token": getAdminToken(),
       ...(init?.body ? { "content-type": "application/json" } : {}),
       ...(init?.headers ?? {}),
     },
   });
+  if (res.status === 401 || res.status === 403) {
+    throw new AdminAuthError();
+  }
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     throw new Error(

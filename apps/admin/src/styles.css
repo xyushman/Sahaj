@@ -8,7 +8,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("/fonts/panchang-500.woff2") format("woff2");
+  src: url("../fonts/panchang-500.woff2") format("woff2");
 }
 
 @font-face {
@@ -16,7 +16,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("/fonts/panchang-600.woff2") format("woff2");
+  src: url("../fonts/panchang-600.woff2") format("woff2");
 }
 
 :root {
@@ -1424,4 +1424,100 @@ td.num {
   .bar {
     grid-template-columns: 84px minmax(0, 1fr) 28px;
   }
+}
+
+/* -- Admin entry ---------------------------------------------------------- */
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(210, 31, 38, 0.05), transparent 42%),
+    var(--bg);
+}
+
+.login__card {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 10px;
+  padding: 36px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(20, 23, 28, 0.07);
+}
+
+.login__card h1 {
+  margin: 0;
+  font-family: "Panchang", var(--display, sans-serif);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.login__lede,
+.login__foot {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.login__foot {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.login__card label {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.login__card input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.login__card input:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+  border-color: var(--red);
+}
+
+.login__card button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login__card button:hover:not(:disabled) {
+  background: var(--red-dark);
+}
+
+.login__card button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

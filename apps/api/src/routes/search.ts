@@ -10,9 +10,21 @@ import { getIndexContext } from "../db";
 import { parseOrThrow } from "../lib/validate";
 import { retrieve, searchOfficial } from "../services/retrieval";
 import { detectLang } from "../services/language";
+import { consumeRateLimit } from "../services/rate-limit";
+import { env } from "../config";
+import { AppError } from "../lib/errors";
 
 export async function searchRoutes(app: FastifyInstance): Promise<void> {
-  app.get("/v1/search", async (req) => {
+  app.get("/v1/search", async (req, reply) => {
+    const limit = await consumeRateLimit(
+      `rl:search:${req.ip}`,
+      env.RATE_LIMIT_SEARCH_PER_IP_PER_MIN,
+    );
+    if (!limit.allowed) {
+      reply.header("retry-after", String(limit.retryAfterSeconds));
+      throw new AppError(429, "RATE_LIMITED", "Too many searches. Please wait a moment.");
+    }
+
     const query = parseOrThrow(SearchQuerySchema, req.query);
     const { version: indexVersion, published } = await getIndexContext();
     const lang = detectLang(query.q);

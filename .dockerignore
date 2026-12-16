@@ -1,0 +1,16 @@
+.git
+.github
+.turbo
+node_modules
+**/node_modules
+**/dist
+deck/render
+benchmarks/qa
+benchmarks/load
+benchmarks/eval/*.pptx
+.env
+.env.*
+!.env.example
+promo/node_modules
+var
+*.log

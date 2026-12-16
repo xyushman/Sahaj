@@ -30,6 +30,29 @@ try {
     }
   }
 
+  // A deployment must not run on the demo key. When SAHAJ_SITE_KEY is set, mint
+  // it with the exact origins the deploy lists; the seed stays idempotent.
+  const siteKey = process.env.SAHAJ_SITE_KEY?.trim();
+  if (siteKey) {
+    const origins = (process.env.ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean);
+    if (origins.length === 0) {
+      throw new Error("SAHAJ_SITE_KEY is set but ALLOWED_ORIGINS is empty");
+    }
+    await client.query(
+      `INSERT INTO site_keys (key_hash, name, allowed_origins, config_version_id)
+       SELECT encode(digest($1, 'sha256'), 'hex'), $2, $3, id
+       FROM config_versions
+       WHERE version = 1
+       ON CONFLICT (key_hash) DO UPDATE
+       SET name = EXCLUDED.name, allowed_origins = EXCLUDED.allowed_origins`,
+      [siteKey, "Deployment key", origins],
+    );
+    console.log("✓ deployment site key synced");
+  }
+
   console.log("Seed complete.");
 } finally {
   await client.end();
