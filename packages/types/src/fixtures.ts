@@ -97,7 +97,7 @@ export const DEMO_WIDGET_CONFIG: WidgetConfig = {
     launcher: "bubble",
   },
   languages: ["en", "hi", "hinglish"],
-  voice: { input: true, output: false },
+  voice: { input: true, output: true },
   suggestedQuestions: {
     en: [
       "Which savings account suits me?",

@@ -22,6 +22,8 @@ import {
   ShieldCheck,
   ThumbsDown,
   ThumbsUp,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import type {
@@ -107,11 +109,14 @@ export function Console({
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const voiceModeRef = useRef<"text" | "voice">("text");
   const sentSeed = useRef<number | null>(null);
 
   useEffect(() => {
@@ -142,6 +147,11 @@ export function Console({
     return () => {
       cancelled = true;
       abortRef.current?.abort();
+      recognitionRef.current?.stop();
+      recognitionRef.current = null;
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
     };
   }, []);
 
@@ -166,13 +176,30 @@ export function Console({
     );
   }, []);
 
+  const stopVoice = useCallback(() => {
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    setListening(false);
+    recognition?.stop();
+  }, []);
+
+  const stopSpeaking = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingId(null);
+  }, []);
+
   const send = useCallback(
-    async (raw: string, requestedLang: Lang = lang) => {
+    async (raw: string, requestedLang: Lang = lang, inputMode: "text" | "voice" = "text") => {
       const text = raw.trim();
       if (text.length === 0 || busy) return;
 
       setNotice(null);
       setVoiceError(null);
+      stopVoice();
+      stopSpeaking();
+      voiceModeRef.current = "text";
       setInput("");
       setBusy(true);
       const userMessage: ChatMessage = {
@@ -237,7 +264,7 @@ export function Console({
             {
               sessionId: session.sessionId,
               message: text,
-              inputMode: "text",
+              inputMode,
               lang: preferredRequestLang(requestedLang),
             },
             {
@@ -345,7 +372,7 @@ export function Console({
       }
     },
     // `busy` is intentionally included: it prevents double-send while streaming.
-    [busy, lang, mode, onRecord, patch, session, variant],
+    [busy, lang, mode, onRecord, patch, session, stopSpeaking, stopVoice, variant],
   );
 
   useEffect(() => {
@@ -362,9 +389,13 @@ export function Console({
 
   const reset = useCallback(async () => {
     abortRef.current?.abort();
+    stopVoice();
+    stopSpeaking();
+    voiceModeRef.current = "text";
     setMessages([]);
     setInput("");
     setNotice(null);
+    setVoiceError(null);
     setBusy(false);
     if (mode === "live") {
       try {
@@ -374,7 +405,7 @@ export function Console({
         setMode("demo");
       }
     }
-  }, [lang, mode]);
+  }, [lang, mode, stopSpeaking, stopVoice]);
 
   const lastAssistant = useMemo(
     () =>
@@ -384,12 +415,22 @@ export function Console({
     [messages],
   );
 
+  const submitInput = () => {
+    const mode = voiceModeRef.current;
+    void send(input, lang, mode);
+  };
+
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    void send(input);
+    submitInput();
   };
 
   const startVoice = () => {
+    if (listening) {
+      stopVoice();
+      return;
+    }
+
     const SpeechRecognitionCtor =
       (window as unknown as { SpeechRecognition?: SpeechRecognitionLikeConstructor })
         .SpeechRecognition ??
@@ -397,34 +438,91 @@ export function Console({
         .webkitSpeechRecognition;
 
     if (!SpeechRecognitionCtor) {
-      setVoiceError("This browser does not expose the Web Speech API. Chrome and Edge do.");
+      setVoiceError(
+        "This browser does not expose the Web Speech API. Chrome and Edge do; you can still type.",
+      );
       return;
     }
 
+    stopSpeaking();
     const recognition = new SpeechRecognitionCtor();
     recognition.lang = lang === "hi" ? "hi-IN" : "en-IN";
     recognition.interimResults = true;
     recognition.continuous = false;
 
     recognition.onresult = (event) => {
+      if (recognitionRef.current !== recognition) return;
       const transcript = Array.from(event.results)
         .map((result) => result[0]?.transcript ?? "")
-        .join(" ");
+        .join(" ")
+        .trim();
       setInput(transcript);
+      if (transcript) voiceModeRef.current = "voice";
       textareaRef.current?.focus();
     };
     recognition.onerror = (event) => {
+      if (recognitionRef.current !== recognition) return;
       setListening(false);
+      const code = event.error;
       setVoiceError(
-        event.error === "not-allowed"
+        code === "not-allowed" || code === "service-not-allowed"
           ? "Microphone permission was denied. Allow it or type instead."
-          : `Voice input stopped (${event.error}). You can type instead.`,
+          : code === "no-speech"
+            ? "No speech heard. Try again or type instead."
+            : `Voice input stopped (${code}). You can type instead.`,
       );
     };
-    recognition.onend = () => setListening(false);
-    recognition.start();
-    setListening(true);
+    recognition.onend = () => {
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
+      setListening(false);
+    };
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setListening(true);
+      setVoiceError(null);
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+      setVoiceError("Voice input could not start. Type instead.");
+    }
+  };
+
+  const speak = (message: ChatMessage) => {
+    if (
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window) ||
+      typeof SpeechSynthesisUtterance === "undefined"
+    ) {
+      setVoiceError("This browser does not support speech output. Chrome, Edge and Safari do.");
+      return;
+    }
+    if (speakingId === message.id) {
+      stopSpeaking();
+      return;
+    }
+    const text = message.text.trim();
+    if (!text) return;
+    stopVoice();
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const locale = message.lang === "hi" ? "hi-IN" : "en-IN";
+    utterance.lang = locale;
+    const voice = window.speechSynthesis
+      .getVoices()
+      .find((candidate) => candidate.lang.toLowerCase().startsWith(locale.slice(0, 2)));
+    if (voice) utterance.voice = voice;
+    utterance.onend = () => {
+      setSpeakingId((current) => (current === message.id ? null : current));
+    };
+    utterance.onerror = () => {
+      setSpeakingId((current) => (current === message.id ? null : current));
+      setVoiceError("Speech output stopped. You can keep reading instead.");
+    };
     setVoiceError(null);
+    setSpeakingId(message.id);
+    window.speechSynthesis.speak(utterance);
   };
 
   const feedback = async (message: ChatMessage, rating: 1 | -1) => {
@@ -631,6 +729,8 @@ export function Console({
                       onCitation={setActiveCitation}
                       onFollowUp={(question) => void send(question)}
                       onFeedback={(rating) => void feedback(message, rating)}
+                      onSpeak={() => speak(message)}
+                      speaking={speakingId === message.id}
                       busy={busy}
                     />
                   ),
@@ -661,11 +761,14 @@ export function Console({
                   <textarea
                     ref={textareaRef}
                     value={input}
-                    onChange={(event) => setInput(event.target.value)}
+                    onChange={(event) => {
+                      voiceModeRef.current = "text";
+                      setInput(event.target.value);
+                    }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && !event.shiftKey) {
                         event.preventDefault();
-                        void send(input);
+                        submitInput();
                       }
                     }}
                     placeholder={listening ? "Listening… speak now" : "Ask a question…"}
@@ -678,8 +781,9 @@ export function Console({
                       type="button"
                       className={`mic-button ${listening ? "is-listening" : ""}`}
                       onClick={startVoice}
-                      title="Voice input (Web Speech API)"
-                      aria-label="Start voice input"
+                      title={listening ? "Stop voice input" : "Voice input (Web Speech API)"}
+                      aria-label={listening ? "Stop voice input" : "Start voice input"}
+                      aria-pressed={listening}
                     >
                       {listening ? <span className="pulse" /> : <Mic size={16} />}
                       <span>{listening ? "Listening" : "Voice"}</span>
@@ -718,12 +822,16 @@ function AssistantMessage({
   onCitation,
   onFollowUp,
   onFeedback,
+  onSpeak,
+  speaking,
   busy,
 }: {
   message: ChatMessage;
   onCitation: (citation: Citation) => void;
   onFollowUp: (question: string) => void;
   onFeedback: (rating: 1 | -1) => void;
+  onSpeak: () => void;
+  speaking: boolean;
   busy: boolean;
 }): ReactNode {
   const tone =
@@ -747,6 +855,19 @@ function AssistantMessage({
             <span className={`verdict verdict--${message.verdict}`}>
               {message.verdict === "answered" ? "answered" : message.verdict.replace("_", " ")}
             </span>
+          ) : null}
+          {!message.pending && !message.error && message.text.trim().length > 0 ? (
+            <button
+              type="button"
+              className={`read-button ${speaking ? "is-speaking" : ""}`}
+              onClick={onSpeak}
+              aria-label={speaking ? "Stop reading answer aloud" : "Read answer aloud"}
+              aria-pressed={speaking}
+              title={speaking ? "Stop reading aloud" : "Read answer aloud"}
+            >
+              {speaking ? <VolumeX size={12} /> : <Volume2 size={12} />}
+              <span>{speaking ? "Stop" : "Listen"}</span>
+            </button>
           ) : null}
         </div>
 

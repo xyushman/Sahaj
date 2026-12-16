@@ -10,7 +10,7 @@ VALUES (
     "brand": {"primary": "#D21F26", "logo": "https://www.au.bank.in/favicon.ico", "name": "Sahaj"},
     "placement": {"position": "bottom-right", "offset": {"x": 20, "y": 20}, "launcher": "bubble"},
     "languages": ["en", "hi", "hinglish"],
-    "voice": {"input": true, "output": false},
+    "voice": {"input": true, "output": true},
     "suggestedQuestions": {
       "en": ["Which savings account suits me?", "Documents needed to open an account", "Latest schedule of charges", "FD rates for senior citizens"],
       "hi": ["मेरे लिए कौन सा बचत खाता सही है?", "खाता खोलने के लिए कौन से दस्तावेज़ चाहिए?", "नवीनतम शुल्क सूची", "वरिष्ठ नागरिकों के लिए FD दरें"],

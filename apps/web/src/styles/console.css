@@ -534,6 +534,30 @@
   color: var(--faint);
 }
 
+.read-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.read-button:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.read-button.is-speaking {
+  border-color: #f0cfcf;
+  background: var(--red-soft);
+  color: var(--red-dark);
+}
+
 .intent-tag {
   padding: 1px 5px;
   border: 1px solid var(--line);

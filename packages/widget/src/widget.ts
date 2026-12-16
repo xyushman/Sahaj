@@ -71,6 +71,10 @@ export class SahajWidget extends LitElement {
     status: { state: true },
     config: { state: true },
     session: { state: true },
+    listening: { state: true },
+    inputMode: { state: true },
+    speakingId: { state: true },
+    voiceError: { state: true },
   };
 
   apiBase = "http://localhost:8080";
@@ -84,7 +88,12 @@ export class SahajWidget extends LitElement {
   status: "" | "retrieving" | "generating" | "verifying" = "";
   config: WidgetConfig = FALLBACK_CONFIG;
   session: SessionInfo | null = null;
+  listening = false;
+  inputMode: "text" | "voice" = "text";
+  speakingId = "";
+  voiceError = "";
   private sessionExpiresAt = 0;
+  private recognition: SpeechRecognitionLike | null = null;
 
   static styles = css`
     :host {
@@ -744,6 +753,76 @@ export class SahajWidget extends LitElement {
       height: 18px;
     }
 
+    .mic {
+      border: 1px solid #d2d6dc;
+      background: #ffffff;
+      color: #5f6773;
+      border-radius: 12px;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .mic:hover {
+      border-color: #aeb4bd;
+      color: #14171c;
+    }
+
+    .mic.is-listening {
+      border-color: #efc4c6;
+      background: #fdf3f3;
+      color: #ad151b;
+    }
+
+    .mic svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .voiceerror {
+      margin: 0 0 8px;
+      padding: 6px 8px;
+      border: 1px solid #f0dcb8;
+      border-radius: 8px;
+      background: #fdf8ee;
+      color: #7a4a05;
+      font-size: 11px;
+    }
+
+    .listen {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #5f6773;
+      border-radius: 999px;
+      padding: 2px 7px;
+      margin-left: auto;
+      font: inherit;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .listen:hover {
+      border-color: #cfd3d9;
+      color: #14171c;
+    }
+
+    .listen svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    .listen.is-speaking {
+      border-color: #efc4c6;
+      background: #fdf3f3;
+      color: #ad151b;
+    }
+
     .hint {
       margin-top: 6px;
       font-size: 10.5px;
@@ -787,6 +866,14 @@ export class SahajWidget extends LitElement {
     void this.loadConfig();
   }
 
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.recognition?.stop();
+    this.recognition = null;
+    this.listening = false;
+    this.stopSpeaking();
+  }
+
   updated(changed: PropertyValues<this>): void {
     if (changed.has("config")) {
       this.style.setProperty("--brand", this.config.brand.primary);
@@ -803,6 +890,8 @@ export class SahajWidget extends LitElement {
       if (this.open) {
         this.renderRoot.querySelector<HTMLTextAreaElement>("footer textarea")?.focus();
       } else {
+        this.stopVoice();
+        this.stopSpeaking();
         this.renderRoot.querySelector<HTMLButtonElement>(".launcher")?.focus();
       }
     }
@@ -837,7 +926,11 @@ export class SahajWidget extends LitElement {
     const text = (textOverride ?? this.input).trim();
     if (!text || this.sending) return;
 
+    const mode = textOverride === undefined ? this.inputMode : "text";
+    this.stopVoice();
+    this.stopSpeaking();
     this.input = "";
+    this.inputMode = "text";
     this.sending = true;
     this.status = "retrieving";
 
@@ -881,7 +974,7 @@ export class SahajWidget extends LitElement {
           sessionId: session.sessionId,
           message: text,
           lang: this.lang,
-          inputMode: "text",
+          inputMode: mode,
           clientContext: {
             pageUrl: typeof location !== "undefined" ? location.href : "https://www.au.bank.in/",
             locale: typeof navigator !== "undefined" ? navigator.language : "en-IN",
@@ -1001,6 +1094,107 @@ export class SahajWidget extends LitElement {
     });
 
     this.patch(message.id, { feedback: "sent" });
+  }
+
+  private startVoice(): void {
+    const ctor =
+      (window as unknown as { SpeechRecognition?: SpeechRecognitionCtor }).SpeechRecognition ??
+      (window as unknown as { webkitSpeechRecognition?: SpeechRecognitionCtor })
+        .webkitSpeechRecognition;
+    if (!ctor) {
+      this.voiceError =
+        "This browser does not expose the Web Speech API. Chrome and Edge do; you can still type.";
+      return;
+    }
+    this.stopSpeaking();
+    this.stopVoice();
+    const recognition = new ctor();
+    recognition.lang = this.lang === "hi" ? "hi-IN" : "en-IN";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      if (this.recognition !== recognition) return;
+      const transcript = Array.from(event.results)
+        .map((result) => result[0]?.transcript ?? "")
+        .join(" ")
+        .trim();
+      if (transcript) {
+        this.input = transcript;
+        this.inputMode = "voice";
+        this.voiceError = "";
+      }
+    };
+    recognition.onerror = (event) => {
+      if (this.recognition !== recognition) return;
+      this.listening = false;
+      const code = event.error;
+      this.voiceError =
+        code === "not-allowed" || code === "service-not-allowed"
+          ? "Microphone permission was denied. Allow it or type instead."
+          : code === "no-speech"
+            ? "No speech heard. Try again or type instead."
+            : "Voice input stopped. Check the microphone or type instead.";
+    };
+    recognition.onend = () => {
+      if (this.recognition !== recognition) return;
+      this.recognition = null;
+      this.listening = false;
+      if (this.open) {
+        this.renderRoot.querySelector<HTMLTextAreaElement>("footer textarea")?.focus();
+      }
+    };
+    this.recognition = recognition;
+    this.voiceError = "";
+    this.listening = true;
+    try {
+      recognition.start();
+    } catch {
+      this.listening = false;
+      this.recognition = null;
+      this.voiceError = "Voice input could not start. Type instead.";
+    }
+  }
+
+  private stopVoice(): void {
+    const recognition = this.recognition;
+    this.recognition = null;
+    this.listening = false;
+    recognition?.stop();
+  }
+
+  private speak(message: ChatMessage): void {
+    if (typeof speechSynthesis === "undefined" || typeof SpeechSynthesisUtterance === "undefined") {
+      this.voiceError = "This browser does not support speech output.";
+      return;
+    }
+    if (this.speakingId === message.id) {
+      this.stopSpeaking();
+      return;
+    }
+    this.stopVoice();
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(message.text);
+    const locale = message.lang === "hi" ? "hi-IN" : "en-IN";
+    utterance.lang = locale;
+    const voice = speechSynthesis
+      .getVoices()
+      .find((candidate) => candidate.lang.toLowerCase().startsWith(locale.slice(0, 2)));
+    if (voice) utterance.voice = voice;
+    utterance.onend = () => {
+      if (this.speakingId === message.id) this.speakingId = "";
+    };
+    utterance.onerror = () => {
+      if (this.speakingId === message.id) this.speakingId = "";
+      this.voiceError = "Speech output stopped. You can keep reading instead.";
+    };
+    this.voiceError = "";
+    this.speakingId = message.id;
+    speechSynthesis.speak(utterance);
+  }
+
+  private stopSpeaking(): void {
+    this.speakingId = "";
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
   }
 
   private onSubmit(event: Event): void {
@@ -1339,6 +1533,46 @@ export class SahajWidget extends LitElement {
                                     >`
                                   : nothing
                               }
+                              ${
+                                this.config.voice.output &&
+                                !message.pending &&
+                                !message.error &&
+                                message.text.trim().length > 0
+                                  ? html`
+                                      <button
+                                        class="listen ${
+                                          this.speakingId === message.id ? "is-speaking" : ""
+                                        }"
+                                        type="button"
+                                        aria-label=${
+                                          this.speakingId === message.id
+                                            ? "Stop reading aloud"
+                                            : "Read answer aloud"
+                                        }
+                                        aria-pressed=${
+                                          this.speakingId === message.id ? "true" : "false"
+                                        }
+                                        @click=${() => this.speak(message)}
+                                      >
+                                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                          <path
+                                            d="M4 9v6h4l5 4V5L8 9H4Z"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linejoin="round"
+                                          />
+                                          <path
+                                            d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linecap="round"
+                                          />
+                                        </svg>
+                                        ${this.speakingId === message.id ? "Stop" : "Listen"}
+                                      </button>
+                                    `
+                                  : nothing
+                              }
                             </div>
                             ${
                               message.pending && !message.text
@@ -1383,6 +1617,11 @@ export class SahajWidget extends LitElement {
         </div>
 
         <footer>
+          ${
+            (this.config.voice.input || this.config.voice.output) && this.voiceError
+              ? html`<p class="voiceerror" role="alert">${this.voiceError}</p>`
+              : nothing
+          }
           <form @submit=${(event: Event) => this.onSubmit(event)}>
             <textarea
               rows="1"
@@ -1392,9 +1631,42 @@ export class SahajWidget extends LitElement {
               .value=${this.input}
               @input=${(event: Event) => {
                 this.input = (event.target as HTMLTextAreaElement).value;
+                this.inputMode = "text";
               }}
               @keydown=${(event: KeyboardEvent) => this.onKeydown(event)}
             ></textarea>
+            ${
+              this.config.voice.input
+                ? html`
+                    <button
+                      class="mic ${this.listening ? "is-listening" : ""}"
+                      type="button"
+                      aria-label=${this.listening ? "Stop voice input" : "Ask by voice"}
+                      aria-pressed=${this.listening ? "true" : "false"}
+                      title=${this.listening ? "Stop listening" : "Ask by voice"}
+                      @click=${() => (this.listening ? this.stopVoice() : this.startVoice())}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect
+                          x="9"
+                          y="3"
+                          width="6"
+                          height="11"
+                          rx="3"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                        />
+                        <path
+                          d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </button>
+                  `
+                : nothing
+            }
             <button
               class="send"
               type="submit"
@@ -1447,6 +1719,29 @@ function formatDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+interface SpeechRecognitionResultLike {
+  0?: { transcript: string };
+}
+
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike> & { length: number };
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+
+interface SpeechRecognitionCtor {
+  new (): SpeechRecognitionLike;
 }
 
 if (typeof customElements !== "undefined" && !customElements.get("sahaj-widget")) {

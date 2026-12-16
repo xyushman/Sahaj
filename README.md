@@ -40,7 +40,11 @@ This is no longer a shell. The current build runs a real pipeline end to end:
 - **Trust console** at `apps/admin` — live health, telemetry, routing debugger, content gaps,
   corpus inventory and the ground-truth bench.
 - **Embeddable widget** — Lit + Shadow DOM, verdict badges, fact chips, verification strip,
-  citations, handoff and feedback.
+  citations, handoff, feedback, voice input and optional read-aloud answers.
+- **Voice on both surfaces** — microphone input through the browser Web Speech API (`en-IN`/`hi-IN`)
+  sends `inputMode: "voice"` on the next turn, and finished answers can be read aloud with
+  `speechSynthesis` when `voice.output` is enabled in the widget config. Unsupported browsers get an
+  inline notice and can type ([details](#voice-input-and-read-aloud)).
 - **Sahaj-Bench** runs 360 cases across English, Hindi and Hinglish. The committed mock-provider
   run measures **100% verdict accuracy** and **100% citation recall** against the curated Postgres
   index, with **0 dropped segments**, **99.5% numeric fidelity**, **0/45 adversarial successes**,
@@ -825,6 +829,28 @@ had an empty header cell, and the console's 8 px labels used the failing `--dim`
 
 The contrast table is computed from the tokens, not from a screenshot, so a future palette change
 fails the same run rather than slipping through.
+
+---
+
+## Voice input and read-aloud
+
+The widget and the console both use the browser's own Web Speech API. Sahaj never receives audio; it
+receives the transcript the browser produces.
+
+- **Input** — the microphone button starts `SpeechRecognition` in `en-IN` (or `hi-IN` when Hindi is
+  selected), streams the interim transcript into the composer, and sends `inputMode: "voice"` on the
+  next `/v1/chat` request. Clicking again stops listening; typing flips the next request back to
+  `text`. Permission denial, no-speech, start failures and unsupported browsers show an inline notice
+  instead of failing silently.
+- **Output** — when `voice.output` is true in `/v1/widget/config` (the demo config sets both flags
+  true), finished answers in the widget and console get a **Listen / Stop** button that reads the
+  verified answer with `speechSynthesis` in `en-IN`/`hi-IN`. Speech stops when a new question is
+  sent, the widget closes or the console resets. Widget controls are gated by `voice.input` and
+  `voice.output`; the console always exposes both.
+- **Limits** — browser speech recognition is not universal (Chrome and Edge expose it; Firefox and
+  Safari support varies), Hinglish accuracy depends on the engine, and there is no server-side ASR or
+  TTS provider in this build. The widget falls back to `voice: { input: false, output: false }` if
+  its config request fails.
 
 ---
 
