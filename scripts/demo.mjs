@@ -77,6 +77,21 @@ async function boot() {
     );
   }
 
+  // Windows cannot read through the junctions pnpm creates here, so Node resolves
+  // workspace packages from the mirrored copies under node_modules. A stale
+  // mirror hides new exports and surfaces as a module error, not a stale file.
+  if (process.platform === "win32" && existsSync("scripts/sync-workspace.mjs")) {
+    const sync = spawnSync(process.execPath, ["scripts/sync-workspace.mjs"], {
+      encoding: "utf8",
+    });
+    if (sync.status !== 0) {
+      fail(
+        "Could not refresh the workspace package mirrors.",
+        sync.stderr.trim() || "Run `node scripts/sync-workspace.mjs` and try again.",
+      );
+    }
+  }
+
   /* 1. Docker services */
   if (!noDocker) {
     say("checking Docker");

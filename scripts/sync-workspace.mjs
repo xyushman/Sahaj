@@ -14,10 +14,17 @@ import { fileURLToPath } from "node:url";
  */
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const packages = ["types", "ai", "corpus", "eval", "guard", "widget"];
+const workspaces = [
+  ...["types", "ai", "corpus", "eval", "guard", "widget"].map((name) => ({
+    name,
+    from: "packages",
+  })),
+  // The worker imports @sahaj/api/ai, so the API source needs the same mirror.
+  { name: "api", from: "apps" },
+];
 
-for (const name of packages) {
-  const source = join(root, "packages", name);
+for (const { name, from } of workspaces) {
+  const source = join(root, from, name);
   const target = join(root, "node_modules", "@sahaj", name);
   if (!existsSync(join(source, "package.json"))) continue;
 

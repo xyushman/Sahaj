@@ -747,6 +747,7 @@ The promo folder is outside the pnpm workspace on purpose — the app build neve
 | Command                       | What it does                                                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `pnpm demo`                   | Whole stack in one command: Docker, migrate, seed, four surfaces, banner (`--once`, `--no-docker`, `--reset`) |
+| `pnpm sync:workspace`         | Re-mirror workspace packages on Windows hosts that block pnpm junctions (the demo does this too)              |
 | `pnpm dev`                    | Run all dev tasks through Turborepo                                                                           |
 | `pnpm dev:api`                | Fastify API with watch                                                                                        |
 | `pnpm dev:web`                | Landing page + live console on 5173                                                                           |
