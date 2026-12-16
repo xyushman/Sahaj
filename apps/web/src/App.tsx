@@ -22,10 +22,6 @@ export default function App(): ReactNode {
   );
 }
 
-function isLanding(path: string): boolean {
-  return path === "/" || path === "" || path === "/widget" || path === "/widget/";
-}
-
 function Routes(): ReactNode {
   const { path } = useRouter();
 
@@ -33,7 +29,7 @@ function Routes(): ReactNode {
     document.title = titleFor(path);
   }, [path]);
 
-  if (isLanding(path)) {
+  if (path === "/" || path === "") {
     return <LandingPage />;
   }
 
@@ -82,7 +78,7 @@ function NotFound(): ReactNode {
 }
 
 function titleFor(path: string): string {
-  if (isLanding(path)) return "Sahaj — answers about AU Bank, with sources";
+  if (path === "/" || path === "") return "Sahaj — answers about AU Bank, with sources";
   if (path === "/app") return "Overview — Sahaj";
   if (path === "/app/ask") return "Ask Sahaj — Sahaj";
   if (path === "/app/knowledge") return "Knowledge — Sahaj";
