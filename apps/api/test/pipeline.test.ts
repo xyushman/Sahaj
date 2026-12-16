@@ -232,6 +232,61 @@ describe("citation and numeric verifier", () => {
     expect(result.issues).toHaveLength(0);
   });
 
+  it("keeps corrected Hindi magnitude figures and still drops an invented figure", () => {
+    const insuranceCitation: Citation = {
+      ...citation,
+      id: "fd.insurance",
+      title: "Deposit insurance",
+      snippet: "Deposits are insured by the DICGC up to ₹5 lakh per depositor per bank.",
+    };
+    const insuranceChunk = {
+      ...chunk,
+      id: "fd.insurance",
+      title: insuranceCitation.title,
+      text: insuranceCitation.snippet,
+    };
+    const supported = verifyAnswer({
+      lang: "hi",
+      generated: {
+        segments: [
+          {
+            text: "जमा बीमा प्रति जमाकर्ता प्रति बैंक ₹5 लाख (₹५ लाख) तक सीमित है।",
+            citations: ["fd.insurance"],
+          },
+        ],
+        followUps: [],
+        confidence: 0.9,
+      },
+      chunks: [insuranceChunk],
+      citations: new Map([["fd.insurance", insuranceCitation]]),
+      facts: [],
+    });
+    expect(supported.segments).toHaveLength(1);
+    expect(supported.numericFidelity).toBe(1);
+    expect(supported.issues).toHaveLength(0);
+
+    const rejected = verifyAnswer({
+      lang: "hi",
+      generated: {
+        segments: [
+          {
+            text: "जमा बीमा प्रति जमाकर्ता प्रति बैंक ₹5 लाख तक सीमित है। " + "नई सीमा ₹9 लाख प्रति बैंक है।",
+            citations: ["fd.insurance"],
+          },
+        ],
+        followUps: [],
+        confidence: 0.9,
+      },
+      chunks: [insuranceChunk],
+      citations: new Map([["fd.insurance", insuranceCitation]]),
+      facts: [],
+    });
+    expect(rejected.segments.map((segment) => segment.text).join(" ")).toContain("₹5 लाख");
+    expect(rejected.segments.map((segment) => segment.text).join(" ")).not.toContain("₹9 लाख");
+    expect(rejected.numericFidelity).toBeLessThan(1);
+    expect(rejected.issues.some((issue) => issue.kind === "unsupported_number")).toBe(true);
+  });
+
   it("drops a segment citing a chunk that was not retrieved", () => {
     const result = verifyAnswer({
       lang: "en",

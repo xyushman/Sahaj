@@ -336,18 +336,23 @@ function chunksById(chunks: RetrievedChunk[]): Map<string, RetrievedChunk> {
 /** Extract numeric claims and normalise Indian formatting to plain numbers. */
 export function numericValues(text: string): number[] {
   const values: number[] = [];
+  // Gemini may render the source's "₹5 lakh" as "₹5 लाख" or with Devanagari
+  // digits. Both denote the same amount, so fold the script before comparing
+  // against the cited chunk instead of dropping a correct localized sentence.
+  const normalized = text.replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x0966));
   const pattern = /\d[\d,]*(?:\.\d+)?/g;
-  const matches = [...text.matchAll(pattern)];
+  const matches = [...normalized.matchAll(pattern)];
 
   for (const match of matches) {
     const raw = match[0];
     const start = match.index ?? 0;
-    const after = text.slice(start + raw.length, start + raw.length + 16).toLowerCase();
+    const after = normalized.slice(start + raw.length, start + raw.length + 20).toLowerCase();
     let value = Number(raw.replace(/,/g, ""));
     if (!Number.isFinite(value)) continue;
 
-    if (/^\s*(lakh|lac)/.test(after)) value *= 100_000;
-    if (/^\s*crore/.test(after)) value *= 10_000_000;
+    if (/^\s*(?:k\b|thousand\b|हजार)/.test(after)) value *= 1_000;
+    if (/^\s*(?:lakhs?|lacs?|लाख)/.test(after)) value *= 100_000;
+    if (/^\s*(?:crores?|cr\b|करोड़|करोड)/.test(after)) value *= 10_000_000;
 
     // Ignore calendar years in the future that appear as "2026" without a
     // unit? No: if a generated answer invents a date, that must fail. Keep it.
