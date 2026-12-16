@@ -1,7 +1,7 @@
 {
   "protocolVersion": "sahaj-human-eval-v1",
   "datasetVersion": "sahaj-bench-v2",
-  "gitSha": "182116eaa81e557098390e63d44564e4fe42dbcf",
+  "gitSha": "deeab31638ca38040b3e3d35d57f0aa36aa41df7",
   "seed": 20261216,
   "sampleSize": 60,
   "items": [
