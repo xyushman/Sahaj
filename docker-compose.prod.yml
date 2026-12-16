@@ -60,6 +60,9 @@ services:
       postgres:
         condition: service_healthy
     restart: "no"
+    # One-shot job: the API image's HTTP healthcheck does not apply.
+    healthcheck:
+      disable: true
     networks: [internal]
 
   api:
@@ -124,6 +127,10 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+    # The worker shares the API image but serves no HTTP port, so disable the
+    # image's HTTP readiness probe; crash/exit is covered by restart policy.
+    healthcheck:
+      disable: true
     networks: [internal]
 
 volumes:

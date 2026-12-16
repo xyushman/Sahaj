@@ -33,6 +33,9 @@ docker compose --env-file .env.production -f docker-compose.prod.yml up -d --sca
 A one-shot `migrate` service runs `scripts/migrate.mjs` and the idempotent `scripts/seed.mjs`
 before the API replicas and worker start (`depends_on: condition: service_completed_successfully`).
 The migration runner takes a Postgres advisory lock, so concurrent manual runs serialize as well.
+The API image's HTTP readiness healthcheck is disabled on the one-shot `migrate` service and the
+`worker` (which shares the image but serves no HTTP port); crash/exit for API/worker is covered by
+the restart policy.
 The API holds a small per-process Postgres pool; use PgBouncer (`docker-compose.yml`) when running
 many replicas against one database.
 
@@ -120,7 +123,7 @@ Both paths use `pg_dump --format=custom` and `pg_restore --exit-on-error`, resto
 database, compare row counts for the core tables plus the active index version, latest migration and
 pgvector extension version, then drop the scratch database. The drill writes
 `benchmarks/ops/restore-drill.json` with measured dump/restore/total timings. That report is a real
-measurement, not an estimate; see the committed report for the latest local run. Backups are
+measurement, not an estimate; the committed report is the latest Compose-backed drill. Backups are
 gitignored and must be copied off-host for real disaster recovery. There is no cross-region replica.
 
 ## Metrics and alerts
