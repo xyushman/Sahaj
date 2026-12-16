@@ -32,8 +32,7 @@ export const SITE_KEY = (import.meta.env.VITE_SAHAJ_KEY as string | undefined) ?
 export const ADMIN_URL =
   import.meta.env.VITE_ADMIN_URL ?? (import.meta.env.DEV ? "http://localhost:5174" : "/console/");
 export const WIDGET_URL =
-  import.meta.env.VITE_WIDGET_URL ??
-  (import.meta.env.DEV ? "http://localhost:5175" : "/sahaj-widget.js");
+  import.meta.env.VITE_WIDGET_URL ?? (import.meta.env.DEV ? "http://localhost:5175" : "/widget/");
 
 export interface SessionInfo {
   sessionId: string;

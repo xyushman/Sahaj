@@ -137,8 +137,9 @@ export function DevelopersPage(): ReactNode {
         </Card>
         <Card title="Live surfaces">
           <p className="card-copy">
-            The same API backs an embeddable widget and an operations console. Both run as separate
-            dev servers and are part of this build, not mock-ups.
+            Dev runs the widget and console as separate servers; production serves the console at{" "}
+            <span className="mono">/console/</span> and the widget playground at{" "}
+            <span className="mono">/widget/</span>. Both mount the real components, not mock-ups.
           </p>
           <div className="card-links">
             <a className="text-link" href={WIDGET_URL} target="_blank" rel="noreferrer">

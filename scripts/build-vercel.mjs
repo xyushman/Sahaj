@@ -11,7 +11,16 @@
  * SSE never passes through a proxy.
  */
 import { execSync } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -51,6 +60,14 @@ function copyDirContents(src, dest) {
   }
 }
 
+function escapeHtml(value) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 const webDist = path.join(root, "apps/web/dist");
 const adminDist = path.join(root, "apps/admin/dist");
 const widgetScript = path.join(root, "packages/widget/dist/sahaj-widget.js");
@@ -62,7 +79,19 @@ if (!existsSync(widgetScript)) {
 }
 copyFileSync(widgetScript, path.join(out, "sahaj-widget.js"));
 
-const required = ["index.html", "console/index.html", "sahaj-widget.js"];
+const apiBase = process.env.VITE_API_BASE.trim().replace(/\/+$/, "");
+const siteKey = process.env.VITE_SAHAJ_KEY.trim();
+const playgroundTemplate = readFileSync(path.join(root, "scripts/widget-playground.html"), "utf8");
+const playground = playgroundTemplate
+  .replaceAll("__API_BASE__", escapeHtml(apiBase))
+  .replaceAll("__SITE_KEY__", escapeHtml(siteKey));
+if (playground.includes("__API_BASE__") || playground.includes("__SITE_KEY__")) {
+  throw new Error("Widget playground template has unreplaced placeholders");
+}
+mkdirSync(path.join(out, "widget"), { recursive: true });
+writeFileSync(path.join(out, "widget/index.html"), playground);
+
+const required = ["index.html", "console/index.html", "sahaj-widget.js", "widget/index.html"];
 const missing = required.filter((file) => !existsSync(path.join(out, file)));
 if (missing.length > 0) {
   throw new Error(`Vercel build is missing: ${missing.join(", ")}`);

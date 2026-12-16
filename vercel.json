@@ -33,6 +33,8 @@
     { "source": "/app", "destination": "/index.html" },
     { "source": "/app/:path*", "destination": "/index.html" },
     { "source": "/console", "destination": "/console/index.html" },
-    { "source": "/console/", "destination": "/console/index.html" }
+    { "source": "/console/", "destination": "/console/index.html" },
+    { "source": "/widget", "destination": "/widget/index.html" },
+    { "source": "/widget/", "destination": "/widget/index.html" }
   ]
 }

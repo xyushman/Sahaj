@@ -176,7 +176,12 @@ stay on a persistent host. `vercel.json` pins the build to `pnpm build:vercel`
 | ------------------ | ------------------------------------------------------- |
 | `/` and `/app/*`   | `apps/web` product site and workspace                   |
 | `/console/`        | `apps/admin` operations console (Vite base `/console/`) |
-| `/sahaj-widget.js` | `packages/widget` embeddable web component              |
+| `/widget/`         | HTML playground that mounts the shared widget component |
+| `/sahaj-widget.js` | `packages/widget` embeddable web component script       |
+
+The current deployment runs at `https://sahej.xyushman.qzz.io` with the API at
+`https://sahaj.go.altare.global`. The widget URL is a compiled JavaScript bundle, not an HTML
+page: opening `/sahaj-widget.js` directly shows code, while `/widget/` mounts it in a page.
 
 The project is static only: no Fastify route, worker loop or SSE stream runs on Vercel. The
 browser talks to the API directly from `VITE_API_BASE`, so the API must be reachable over HTTPS
@@ -202,7 +207,7 @@ and its exact Vercel origin must be allowed.
    | `VITE_API_BASE`   | Public HTTPS origin of the API, e.g. `https://api.example.com` (no trailing slash) |
    | `VITE_SAHAJ_KEY`  | The `SAHAJ_SITE_KEY` value from the backend seed                                   |
    | `VITE_ADMIN_URL`  | Optional; production builds default to `/console/`                                 |
-   | `VITE_WIDGET_URL` | Optional; production builds default to `/sahaj-widget.js`                          |
+   | `VITE_WIDGET_URL` | Optional; production builds default to `/widget/`                                  |
 
    For a hackathon/demo deployment, also set `VITE_DEMO_ADMIN_TOKEN` to the backend's
    `ADMIN_TOKEN`. That bakes the token into the console bundle and renders **Fill demo token** on
@@ -216,25 +221,33 @@ and its exact Vercel origin must be allowed.
    `VITE_DEMO_ADMIN_TOKEN` only in the environment that should have the demo button.
 
 3. **Deploy and verify.** `npx vercel --prod` (or connect the Git repository in Vercel) publishes
-   `/`, `/app`, `/console/` and `/sahaj-widget.js`. Check `/`, open `/app/developers`, confirm
-   `/console/` loads and accepts the admin token (or shows **Fill demo token** when
-   `VITE_DEMO_ADMIN_TOKEN` is set), confirm the API answers CORS from the Vercel origin, and ask
-   one question in each language. Preview deployments have their own origins; because CORS and
-   site-key origins are exact, add each origin you use or test only against the production
-   alias/custom domain. List every product origin (production alias and custom domain) in
-   `ALLOWED_ORIGINS` and rerun the seed.
+   `/`, `/app`, `/console/`, `/widget/` and `/sahaj-widget.js`. Check `/`, open `/widget/` and
+   `/app/developers`, confirm `/console/` loads and accepts the admin token (or shows **Fill demo
+   token** when `VITE_DEMO_ADMIN_TOKEN` is set), confirm the API answers CORS from the Vercel
+   origin, and ask one question in each language. Preview deployments have their own origins;
+   because CORS and site-key origins are exact, add each origin you use or test only against the
+   production alias/custom domain. List every product origin (production alias and custom domain)
+   in `ALLOWED_ORIGINS` and rerun the seed.
 
-To embed the widget on another site, add that site's origin to the backend's `ALLOWED_ORIGINS`
-and site key allowed origins, then add:
+To embed the widget on another site, add that site's exact origin to the backend's
+`ALLOWED_ORIGINS` and to the site key's allowed origins via `scripts/seed.mjs`, then restart the
+API so the boot-time CORS list and key origins both pick it up. On the current deployment:
 
 ```html
-<script type="module" src="https://sahaj.vercel.app/sahaj-widget.js"></script>
-<sahaj-widget api-base="https://api.example.com" site-key="YOUR_SAHAJ_SITE_KEY"></sahaj-widget>
+<script type="module" src="https://sahej.xyushman.qzz.io/sahaj-widget.js"></script>
+<sahaj-widget api-base="https://sahaj.go.altare.global" site-key="YOUR_SAHAJ_SITE_KEY">
+</sahaj-widget>
 ```
+
+`/sahaj-widget.js` is the web component script itself; loading it in a browser tab shows
+JavaScript rather than a page. Use `https://sahej.xyushman.qzz.io/widget/` to preview the mounted
+widget. The origin allowlist is exact — no wildcards — and changes require a seed plus an API
+restart.
 
 `pnpm build:vercel` also works locally with the same variables
 (`VITE_API_BASE=... VITE_SAHAJ_KEY=... pnpm build:vercel`) and writes the same git-ignored `dist/`
-directory. No Vercel project or token is committed to this repository; the configuration and build
+directory, including the generated `/widget/index.html` with the API base and site key escaped into
+the page. No Vercel project or token is committed to this repository; the configuration and build
 script are ready for your account.
 
 ---
