@@ -13,8 +13,19 @@ import { estimateResultUsage } from "./usage";
 
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
+const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DEFAULT_DAILY_COOLDOWN_MS = 30 * MINUTE_MS;
+const DEFAULT_PER_MINUTE_COOLDOWN_MS = 30_000;
+const DEFAULT_RATE_LIMIT_COOLDOWN_MS = MINUTE_MS;
+const INVALID_KEY_COOLDOWN_MS = 24 * HOUR_MS;
+
 interface GeminiConfig {
-  apiKey: string;
+  apiKey?: string;
+  /** Full key list; rotated round-robin with `apiKey` when both are set. */
+  apiKeys?: string[];
+  /** Shared by chat and embeddings when built through `createAiProviders`. */
+  keyPool?: GeminiKeyPool;
   baseUrl?: string;
   chatModel: string;
   embeddingModel: string;
@@ -22,6 +33,117 @@ interface GeminiConfig {
   thinkingLevel?: "low" | "high";
   thinkingBudget?: number;
   timeoutMs: number;
+}
+
+export interface GeminiKeyLease {
+  readonly key: string;
+  readonly index: number;
+}
+
+interface GeminiKeyFailure {
+  readonly status: number;
+  readonly detail: string;
+}
+
+function normalizeGeminiKeys(keys: Array<string | undefined>): string[] {
+  return [...new Set(keys.map((key) => (key ?? "").trim()).filter((key) => key.length > 0))];
+}
+
+/**
+ * Round-robin key pool shared by one process's Gemini chat + embedding calls.
+ *
+ * A key that hits a per-minute limit is benched until its `retryDelay`; a
+ * daily-quota key is benched until the quoted reset so the rest keep serving.
+ * Cooldowns are process-local: the API and any crawler child observe their own
+ * key failures and each skips benched keys independently.
+ */
+export class GeminiKeyPool {
+  private readonly entries: Array<{ key: string; cooldownUntil: number }>;
+  private cursor = 0;
+  private lastFailure: GeminiKeyFailure | null = null;
+
+  constructor(keys: Array<string | undefined>) {
+    this.entries = normalizeGeminiKeys(keys).map((key) => ({ key, cooldownUntil: 0 }));
+  }
+
+  get size(): number {
+    return this.entries.length;
+  }
+
+  readyCount(now = Date.now()): number {
+    return this.entries.filter((entry) => entry.cooldownUntil <= now).length;
+  }
+
+  /** Next usable key in round-robin order, or null when every key is benched. */
+  next(now = Date.now()): GeminiKeyLease | null {
+    const total = this.entries.length;
+    for (let step = 0; step < total; step += 1) {
+      const index = (this.cursor + step) % total;
+      const entry = this.entries[index];
+      if (entry && entry.cooldownUntil <= now) {
+        this.cursor = (index + 1) % total;
+        return { key: entry.key, index };
+      }
+    }
+    return null;
+  }
+
+  /** Bench one key after a key-specific failure and remember what Google said. */
+  bench(index: number, now: number, cooldownMs: number, failure: GeminiKeyFailure): void {
+    const entry = this.entries[index];
+    if (entry) entry.cooldownUntil = Math.max(entry.cooldownUntil, now + cooldownMs);
+    this.lastFailure = { status: failure.status, detail: failure.detail };
+  }
+
+  /** Error surfaced when no key is ready. Keeps the last 429 detail for callers. */
+  failureError(label: "Gemini chat" | "Gemini embeddings", now = Date.now()): AiProviderError {
+    if (!this.lastFailure) {
+      return new AiProviderError(
+        this.entries.length === 0
+          ? "GEMINI_API_KEY is not configured"
+          : "Gemini API keys are cooling down; retry shortly",
+      );
+    }
+    let detail = this.lastFailure.detail;
+    const wait = this.nextReadyMs(now);
+    if (wait !== null) {
+      detail = withRetryDelay(detail, Math.max(1, Math.floor(wait / 1000)));
+    }
+    const note =
+      this.entries.length > 1
+        ? ` [gemini keys ${this.readyCount(now)}/${this.entries.length} ready]`
+        : "";
+    return new AiProviderError(`${label} failed (${this.lastFailure.status}): ${detail}${note}`);
+  }
+
+  private nextReadyMs(now: number): number | null {
+    let soonest: number | null = null;
+    for (const entry of this.entries) {
+      if (entry.cooldownUntil > now && (soonest === null || entry.cooldownUntil < soonest)) {
+        soonest = entry.cooldownUntil;
+      }
+    }
+    return soonest === null ? null : soonest - now;
+  }
+}
+
+function withRetryDelay(detail: string, seconds: number): string {
+  const structured = /\bretryDelay=[0-9]+(?:\.[0-9]+)?(?:ms|s)\b/i;
+  return structured.test(detail)
+    ? detail.replace(structured, `retryDelay=${seconds}s`)
+    : `${detail} | retryDelay=${seconds}s`;
+}
+
+class GeminiHttpError extends AiProviderError {
+  readonly status: number;
+  readonly detail: string;
+
+  constructor(label: "Gemini chat" | "Gemini embeddings", status: number, detail: string) {
+    super(`${label} failed (${status}): ${detail}`);
+    this.name = "AiProviderError";
+    this.status = status;
+    this.detail = detail;
+  }
 }
 
 function geminiBase(cfg: GeminiConfig): string {
@@ -33,6 +155,127 @@ function relayHeaders(cfg: GeminiConfig, pathAndQuery: string): Record<string, s
   return cfg.baseUrl?.trim() ? { "x-sahaj-gemini-path": pathAndQuery } : {};
 }
 
+function poolForConfig(cfg: GeminiConfig): GeminiKeyPool {
+  return cfg.keyPool ?? new GeminiKeyPool([...(cfg.apiKeys ?? []), cfg.apiKey]);
+}
+
+async function postGemini(
+  cfg: GeminiConfig,
+  apiKey: string,
+  relayPath: string,
+  body: unknown,
+  stream: boolean,
+): Promise<Response> {
+  const url = `${geminiBase(cfg)}/${relayPath}`;
+  try {
+    return await fetch(url, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": apiKey,
+        accept: stream ? "text/event-stream" : "application/json",
+        ...relayHeaders(cfg, relayPath),
+      },
+      signal: AbortSignal.timeout(cfg.timeoutMs),
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    throw transportError(error, cfg.timeoutMs);
+  }
+}
+
+async function withGeminiKeys<T>(
+  pool: GeminiKeyPool,
+  label: "Gemini chat" | "Gemini embeddings",
+  attempt: (apiKey: string) => Promise<T>,
+): Promise<T> {
+  if (pool.size === 0) throw new AiProviderError("GEMINI_API_KEY is not configured");
+  for (let tried = 0; tried < pool.size; tried += 1) {
+    const lease = pool.next();
+    if (!lease) break;
+    try {
+      return await attempt(lease.key);
+    } catch (error) {
+      if (!(error instanceof GeminiHttpError)) throw error;
+      const cooldownMs = keyCooldownMs(error.status, error.detail);
+      if (cooldownMs === null) throw error;
+      pool.bench(lease.index, Date.now(), cooldownMs, {
+        status: error.status,
+        detail: error.detail,
+      });
+    }
+  }
+  throw pool.failureError(label);
+}
+
+/** Per-minute limits bench briefly; daily quotas bench until their reset hint. */
+function keyCooldownMs(status: number, detail: string): number | null {
+  if (status === 429) {
+    const wait = parseRetryWaitMs(detail);
+    if (isDailyQuota(detail)) {
+      return wait !== null && wait > 0 ? wait + 1_000 : DEFAULT_DAILY_COOLDOWN_MS;
+    }
+    if (wait !== null && wait > 0) return wait + 250;
+    return isPerMinuteLimit(detail)
+      ? DEFAULT_PER_MINUTE_COOLDOWN_MS
+      : DEFAULT_RATE_LIMIT_COOLDOWN_MS;
+  }
+  if (status === 401) return INVALID_KEY_COOLDOWN_MS;
+  if (status === 403 && /api[_ -]?key|credential|unauthori[sz]ed|permission/i.test(detail)) {
+    return INVALID_KEY_COOLDOWN_MS;
+  }
+  if (
+    status === 400 &&
+    /API_KEY_INVALID|API key not valid|API key expired|API_KEY_EXPIRED|API_KEY_SERVICE_BLOCKED/i.test(
+      detail,
+    )
+  ) {
+    return INVALID_KEY_COOLDOWN_MS;
+  }
+  return null;
+}
+
+function isDailyQuota(detail: string): boolean {
+  return /PerDay|per[-_ ]?day|requests per day|per day limit|daily limit|daily quota/i.test(detail);
+}
+
+function isPerMinuteLimit(detail: string): boolean {
+  return /PerMinute|per[-_ ]?minute|requests per minute|per minute limit/i.test(detail);
+}
+
+/**
+ * Read Google's retry hint from `retryDelay=11s` or prose such as
+ * "Please retry in 22h49m20.123s" (daily quota) / "Please retry in 11.8s".
+ */
+function parseRetryWaitMs(detail: string): number | null {
+  const structured = detail.match(/\bretryDelay=([0-9]+(?:\.[0-9]+)?)(ms|s)\b/i);
+  if (structured) {
+    const value = Number(structured[1]);
+    if (Number.isFinite(value)) {
+      return Math.ceil(value * (structured[2]?.toLowerCase() === "ms" ? 1 : 1_000));
+    }
+  }
+  const prose = detail.match(
+    /\bretry in\s+((?:\d+(?:\.\d+)?\s*(?:milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)\s*)+)/i,
+  );
+  if (!prose?.[1]) return null;
+  const units =
+    /(\d+(?:\.\d+)?)\s*(milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)(?![a-z])/gi;
+  let total = 0;
+  let matched = false;
+  for (const match of prose[1].matchAll(units)) {
+    const value = Number(match[1]);
+    if (!Number.isFinite(value)) continue;
+    matched = true;
+    const unit = (match[2] ?? "s").toLowerCase();
+    if (unit.startsWith("ms") || unit.startsWith("milli")) total += value;
+    else if (unit.startsWith("h")) total += value * HOUR_MS;
+    else if (unit.startsWith("m")) total += value * MINUTE_MS;
+    else total += value * 1_000;
+  }
+  return matched ? Math.ceil(total) : null;
+}
+
 /**
  * Gemini chat + embeddings via the REST API (no SDK dependency).
  * Docs: https://ai.google.dev/gemini-api/docs
@@ -40,9 +283,11 @@ function relayHeaders(cfg: GeminiConfig, pathAndQuery: string): Record<string, s
 export class GeminiChatProvider implements ChatProvider {
   readonly name = "gemini";
   private readonly cfg: GeminiConfig;
+  private readonly pool: GeminiKeyPool;
 
   constructor(cfg: GeminiConfig) {
     this.cfg = cfg;
+    this.pool = poolForConfig(cfg);
   }
 
   async generate(req: GenerationRequest): Promise<GenerationResult> {
@@ -71,15 +316,21 @@ export class GeminiChatProvider implements ChatProvider {
     stream: boolean,
     onText?: (chunk: string) => Promise<void>,
   ): Promise<{ text: string; usage?: TokenUsage }> {
-    if (!this.cfg.apiKey) {
-      throw new AiProviderError("GEMINI_API_KEY is not configured");
-    }
+    return withGeminiKeys(this.pool, "Gemini chat", (apiKey) =>
+      this.callWithKey(apiKey, req, stream, onText),
+    );
+  }
 
+  private async callWithKey(
+    apiKey: string,
+    req: GenerationRequest,
+    stream: boolean,
+    onText?: (chunk: string) => Promise<void>,
+  ): Promise<{ text: string; usage?: TokenUsage }> {
     const method = stream ? "streamGenerateContent" : "generateContent";
     // The key travels in a header, never in the URL: query strings land in proxy
     // logs and error reports.
     const relayPath = `models/${encodeURIComponent(this.cfg.chatModel)}:${method}${stream ? "?alt=sse" : ""}`;
-    const url = `${geminiBase(this.cfg)}/${relayPath}`;
 
     // Gemini 3.x thinks before answering by default. Measured live on this key,
     // that put the first streamed token 66 s out; thinkingLevel "low" brings it
@@ -102,25 +353,9 @@ export class GeminiChatProvider implements ChatProvider {
       },
     };
 
-    let res: Response;
-    try {
-      res = await fetch(url, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": this.cfg.apiKey,
-          accept: stream ? "text/event-stream" : "application/json",
-          ...relayHeaders(this.cfg, relayPath),
-        },
-        signal: AbortSignal.timeout(this.cfg.timeoutMs),
-        body: JSON.stringify(body),
-      });
-    } catch (error) {
-      throw transportError(error, this.cfg.timeoutMs);
-    }
-
+    const res = await postGemini(this.cfg, apiKey, relayPath, body, stream);
     if (!res.ok) {
-      throw new AiProviderError(`Gemini chat failed (${res.status}): ${await errorDetail(res)}`);
+      throw new GeminiHttpError("Gemini chat", res.status, await errorDetail(res));
     }
 
     if (!stream) {
@@ -165,21 +400,30 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
   readonly name = "gemini";
   readonly dimensions: number;
   private readonly cfg: GeminiConfig;
+  private readonly pool: GeminiKeyPool;
 
   constructor(cfg: GeminiConfig) {
     this.cfg = cfg;
     this.dimensions = cfg.embeddingDimensions;
+    this.pool = poolForConfig(cfg);
   }
 
   async embed(texts: string[], purpose: "query" | "passage" = "passage"): Promise<number[][]> {
-    if (!this.cfg.apiKey) {
+    if (this.pool.size === 0) {
       throw new AiProviderError("GEMINI_API_KEY is not configured");
     }
     if (texts.length === 0) return [];
+    return withGeminiKeys(this.pool, "Gemini embeddings", (apiKey) =>
+      this.embedWithKey(apiKey, texts, purpose),
+    );
+  }
 
+  private async embedWithKey(
+    apiKey: string,
+    texts: string[],
+    purpose: "query" | "passage",
+  ): Promise<number[][]> {
     const relayPath = `models/${encodeURIComponent(this.cfg.embeddingModel)}:batchEmbedContents`;
-    const url = `${geminiBase(this.cfg)}/${relayPath}`;
-
     const body = {
       requests: texts.map((text) => ({
         model: `models/${this.cfg.embeddingModel}`,
@@ -191,23 +435,9 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
       })),
     };
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": this.cfg.apiKey,
-        ...relayHeaders(this.cfg, relayPath),
-      },
-      signal: AbortSignal.timeout(this.cfg.timeoutMs),
-      body: JSON.stringify(body),
-    }).catch((error: unknown) => {
-      throw transportError(error, this.cfg.timeoutMs);
-    });
-
+    const res = await postGemini(this.cfg, apiKey, relayPath, body, false);
     if (!res.ok) {
-      throw new AiProviderError(
-        `Gemini embeddings failed (${res.status}): ${await errorDetail(res)}`,
-      );
+      throw new GeminiHttpError("Gemini embeddings", res.status, await errorDetail(res));
     }
 
     const json = (await res.json()) as GeminiEmbeddingResponse;

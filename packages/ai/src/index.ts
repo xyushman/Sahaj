@@ -1,6 +1,6 @@
 import { FlashRankReranker, LexicalReranker } from "./rerank";
 import { BedrockChatProvider, BedrockEmbeddingProvider } from "./bedrock";
-import { GeminiChatProvider, GeminiEmbeddingProvider } from "./gemini";
+import { GeminiChatProvider, GeminiEmbeddingProvider, GeminiKeyPool } from "./gemini";
 import {
   MockChatProvider,
   MockEmbeddingProvider,
@@ -35,24 +35,41 @@ export {
   cosineSimilarity,
   deterministicVector,
 } from "./mock";
-export { GeminiChatProvider, GeminiEmbeddingProvider } from "./gemini";
+export { GeminiChatProvider, GeminiEmbeddingProvider, GeminiKeyPool } from "./gemini";
 export { OpenAiCompatibleChatProvider, OpenAiEmbeddingProvider } from "./openai-compatible";
 
 export function createAiProviders(cfg: AiConfig): AiProviders {
+  const geminiKeys = normalizedGeminiKeys(cfg);
+  const geminiPool =
+    cfg.chatProvider === "gemini" || cfg.embeddingProvider === "gemini"
+      ? new GeminiKeyPool(geminiKeys)
+      : undefined;
   return {
-    chat: createChatProvider(cfg),
-    embeddings: createEmbeddingProvider(cfg),
+    chat: createChatProvider(cfg, geminiPool),
+    embeddings: createEmbeddingProvider(cfg, geminiPool),
     rerank: createRerankProvider(cfg),
   };
 }
 
-function createChatProvider(cfg: AiConfig): ChatProvider {
+function normalizedGeminiKeys(cfg: AiConfig): string[] {
+  return [
+    ...new Set(
+      [cfg.geminiApiKey, ...(cfg.geminiApiKeys ?? [])]
+        .map((key) => (key ?? "").trim())
+        .filter((key) => key.length > 0),
+    ),
+  ];
+}
+
+function createChatProvider(cfg: AiConfig, geminiPool?: GeminiKeyPool): ChatProvider {
   switch (cfg.chatProvider) {
     case "mock":
       return new MockChatProvider();
     case "gemini":
       return new GeminiChatProvider({
         apiKey: cfg.geminiApiKey ?? "",
+        apiKeys: normalizedGeminiKeys(cfg),
+        keyPool: geminiPool,
         baseUrl: cfg.geminiBaseUrl,
         chatModel: cfg.geminiChatModel,
         embeddingModel: cfg.geminiEmbeddingModel,
@@ -97,13 +114,15 @@ function createChatProvider(cfg: AiConfig): ChatProvider {
   }
 }
 
-function createEmbeddingProvider(cfg: AiConfig): EmbeddingProvider {
+function createEmbeddingProvider(cfg: AiConfig, geminiPool?: GeminiKeyPool): EmbeddingProvider {
   switch (cfg.embeddingProvider) {
     case "mock":
       return new MockEmbeddingProvider(cfg.embeddingDimensions);
     case "gemini":
       return new GeminiEmbeddingProvider({
         apiKey: cfg.geminiApiKey ?? "",
+        apiKeys: normalizedGeminiKeys(cfg),
+        keyPool: geminiPool,
         baseUrl: cfg.geminiBaseUrl,
         chatModel: cfg.geminiChatModel,
         embeddingModel: cfg.geminiEmbeddingModel,

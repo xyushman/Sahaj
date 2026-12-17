@@ -343,14 +343,14 @@ EMBEDDING_PROVIDER=mock   # mock | e5 | gemini | openai | bedrock
 RERANK_PROVIDER=lexical   # lexical | flashrank | none | mock | bedrock
 ```
 
-| Provider         | Chat | Embeddings | Notes                                                                                  |
-| ---------------- | ---- | ---------- | -------------------------------------------------------------------------------------- |
-| `mock` (default) | ✅   | ✅         | Deterministic, offline, no keys. Used by tests and CI.                                 |
-| `e5`             | ❌   | ✅         | Local multilingual embeddings. Set `EMBEDDING_PROVIDER=e5`.                            |
-| `gemini`         | ✅   | ✅         | One `GEMINI_API_KEY` covers both. Defaults: `gemini-2.5-flash` + `gemini-embedding-2`. |
-| `grok` (xAI)     | ✅   | ❌         | OpenAI-compatible chat only; pair with Gemini/OpenAI embeddings.                       |
-| `openai`         | ✅   | ✅         | Any OpenAI-compatible base URL.                                                        |
-| `bedrock`        | stub | stub       | Interface reserved for the AWS sandbox; throws until implemented.                      |
+| Provider         | Chat | Embeddings | Notes                                                                              |
+| ---------------- | ---- | ---------- | ---------------------------------------------------------------------------------- |
+| `mock` (default) | ✅   | ✅         | Deterministic, offline, no keys. Used by tests and CI.                             |
+| `e5`             | ❌   | ✅         | Local multilingual embeddings. Set `EMBEDDING_PROVIDER=e5`.                        |
+| `gemini`         | ✅   | ✅         | Key pool rotates round-robin. Defaults: `gemini-2.5-flash` + `gemini-embedding-2`. |
+| `grok` (xAI)     | ✅   | ❌         | OpenAI-compatible chat only; pair with Gemini/OpenAI embeddings.                   |
+| `openai`         | ✅   | ✅         | Any OpenAI-compatible base URL.                                                    |
+| `bedrock`        | stub | stub       | Interface reserved for the AWS sandbox; throws until implemented.                  |
 
 If a real provider is selected without a key, the API logs a warning and falls back to `mock`
 instead of breaking local dev.
@@ -358,8 +358,28 @@ instead of breaking local dev.
 Gemini details that matter in practice: the key travels in `x-goog-api-key`, never in a URL; the
 embedding path uses asymmetric `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task types; and thinking is
 pinned (`GEMINI_THINKING_LEVEL=low` for 3.x, `GEMINI_THINKING_BUDGET=0` for 2.5) because the default
-can hold the first token for a minute. `/v1/health` reports the exact chat model and embedding model
-the process is using.
+can hold the first token for a minute. `/v1/health` reports the exact chat model, embedding model and
+`geminiKeys` pool size the process is using.
+
+**Multiple Gemini keys.** Keep the primary key in `GEMINI_API_KEY` and list additional keys in
+`GEMINI_API_KEYS=key2,key3` (comma or whitespace separated; duplicates are dropped). Three free-tier
+accounts give **45 requests/minute and 1,500 requests/day** in aggregate. One in-process pool is
+shared by chat and embeddings and rotates requests round-robin across ready keys:
+
+- **Per-minute 429** — the key is benched for Google's `retryDelay` and the same request immediately
+  tries the next ready key instead of failing.
+- **Daily-quota 429** — the key is benched until its quoted reset (for example
+  `Please retry in 22h49m...`; 30 minutes if no hint is present) while the other keys keep serving.
+  When every key is benched, the provider returns the last 429 detail with the remaining retry wait
+  and the existing `search_only` `quota` fallback applies.
+- **Rejected key** — `401`, key-related `403`, or `400 API_KEY_INVALID` benches just that key for
+  24 hours.
+- **Other errors** — timeouts, 5xx and non-key 4xx responses are not rotated; they propagate with
+  the existing retry/breaker behavior.
+
+Keys never appear in URLs or logs. Cooldowns are per process (API and crawler child observe their
+own state). The Vercel relay needs no change: each request carries the selected key in
+`x-goog-api-key`, so the keys stay on the API host.
 
 If the API host runs in a region Google blocks with
 `400 User location is not supported for the API use`, point `GEMINI_BASE_URL` at a relay in a
@@ -371,7 +391,7 @@ pinned to `iad1`:
 GEMINI_BASE_URL=https://sahej.xyushman.qzz.io/api/gemini
 ```
 
-Both chat and embeddings then travel through the relay with `GEMINI_API_KEY` in
+Both chat and embeddings then travel through the relay with the selected key from the pool in
 `x-goog-api-key` and the target method in `x-sahaj-gemini-path` (the relay rewrite collapses the
 URL suffix); the relay accepts only `generateContent`, `streamGenerateContent`, `embedContent`
 and `batchEmbedContents` for `models/*`. Leave `GEMINI_BASE_URL` unset when the host can reach
@@ -395,7 +415,7 @@ It restores the curated index when it finishes. No network and no key: the base 
 That fixture does not prove a hosted endpoint or Gemini's wire format. Those are covered separately:
 
 ```bash
-pnpm prove:gemini   # needs GEMINI_API_KEY; exits 2 with no key
+pnpm prove:gemini   # needs GEMINI_API_KEY or GEMINI_API_KEYS; exits 2 with no key
 ```
 
 It boots the real API on :8093 with the Gemini adapter, streams a cited answer, checks the

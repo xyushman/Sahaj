@@ -6,12 +6,19 @@ import {
   createAiProviders,
 } from "@sahaj/ai";
 import type { AiConfig } from "@sahaj/ai";
-import { aiConfig } from "./config";
+import { aiConfig, geminiApiKeys } from "./config";
+
+function hasGeminiKey(config: AiConfig): boolean {
+  return (
+    Boolean(config.geminiApiKey?.trim()) ||
+    (config.geminiApiKeys?.some((key) => key.trim().length > 0) ?? false)
+  );
+}
 
 function hasKeyForChat(config: AiConfig): boolean {
   switch (config.chatProvider) {
     case "gemini":
-      return Boolean(config.geminiApiKey);
+      return hasGeminiKey(config);
     case "grok":
       return Boolean(config.xaiApiKey);
     case "openai":
@@ -28,7 +35,7 @@ function hasKeyForChat(config: AiConfig): boolean {
 function hasKeyForEmbeddings(config: AiConfig): boolean {
   switch (config.embeddingProvider) {
     case "gemini":
-      return Boolean(config.geminiApiKey);
+      return hasGeminiKey(config);
     case "openai":
       return Boolean(config.openaiApiKey);
     case "e5":
@@ -63,6 +70,13 @@ function resolveConfig(): AiConfig {
 }
 
 const resolved = resolveConfig();
+if (resolved.chatProvider === "gemini" || resolved.embeddingProvider === "gemini") {
+  if (geminiApiKeys.length > 1) {
+    console.info(
+      `[ai] Gemini key pool: ${geminiApiKeys.length} keys (round-robin + quota cooldowns).`,
+    );
+  }
+}
 export const ai = createAiProviders(resolved);
 export const usesMultilingualE5 =
   resolved.embeddingProvider === "e5" ||

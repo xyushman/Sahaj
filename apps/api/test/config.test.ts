@@ -51,6 +51,40 @@ describe("production configuration", () => {
     expect(result.stderr).toContain("GEMINI_API_KEY");
   });
 
+  it("accepts GEMINI_API_KEYS instead of a single GEMINI_API_KEY", () => {
+    const result = boot({ GEMINI_API_KEY: "", GEMINI_API_KEYS: "key-one,key-two" });
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+  });
+
+  it("merges, trims and dedupes GEMINI_API_KEY and GEMINI_API_KEYS in order", () => {
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      NODE_ENV: "production",
+      SESSION_SECRET: "a".repeat(48),
+      ADMIN_TOKEN: "b".repeat(32),
+      SAHAJ_DEV_ALLOW_ANY_KEY: "false",
+      ALLOWED_ORIGINS: "https://sahaj.example",
+      DATABASE_URL: "postgres://sahaj:strong-password@db:5432/sahaj",
+      CHAT_PROVIDER: "gemini",
+      EMBEDDING_PROVIDER: "gemini",
+      GEMINI_API_KEY: "key-one",
+      GEMINI_API_KEYS: " key-two, key-three\nkey-one ",
+    };
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--import",
+        "tsx",
+        "-e",
+        "import('./src/config.ts').then((m) => console.log(JSON.stringify(m.geminiApiKeys)))",
+      ],
+      { cwd, env, encoding: "utf8", timeout: 30_000 },
+    );
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe('["key-one","key-two","key-three"]');
+  });
+
   it("refuses the demo database password", () => {
     const result = boot({ DATABASE_URL: "postgres://sahaj:sahaj@db:5432/sahaj" });
     expect(result.status).not.toBe(0);

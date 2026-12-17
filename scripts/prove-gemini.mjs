@@ -18,29 +18,39 @@ import { readFileSync } from "node:fs";
 const PORT = 8093;
 const BASE = `http://127.0.0.1:${PORT}`;
 
-function localKey() {
-  if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
+function localGeminiEnv() {
+  const fromProcess = {
+    ...(process.env.GEMINI_API_KEY ? { GEMINI_API_KEY: process.env.GEMINI_API_KEY } : {}),
+    ...(process.env.GEMINI_API_KEYS ? { GEMINI_API_KEYS: process.env.GEMINI_API_KEYS } : {}),
+  };
+  if (Object.keys(fromProcess).length > 0) return fromProcess;
   try {
     const env = readFileSync(".env", "utf8");
-    return /^GEMINI_API_KEY=(.+)$/m.exec(env)?.[1]?.trim() ?? "";
+    const pick = (name) => new RegExp(`^${name}=(.+)$`, "m").exec(env)?.[1]?.trim() ?? "";
+    const primary = pick("GEMINI_API_KEY");
+    const extras = pick("GEMINI_API_KEYS");
+    return {
+      ...(primary ? { GEMINI_API_KEY: primary } : {}),
+      ...(extras ? { GEMINI_API_KEYS: extras } : {}),
+    };
   } catch {
-    return "";
+    return {};
   }
 }
 
-const key = localKey();
-if (!key) {
-  console.log("SKIPPED: no GEMINI_API_KEY in the environment or .env");
+const geminiEnv = localGeminiEnv();
+if (Object.keys(geminiEnv).length === 0) {
+  console.log("SKIPPED: no GEMINI_API_KEY or GEMINI_API_KEYS in the environment or .env");
   process.exit(2);
 }
 
 const env = {
   ...process.env,
+  ...geminiEnv,
   PORT: String(PORT),
   HOST: "127.0.0.1",
   CHAT_PROVIDER: "gemini",
   EMBEDDING_PROVIDER: "mock",
-  GEMINI_API_KEY: key,
   GEMINI_CHAT_MODEL: process.env.GEMINI_CHAT_MODEL ?? "gemini-2.5-flash",
   GEMINI_THINKING_BUDGET: process.env.GEMINI_THINKING_BUDGET ?? "0",
   LLM_TIMEOUT_MS: process.env.LLM_TIMEOUT_MS ?? "45000",

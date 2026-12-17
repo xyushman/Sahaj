@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GeminiChatProvider, GeminiEmbeddingProvider } from "../src/gemini";
-import type { GenerationRequest } from "../src/types";
+import { createAiProviders } from "../src";
+import type { AiConfig, GenerationRequest } from "../src/types";
 
 const base = {
   apiKey: "test-key",
@@ -26,14 +27,31 @@ const request: GenerationRequest = {
 
 type Call = [url: string, init?: RequestInit];
 
-function stubFetch(response: () => Response) {
-  const fetch = vi.fn(async (_url: string, _init?: RequestInit) => response());
+function stubFetch(handler: (url: string, init?: RequestInit) => Response) {
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => handler(url, init));
   vi.stubGlobal("fetch", fetch);
   return fetch;
 }
 
 const bodyOf = (call: Call) => JSON.parse(String(call[1]?.body));
 const headersOf = (call: Call) => call[1]?.headers as Record<string, string>;
+const headerOf = (init?: RequestInit) =>
+  (init?.headers as Record<string, string> | undefined)?.["x-goog-api-key"];
+const chatOk = () => Response.json({ candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+
+function quotaResponse(quotaId: string, message: string, retryDelay?: string): Response {
+  return Response.json(
+    {
+      error: {
+        code: 429,
+        message,
+        status: "RESOURCE_EXHAUSTED",
+        details: [{ violations: [{ quotaId }] }, ...(retryDelay ? [{ retryDelay }] : [])],
+      },
+    },
+    { status: 429 },
+  );
+}
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -197,5 +215,197 @@ describe("Gemini embeddings adapter", () => {
     expect(fetch.mock.calls[0]![0]).toBe(
       "https://relay.example.test/api/gemini/models/gemini-embedding-2:batchEmbedContents",
     );
+  });
+});
+
+describe("Gemini key rotation", () => {
+  it("round-robins requests across multiple keys", async () => {
+    const fetch = stubFetch(() => chatOk());
+    const provider = new GeminiChatProvider({
+      ...base,
+      apiKey: "",
+      apiKeys: ["key-a", "key-b", "key-c"],
+    });
+
+    for (let i = 0; i < 4; i += 1) await provider.generate(request);
+
+    const used = fetch.mock.calls.map((call) => headersOf(call)["x-goog-api-key"]);
+    expect(used).toEqual(["key-a", "key-b", "key-c", "key-a"]);
+    for (const call of fetch.mock.calls) expect(call[0]).not.toContain("key=");
+  });
+
+  it("benches a daily-quota key until its reset and keeps serving from the next key", async () => {
+    const used: string[] = [];
+    const fetch = stubFetch((_url, init) => {
+      const key = headerOf(init)!;
+      used.push(key);
+      if (key === "key-a") {
+        return quotaResponse(
+          "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+          "Quota exceeded for metric: generate_content_free_tier_requests, limit: 500. Please retry in 22h49m20.123s.",
+        );
+      }
+      return chatOk();
+    });
+    const provider = new GeminiChatProvider({
+      ...base,
+      apiKey: "",
+      apiKeys: ["key-a", "key-b"],
+    });
+
+    await provider.generate(request);
+    expect(used).toEqual(["key-a", "key-b"]);
+
+    used.length = 0;
+    await provider.generate(request);
+    await provider.generate(request);
+    expect(used).toEqual(["key-b", "key-b"]);
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it("benches a per-minute key only for its retryDelay, then uses it again", async () => {
+    let now = 1_700_000_000_000;
+    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => now);
+    try {
+      let failA = true;
+      const used: string[] = [];
+      stubFetch((_url, init) => {
+        const key = headerOf(init)!;
+        used.push(key);
+        if (key === "key-a" && failA) {
+          return quotaResponse(
+            "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+            "Quota exceeded for metric: generate_content_free_tier_requests.",
+            "11s",
+          );
+        }
+        return chatOk();
+      });
+      const provider = new GeminiChatProvider({
+        ...base,
+        apiKey: "",
+        apiKeys: ["key-a", "key-b"],
+      });
+
+      await provider.generate(request);
+      expect(used).toEqual(["key-a", "key-b"]);
+
+      now += 5_000;
+      used.length = 0;
+      await provider.generate(request);
+      expect(used).toEqual(["key-b"]);
+
+      now += 7_000;
+      failA = false;
+      used.length = 0;
+      await provider.generate(request);
+      expect(used).toEqual(["key-a"]);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  it("tries every key before failing and preserves the quota classification", async () => {
+    const fetch = stubFetch(() =>
+      quotaResponse(
+        "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+        "Quota exceeded for metric: generate_content_free_tier_requests, limit: 500. Please retry in 22h.",
+      ),
+    );
+    const provider = new GeminiChatProvider({
+      ...base,
+      apiKey: "",
+      apiKeys: ["key-a", "key-b", "key-c"],
+    });
+
+    const error = await provider.generate(request).catch((caught: unknown) => caught);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    const message = (error as Error).message;
+    expect(message).toContain("Gemini chat failed (429)");
+    expect(message).toContain("PerDay");
+    expect(message).toContain("gemini keys 0/3 ready");
+
+    const second = await provider.generate(request).catch((caught: unknown) => caught);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect((second as Error).message).toContain("Gemini chat failed (429)");
+    expect((second as Error).message).toContain("PerDay");
+  });
+
+  it("retires a key rejected with API_KEY_INVALID", async () => {
+    const used: string[] = [];
+    stubFetch((_url, init) => {
+      const key = headerOf(init)!;
+      used.push(key);
+      if (key === "key-bad") {
+        return Response.json(
+          {
+            error: {
+              code: 400,
+              message: "API key not valid. Please pass a valid API key.",
+              status: "INVALID_ARGUMENT",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      return chatOk();
+    });
+    const provider = new GeminiChatProvider({
+      ...base,
+      apiKey: "",
+      apiKeys: ["key-bad", "key-good"],
+    });
+
+    await provider.generate(request);
+    used.length = 0;
+    await provider.generate(request);
+    expect(used).toEqual(["key-good"]);
+  });
+
+  it("shares one key pool between chat and embeddings", async () => {
+    const config: AiConfig = {
+      chatProvider: "gemini",
+      embeddingProvider: "gemini",
+      rerankProvider: "lexical",
+      geminiApiKey: "",
+      geminiApiKeys: ["key-a", "key-b"],
+      geminiChatModel: "gemini-3.5-flash",
+      geminiEmbeddingModel: "gemini-embedding-2",
+      xaiBaseUrl: "https://api.x.ai/v1",
+      xaiChatModel: "grok-3-mini",
+      openaiBaseUrl: "https://api.openai.com/v1",
+      openaiChatModel: "gpt-4o-mini",
+      openaiEmbeddingModel: "text-embedding-3-small",
+      unslothBaseUrl: "http://127.0.0.1:8888/v1",
+      unslothApiKey: "local",
+      unslothChatModel: "local-model",
+      embeddingDimensions: 1024,
+      chatTimeoutMs: 5_000,
+      embeddingTimeoutMs: 5_000,
+    };
+    const used: string[] = [];
+    stubFetch((url, init) => {
+      const key = headerOf(init)!;
+      used.push(key);
+      if (key === "key-a") {
+        return quotaResponse(
+          "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+          "Quota exceeded. Please retry in 22h.",
+        );
+      }
+      if (url.includes("batchEmbedContents")) {
+        return Response.json({ embeddings: [{ values: [0.1, 0.2] }] });
+      }
+      return chatOk();
+    });
+
+    const ai = createAiProviders(config);
+    await ai.chat.generate(request);
+    expect(used).toEqual(["key-a", "key-b"]);
+    used.length = 0;
+    const vectors = await ai.embeddings.embed(["minimum balance?"], "query");
+    expect(vectors).toEqual([[0.1, 0.2]]);
+    // key-a is still benched by the shared pool, so embeddings skip it.
+    expect(used).toEqual(["key-b"]);
   });
 });

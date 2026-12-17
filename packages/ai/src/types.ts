@@ -102,6 +102,8 @@ export interface AiConfig {
   flashrankUrl?: string;
   flashrankTimeoutMs?: number;
   geminiApiKey?: string;
+  /** Full Gemini key list; rotated round-robin with `geminiApiKey` when both are set. */
+  geminiApiKeys?: string[];
   /** Override the Gemini API base, e.g. a relay in a supported region. */
   geminiBaseUrl?: string;
   geminiChatModel: string;

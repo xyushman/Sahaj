@@ -31,17 +31,17 @@ if (report === baseline) {
 }
 
 function hasGeminiKey() {
-  if (process.env.GEMINI_API_KEY?.trim()) return true;
+  if (process.env.GEMINI_API_KEY?.trim() || process.env.GEMINI_API_KEYS?.trim()) return true;
   try {
     const env = readFileSync(resolve(root, ".env"), "utf8");
-    return /^GEMINI_API_KEY=\S+/m.test(env);
+    return /^GEMINI_API_KEY=\S+/m.test(env) || /^GEMINI_API_KEYS=\S+/m.test(env);
   } catch {
     return false;
   }
 }
 
 if (!hasGeminiKey()) {
-  console.log("SKIPPED: no GEMINI_API_KEY in the environment or .env");
+  console.log("SKIPPED: no GEMINI_API_KEY or GEMINI_API_KEYS in the environment or .env");
   process.exit(2);
 }
 

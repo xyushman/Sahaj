@@ -50,6 +50,8 @@ const EnvSchema = z.object({
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1024),
 
   GEMINI_API_KEY: z.string().optional(),
+  /** Extra Gemini keys, comma or whitespace separated; rotated with GEMINI_API_KEY. */
+  GEMINI_API_KEYS: z.string().optional(),
   /** Override the Gemini API base, e.g. a relay in a supported region. */
   GEMINI_BASE_URL: z.preprocess(
     (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
@@ -114,6 +116,16 @@ const EnvSchema = z.object({
 
 export const env = EnvSchema.parse(process.env);
 
+/** Primary key first, then any comma/space-separated extras, deduplicated. */
+function geminiKeyList(value: { GEMINI_API_KEY?: string; GEMINI_API_KEYS?: string }): string[] {
+  const keys = [value.GEMINI_API_KEY ?? "", ...(value.GEMINI_API_KEYS ?? "").split(/[,\s]+/)]
+    .map((key) => key.trim())
+    .filter((key) => key.length > 0);
+  return [...new Set(keys)];
+}
+
+export const geminiApiKeys = geminiKeyList(env);
+
 const DEV_SESSION_SECRET = "dev-only-change-me";
 const DEV_ADMIN_TOKEN = "dev-admin-token";
 
@@ -147,11 +159,11 @@ function productionProblems(value: z.infer<typeof EnvSchema>): string[] {
   } catch {
     problems.push("DATABASE_URL is not a valid connection URL");
   }
-  if (value.CHAT_PROVIDER === "gemini" && !value.GEMINI_API_KEY) {
-    problems.push("CHAT_PROVIDER=gemini needs GEMINI_API_KEY");
+  if (value.CHAT_PROVIDER === "gemini" && geminiKeyList(value).length === 0) {
+    problems.push("CHAT_PROVIDER=gemini needs GEMINI_API_KEY or GEMINI_API_KEYS");
   }
-  if (value.EMBEDDING_PROVIDER === "gemini" && !value.GEMINI_API_KEY) {
-    problems.push("EMBEDDING_PROVIDER=gemini needs GEMINI_API_KEY");
+  if (value.EMBEDDING_PROVIDER === "gemini" && geminiKeyList(value).length === 0) {
+    problems.push("EMBEDDING_PROVIDER=gemini needs GEMINI_API_KEY or GEMINI_API_KEYS");
   }
   if (value.CHAT_PROVIDER === "openai" && !value.OPENAI_API_KEY) {
     problems.push("CHAT_PROVIDER=openai needs OPENAI_API_KEY");
@@ -197,7 +209,8 @@ export const aiConfig: AiConfig = {
   rerankProvider: env.RERANK_PROVIDER,
   flashrankUrl: env.FLASHRANK_URL,
   flashrankTimeoutMs: env.FLASHRANK_TIMEOUT_MS,
-  geminiApiKey: env.GEMINI_API_KEY,
+  geminiApiKey: geminiApiKeys[0],
+  geminiApiKeys,
   geminiBaseUrl: env.GEMINI_BASE_URL,
   geminiChatModel: env.GEMINI_CHAT_MODEL,
   geminiEmbeddingModel: env.GEMINI_EMBEDDING_MODEL,

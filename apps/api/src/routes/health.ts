@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { HealthResponseSchema } from "@sahaj/types";
 import { CORPUS_VERSION, CORPUS_PAGES, CORPUS_FACTS, allChunks } from "@sahaj/corpus";
-import { env } from "../config";
+import { env, geminiApiKeys } from "../config";
 import { getIndexVersion, pingDb } from "../db";
 import { pingRedis } from "../redis";
 import { ai, chatModelId, embeddingModelId } from "../ai";
@@ -24,6 +24,10 @@ export async function healthRoutes(app: FastifyInstance): Promise<void> {
       modeling: env.CHAT_PROVIDER === "unsloth" ? env.UNSLOTH_CHAT_MODEL : undefined,
       model: chatModelId,
       embeddingModel: embeddingModelId,
+      geminiKeys:
+        env.CHAT_PROVIDER === "gemini" || env.EMBEDDING_PROVIDER === "gemini"
+          ? geminiApiKeys.length
+          : undefined,
       breaker,
       corpus: {
         version: CORPUS_VERSION,
@@ -67,7 +71,7 @@ async function pingLlm(): Promise<"ok" | "down"> {
     }
   }
 
-  if (env.CHAT_PROVIDER === "gemini") return env.GEMINI_API_KEY ? "ok" : "down";
+  if (env.CHAT_PROVIDER === "gemini") return geminiApiKeys.length > 0 ? "ok" : "down";
   if (env.CHAT_PROVIDER === "grok") return env.XAI_API_KEY ? "ok" : "down";
   if (env.CHAT_PROVIDER === "openai") return env.OPENAI_API_KEY ? "ok" : "down";
   return "ok";

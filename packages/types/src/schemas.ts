@@ -297,6 +297,8 @@ export const HealthResponseSchema = z.object({
   model: z.string().optional(),
   /** The embedding model and dimensions the index was built with. */
   embeddingModel: z.string().optional(),
+  /** Number of Gemini API keys in the process pool; never the key values. */
+  geminiKeys: z.number().int().nonnegative().optional(),
   /** Per-process circuit state for the chat provider. */
   breaker: z
     .object({
