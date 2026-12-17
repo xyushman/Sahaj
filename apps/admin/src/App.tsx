@@ -1351,10 +1351,10 @@ function AdminLogin({ onToken }: { onToken: (token: string) => void }): ReactEle
               }}
             >
               <KeyRound size={15} />
-              Fill demo token
+              Demo token
             </button>
             <p className="login__foot login__foot--demo">
-              Hackathon demo build: this fills the deployment token and unlocks the console in one
+              Showcase build: this fills the deployment admin token and unlocks the console in one
               click. A regular production build leaves the button out.
             </p>
           </>

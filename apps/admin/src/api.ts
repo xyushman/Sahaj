@@ -38,8 +38,9 @@ export function clearAdminToken(): void {
 
 /**
  * Optional one-click access for hackathon/demo builds. Only a build that was
- * given VITE_DEMO_ADMIN_TOKEN carries one (scripts/prod-env.mjs --demo does
- * that); a regular production build ships no demo token, so no button renders.
+ * given VITE_DEMO_ADMIN_TOKEN carries one (scripts/prod-env.mjs --demo or the
+ * Vercel build environment does that); a regular production build ships no
+ * demo token, so no button renders.
  */
 export function getDemoAdminToken(): string {
   const built = (import.meta.env.VITE_DEMO_ADMIN_TOKEN as string | undefined)?.trim();

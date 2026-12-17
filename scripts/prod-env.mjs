@@ -5,7 +5,7 @@
  *   node scripts/prod-env.mjs            # refuse to overwrite an existing file
  *   node scripts/prod-env.mjs --force    # rotate every secret (invalidates sessions)
  *   node scripts/prod-env.mjs --demo     # also enable the console's one-click
- *                                        # "Fill demo token" button (hackathon builds)
+ *                                        # "Demo token" button (hackathon builds)
  *
  * --demo bakes the admin token into the console bundle so a judge can unlock
  * it in one click. Omit it for a real deployment: a token shipped in a
@@ -80,7 +80,7 @@ OFFICIAL_HOSTS=au.bank.in
 PUBLIC_PORT=${publicPort}
 TRUST_PROXY=true
 LOG_LEVEL=info
-${demo ? `\n# Hackathon build: the console renders a one-click "Fill demo token" button.\nVITE_DEMO_ADMIN_TOKEN=${adminToken}\n` : ""}
+${demo ? `\n# Hackathon build: the console renders a one-click "Demo token" button.\nVITE_DEMO_ADMIN_TOKEN=${adminToken}\n` : ""}
 ${providerBlock}`;
 
 writeFileSync(target, contents, { mode: 0o600 });
@@ -92,7 +92,7 @@ console.log(`  Admin token     ${adminToken}`);
 console.log(`  Site key        ${siteKey}`);
 console.log("");
 if (demo) {
-  console.log("  Demo unlock     ON — the console shows a 'Fill demo token' button.");
+  console.log("  Demo unlock     ON — the console shows a 'Demo token' button.");
   console.log("  The next build bakes this admin token into the console bundle;");
   console.log("  rebuild without --demo before a real deployment.");
 } else {

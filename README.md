@@ -143,9 +143,9 @@ What a production boot refuses, and why:
   `sessionStorage`; a rejected token sends you back to the prompt. Every `/v1/admin` route —
   including telemetry — checks that token.
 - A hackathon build opts into one-click access: generate with `pnpm prod:env --demo` (or put
-  `VITE_DEMO_ADMIN_TOKEN` in `.env.production`) and rebuild. The login card then shows **Fill
-  demo token**, which unlocks the console with the deployment token. Without that variable the
-  button is absent and no token is in the bundle; rotate with `--force` after the event.
+  `VITE_DEMO_ADMIN_TOKEN` in `.env.production`) and rebuild. The login card then shows **Demo
+  token**, which fills and unlocks the console with the deployment token. Without that variable
+  the button is absent and no token is in the bundle; rotate with `--force` after the event.
 - `/v1/metrics` returns 404 unless `METRICS_TOKEN` is set, then requires that bearer token.
 - CORS is the exact `ALLOWED_ORIGINS` list. `TRUST_PROXY` stays off unless nginx or a load balancer
   is actually in front, so a caller cannot forge its own rate-limit identity.
@@ -218,11 +218,11 @@ relay at `/api/gemini` (see below), pinned to `iad1`, which forwards requests wi
    | `VITE_WIDGET_URL` | Optional; production builds default to `/widget/`                                  |
 
    For a hackathon/demo deployment, also set `VITE_DEMO_ADMIN_TOKEN` to the backend's
-   `ADMIN_TOKEN`. That bakes the token into the console bundle and renders **Fill demo token** on
-   the login card, so a judge can unlock the console in one click. It is visible to anyone who
-   fetches the bundle; omit it for a real deployment, or rotate `ADMIN_TOKEN` after the event.
-   Never set `VITE_ADMIN_TOKEN`: the console prompts for the admin token and keeps it in
-   `sessionStorage`.
+   `ADMIN_TOKEN` in the **Vercel project environment** (not on the API host). That bakes the
+   token into the console bundle and renders **Demo token** on the login card, so a judge can
+   unlock the console in one click. It is visible to anyone who fetches the bundle; omit it for
+   a real deployment, or rotate `ADMIN_TOKEN` after the event. Never set `VITE_ADMIN_TOKEN`: the
+   console prompts for the admin token and keeps it in `sessionStorage`.
 
    Define the two required variables for every Vercel environment you build (Production and any
    Preview branch you test), otherwise the build stops with a missing-environment error. Set
@@ -230,7 +230,7 @@ relay at `/api/gemini` (see below), pinned to `iad1`, which forwards requests wi
 
 3. **Deploy and verify.** `npx vercel --prod` (or connect the Git repository in Vercel) publishes
    `/`, `/app`, `/console/`, `/widget/` and `/sahaj-widget.js`. Check `/`, open `/widget/` and
-   `/app/developers`, confirm `/console/` loads and accepts the admin token (or shows **Fill demo
+   `/app/developers`, confirm `/console/` loads and accepts the admin token (or shows **Demo
    token** when `VITE_DEMO_ADMIN_TOKEN` is set), confirm the API answers CORS from the Vercel
    origin, and ask one question in each language. Preview deployments have their own origins;
    because CORS and site-key origins are exact, add each origin you use or test only against the
