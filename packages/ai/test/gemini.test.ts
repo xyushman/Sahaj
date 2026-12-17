@@ -131,6 +131,42 @@ describe("Gemini chat adapter", () => {
     expect(headersOf(fetch.mock.calls[0]!)["x-sahaj-gemini-path"]).toBeUndefined();
     expect(fetch.mock.calls[0]![0]).toMatch(/^https:\/\/generativelanguage\.googleapis\.com\//);
   });
+
+  it("keeps quotaId, message and retryDelay from a 429 error body", async () => {
+    stubFetch(() =>
+      Response.json(
+        {
+          error: {
+            code: 429,
+            message:
+              "You exceeded your current quota. Quota exceeded for metric: generate_content_free_tier_requests",
+            status: "RESOURCE_EXHAUSTED",
+            details: [
+              {
+                violations: [
+                  {
+                    quotaMetric: "generate_content_free_tier_requests",
+                    quotaId: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+                  },
+                ],
+              },
+              { retryDelay: "11s" },
+            ],
+          },
+        },
+        { status: 429 },
+      ),
+    );
+
+    const provider = new GeminiChatProvider(base);
+    const error = await provider.generate(request).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(Error);
+    const message = (error as Error).message;
+    expect(message).toContain("Gemini chat failed (429)");
+    expect(message).toContain("RESOURCE_EXHAUSTED");
+    expect(message).toContain("PerMinute");
+    expect(message).toContain("retryDelay=11s");
+  });
 });
 
 describe("Gemini embeddings adapter", () => {

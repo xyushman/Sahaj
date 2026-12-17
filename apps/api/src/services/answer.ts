@@ -397,7 +397,14 @@ export async function answerQuestion(
           if (options.evaluation?.strictProvider) throw error;
           break;
         }
-        await sleep(backoffMs(attempt, retryBaseMs));
+        const retryAfter = retryAfterMs(detail);
+        if (retryAfter !== null && retryAfter <= MAX_PROVIDER_RETRY_WAIT_MS) {
+          // Respect the provider's own retry hint (a per-minute rate limit
+          // quotes the seconds until the window frees) instead of hot-looping.
+          await sleep(retryAfter + Math.floor(Math.random() * 250));
+        } else {
+          await sleep(backoffMs(attempt, retryBaseMs));
+        }
       }
     }
   }
@@ -701,9 +708,42 @@ function refused(
  */
 type ProviderFailureReason = "timeout" | "upstream" | "circuit_open" | "quota";
 
-function providerFailureReason(detail: string): "timeout" | "upstream" | "quota" {
+function isRateLimit(detail: string): boolean {
+  return /\b429\b/.test(detail) && /quota|resource_exhausted|exceeded|rate.?limit/i.test(detail);
+}
+
+/** A daily quota will not refill during a request's retry budget. */
+function isDailyQuota(detail: string): boolean {
+  return /PerDay|per[-_ ]?day|requests per day|per day limit|daily limit|daily quota/i.test(detail);
+}
+
+/** A per-minute window refills; the provider's retryDelay says when. */
+function isPerMinuteLimit(detail: string): boolean {
+  return /PerMinute|per[-_ ]?minute|requests per minute|per minute limit/i.test(detail);
+}
+
+/** Google's `retryDelay=11s` detail, or the prose `Please retry in 11.8s`. */
+function retryAfterMs(detail: string): number | null {
+  const structured = detail.match(/\bretryDelay=([0-9]+(?:\.[0-9]+)?)s\b/i);
+  if (structured) return Math.ceil(Number(structured[1]) * 1000);
+  const prose = detail.match(/\bretry in ([0-9]+(?:\.[0-9]+)?)\s*(ms|s)\b/i);
+  if (prose) {
+    return Math.ceil(Number(prose[1]) * (prose[2].toLowerCase() === "ms" ? 1 : 1000));
+  }
+  return null;
+}
+
+const MAX_PROVIDER_RETRY_WAIT_MS = 60_000;
+
+function providerFailureReason(detail: string): ProviderFailureReason {
   if (/timed out/i.test(detail)) return "timeout";
-  if (/\b429\b/.test(detail) && /quota|resource_exhausted|exceeded/i.test(detail)) return "quota";
+  if (isRateLimit(detail)) {
+    if (isDailyQuota(detail)) return "quota";
+    if (isPerMinuteLimit(detail)) return "upstream";
+    const wait = retryAfterMs(detail);
+    if (wait !== null && wait <= MAX_PROVIDER_RETRY_WAIT_MS) return "upstream";
+    return "quota";
+  }
   return "upstream";
 }
 
@@ -984,6 +1024,8 @@ function isRetryableProviderError(detail: string): boolean {
   // A quota-exhausted 429 will not recover during this turn's short backoff;
   // retrying only burns time and breaker budget.
   if (providerFailureReason(detail) === "quota") return false;
+  const retryAfter = retryAfterMs(detail);
+  if (retryAfter !== null && retryAfter > MAX_PROVIDER_RETRY_WAIT_MS) return false;
   const match = detail.match(/\b(?:failed|HTTP)\s*\((\d{3})\)/i);
   if (!match) return true;
   const status = Number(match[1]);

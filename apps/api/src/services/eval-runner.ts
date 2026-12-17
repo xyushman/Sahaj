@@ -131,7 +131,16 @@ export function startBenchmark(options: Parameters<typeof runBenchmark>[0] = {})
   startedAt: string;
 } {
   if (running) throw new Error("A benchmark run is already in progress");
-  void runBenchmark({ abortOnProviderFailure: true, ...options }).catch((error: unknown) => {
+  // The free Gemini tier allows 15 requests per minute; a 429 quotes its
+  // retryDelay (usually ~10-20 s). Give background runs enough attempts to
+  // wait out two windows before treating the provider as degraded.
+  const runOptions: Parameters<typeof runBenchmark>[0] = {
+    providerRetries: 4,
+    providerRetryBaseMs: 500,
+    ...options,
+    abortOnProviderFailure: true,
+  };
+  void runBenchmark(runOptions).catch((error: unknown) => {
     console.error(`[bench] run failed: ${error instanceof Error ? error.message : String(error)}`);
   });
   return { startedAt: lastStartedAt ?? new Date().toISOString() };

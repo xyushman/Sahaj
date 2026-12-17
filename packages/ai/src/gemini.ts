@@ -120,7 +120,7 @@ export class GeminiChatProvider implements ChatProvider {
     }
 
     if (!res.ok) {
-      throw new AiProviderError(`Gemini chat failed (${res.status}): ${await safeText(res)}`);
+      throw new AiProviderError(`Gemini chat failed (${res.status}): ${await errorDetail(res)}`);
     }
 
     if (!stream) {
@@ -205,7 +205,9 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
     });
 
     if (!res.ok) {
-      throw new AiProviderError(`Gemini embeddings failed (${res.status}): ${await safeText(res)}`);
+      throw new AiProviderError(
+        `Gemini embeddings failed (${res.status}): ${await errorDetail(res)}`,
+      );
     }
 
     const json = (await res.json()) as GeminiEmbeddingResponse;
@@ -253,10 +255,56 @@ function transportError(error: unknown, timeoutMs: number): AiProviderError {
   return new AiProviderError(`Gemini transport failed: ${detail}`);
 }
 
-async function safeText(res: Response): Promise<string> {
+/**
+ * Google's 429 body explains which quota was hit ("requests per minute" vs
+ * "requests per day") in the free-text message and in `details[].violations`
+ * (`quotaId`), and carries a `retryDelay`. Keep all three in one compact line
+ * so callers can tell a short rate limit (retry after delay) from a spent
+ * daily quota (fail fast).
+ */
+async function errorDetail(res: Response): Promise<string> {
+  let raw: string;
   try {
-    return (await res.text()).slice(0, 300);
+    raw = await res.text();
   } catch {
     return "<no body>";
+  }
+  const flat = raw.replace(/\s+/g, " ").trim();
+  try {
+    const parsed = JSON.parse(raw) as {
+      error?: {
+        status?: unknown;
+        message?: unknown;
+        details?: unknown;
+      };
+    };
+    const err = parsed.error;
+    if (!err || typeof err !== "object") return flat.slice(0, 800) || "<no body>";
+    const parts: string[] = [];
+    if (typeof err.status === "string") parts.push(err.status);
+    if (typeof err.message === "string") parts.push(err.message.replace(/\s+/g, " ").trim());
+    const quotaIds = new Set<string>();
+    let retryDelay: string | undefined;
+    if (Array.isArray(err.details)) {
+      for (const detail of err.details) {
+        if (!detail || typeof detail !== "object") continue;
+        const record = detail as Record<string, unknown>;
+        if (Array.isArray(record.violations)) {
+          for (const violation of record.violations) {
+            if (!violation || typeof violation !== "object") continue;
+            const quotaId = (violation as Record<string, unknown>).quotaId;
+            if (typeof quotaId === "string" && quotaId) quotaIds.add(quotaId);
+          }
+        }
+        if (typeof record.retryDelay === "string" && record.retryDelay) {
+          retryDelay = record.retryDelay;
+        }
+      }
+    }
+    if (quotaIds.size > 0) parts.push(`quotaId=${[...quotaIds].join(",")}`);
+    if (retryDelay) parts.push(`retryDelay=${retryDelay}`);
+    return parts.join(" | ").slice(0, 1200) || "<no body>";
+  } catch {
+    return flat.slice(0, 800) || "<no body>";
   }
 }

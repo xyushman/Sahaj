@@ -546,6 +546,61 @@ describe("degradation to search-only", () => {
     }
   });
 
+  it("retries a per-minute 429 using its retryDelay and still answers", async () => {
+    const original = ai.chat.generate.bind(ai.chat);
+    const generate = vi
+      .spyOn(ai.chat, "generate")
+      .mockRejectedValueOnce(
+        new Error(
+          "Gemini chat failed (429): RESOURCE_EXHAUSTED | You exceeded your current quota | quotaId=GenerateRequestsPerMinutePerProjectPerModel-FreeTier | retryDelay=0s",
+        ),
+      )
+      .mockImplementation((request) => original(request));
+    try {
+      const payload = await answerQuestion("What is the minimum average monthly balance?", {
+        useCache: false,
+        lang: "en",
+        evaluation: {
+          indexVersion: await getIndexVersion(),
+          providerRetries: 2,
+          providerRetryBaseMs: 1,
+        },
+      });
+      expect(generate).toHaveBeenCalledTimes(2);
+      expect(payload.done.verdict).toBe("answered");
+      expect(payload.done.fallback).toBeUndefined();
+    } finally {
+      generate.mockRestore();
+      resetBreaker();
+    }
+  });
+
+  it("fails fast on a per-day quota even when the provider gives a retryDelay", async () => {
+    const generate = vi
+      .spyOn(ai.chat, "generate")
+      .mockRejectedValue(
+        new Error(
+          "Gemini chat failed (429): RESOURCE_EXHAUSTED | Quota exceeded ... GenerateRequestsPerDayPerProjectPerModel-FreeTier | retryDelay=56s",
+        ),
+      );
+    try {
+      const payload = await answerQuestion("What is the minimum average monthly balance?", {
+        useCache: false,
+        lang: "en",
+        evaluation: {
+          indexVersion: await getIndexVersion(),
+          providerRetries: 2,
+          providerRetryBaseMs: 1,
+        },
+      });
+      expect(generate).toHaveBeenCalledTimes(1);
+      expect(payload.done.fallback).toEqual({ reason: "quota", attempts: 1 });
+    } finally {
+      generate.mockRestore();
+      resetBreaker();
+    }
+  });
+
   it("returns ranked official pages when the provider is unavailable", async () => {
     const failure = vi.spyOn(ai.chat, "generate").mockRejectedValue(new Error("upstream 503"));
     try {
