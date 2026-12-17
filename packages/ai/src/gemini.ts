@@ -50,6 +50,8 @@ export interface GeminiKeyPoolSnapshot {
   ready: number;
   cooldowns: Array<{ index: number; readyInMs: number }>;
   lastFailure: { status: number; detail: string } | null;
+  /** Latest provider error, including non-rotated failures that do not bench a key. */
+  lastError: { status: number | null; detail: string } | null;
 }
 
 function normalizeGeminiKeys(keys: Array<string | undefined>): string[] {
@@ -68,6 +70,7 @@ export class GeminiKeyPool {
   private readonly entries: Array<{ key: string; cooldownUntil: number }>;
   private cursor = 0;
   private lastFailure: GeminiKeyFailure | null = null;
+  private lastError: { status: number | null; detail: string } | null = null;
 
   constructor(keys: Array<string | undefined>) {
     this.entries = normalizeGeminiKeys(keys).map((key) => ({ key, cooldownUntil: 0 }));
@@ -93,7 +96,12 @@ export class GeminiKeyPool {
         }))
         .filter((entry) => entry.readyInMs > 0),
       lastFailure: this.lastFailure ? { ...this.lastFailure } : null,
+      lastError: this.lastError ? { ...this.lastError } : null,
     };
+  }
+
+  recordError(failure: { status: number | null; detail: string }): void {
+    this.lastError = { status: failure.status, detail: failure.detail };
   }
 
   /** Next usable key in round-robin order, or null when every key is benched. */
@@ -115,6 +123,7 @@ export class GeminiKeyPool {
     const entry = this.entries[index];
     if (entry) entry.cooldownUntil = Math.max(entry.cooldownUntil, now + cooldownMs);
     this.lastFailure = { status: failure.status, detail: failure.detail };
+    this.lastError = { status: failure.status, detail: failure.detail };
   }
 
   /** Error surfaced when no key is ready. Keeps the last 429 detail for callers. */
@@ -218,9 +227,18 @@ async function withGeminiKeys<T>(
     try {
       return await attempt(lease.key);
     } catch (error) {
-      if (!(error instanceof GeminiHttpError)) throw error;
+      if (!(error instanceof GeminiHttpError)) {
+        pool.recordError({
+          status: null,
+          detail: error instanceof Error ? error.message : String(error),
+        });
+        throw error;
+      }
       const cooldownMs = keyCooldownMs(error.status, error.detail);
-      if (cooldownMs === null) throw error;
+      if (cooldownMs === null) {
+        pool.recordError({ status: error.status, detail: error.detail });
+        throw error;
+      }
       pool.bench(lease.index, Date.now(), cooldownMs, {
         status: error.status,
         detail: error.detail,
