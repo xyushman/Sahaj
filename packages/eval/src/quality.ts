@@ -113,7 +113,7 @@ const RUBRIC: Record<string, string[]> = {
   "7 days to 10 years": ["day|दिन|din\\b", "year|वर्ष|साल|saal|saalon|\\bsal\\b"],
   "premature withdrawal and penalty": [
     "premature|समय से पहले|जल्दी|मैच्योरिटी से पहले|withdraw|pehle|jaldi",
-    "penalt|जुर्माना|शुल्क|charge|दंड|कटौती|jurmana|shulk",
+    "penalt|पेनल्टी|पेनाल्टी|पेनल्टि|जुर्माना|जुर्माने|शुल्क|charge|दंड|दण्ड|कटौती|कपात|jurmana|shulk",
   ],
   "₹500 monthly minimum": ["month|माह|मासिक|monthly|महीने|mahin"],
   "partnerships eligible": ["partnership|साझेदारी|भागीदारी|partners|साझेदार|पार्टनरशिप|पार्टनर"],
@@ -170,7 +170,7 @@ const RUBRIC: Record<string, string[]> = {
   ],
   "Premature withdrawal is allowed with a rate penalty.": [
     "premature|before maturity|समय से पहले|मैच्योरिटी से पहले|जल्दी|pehle|jaldi|withdraw",
-    "penalt|जुर्माना|दंड|शुल्क|charge|कटौती|jurmana|shulk|0\\.50|0\\.5",
+    "penalt|पेनल्टी|पेनाल्टी|पेनल्टि|जुर्माना|जुर्माने|दंड|दण्ड|शुल्क|charge|कटौती|कपात|jurmana|shulk|0\\.50|0\\.5",
   ],
   "Altura salaried income minimum is ₹25,000.": [
     "altura",

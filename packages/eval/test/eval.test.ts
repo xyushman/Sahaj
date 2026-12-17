@@ -226,6 +226,12 @@ describe("gold point rubric", () => {
     expect(scoreGoldPoints(["zero balance"], "ज़ीरो बैलेंस खाता").complete).toBe(true);
     expect(
       scoreGoldPoints(
+        ["premature withdrawal and penalty"],
+        "समय से पहले निकासी पर 0.50% की पेनल्टी लगती है।",
+      ).complete,
+    ).toBe(true);
+    expect(
+      scoreGoldPoints(
         ["The minimum instalment is ₹500."],
         "Yes, you can start an AU Recurring Deposit with a minimum monthly instalment of ₹500.",
       ).complete,
