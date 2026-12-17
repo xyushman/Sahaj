@@ -45,6 +45,13 @@ interface GeminiKeyFailure {
   readonly detail: string;
 }
 
+export interface GeminiKeyPoolSnapshot {
+  total: number;
+  ready: number;
+  cooldowns: Array<{ index: number; readyInMs: number }>;
+  lastFailure: { status: number; detail: string } | null;
+}
+
 function normalizeGeminiKeys(keys: Array<string | undefined>): string[] {
   return [...new Set(keys.map((key) => (key ?? "").trim()).filter((key) => key.length > 0))];
 }
@@ -72,6 +79,21 @@ export class GeminiKeyPool {
 
   readyCount(now = Date.now()): number {
     return this.entries.filter((entry) => entry.cooldownUntil <= now).length;
+  }
+
+  /** Admin diagnostics: counts, remaining cooldowns and last error; never keys. */
+  snapshot(now = Date.now()): GeminiKeyPoolSnapshot {
+    return {
+      total: this.entries.length,
+      ready: this.readyCount(now),
+      cooldowns: this.entries
+        .map((entry, index) => ({
+          index,
+          readyInMs: Math.max(0, entry.cooldownUntil - now),
+        }))
+        .filter((entry) => entry.readyInMs > 0),
+      lastFailure: this.lastFailure ? { ...this.lastFailure } : null,
+    };
   }
 
   /** Next usable key in round-robin order, or null when every key is benched. */
@@ -290,6 +312,11 @@ export class GeminiChatProvider implements ChatProvider {
     this.pool = poolForConfig(cfg);
   }
 
+  /** Admin diagnostics for the shared Gemini key pool; never exposes keys. */
+  keyPoolSnapshot(now = Date.now()): GeminiKeyPoolSnapshot {
+    return this.pool.snapshot(now);
+  }
+
   async generate(req: GenerationRequest): Promise<GenerationResult> {
     const { text, usage } = await this.call(req, false);
     const result = parseGenerationText(text, req);
@@ -406,6 +433,11 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
     this.cfg = cfg;
     this.dimensions = cfg.embeddingDimensions;
     this.pool = poolForConfig(cfg);
+  }
+
+  /** Admin diagnostics for the shared Gemini key pool; never exposes keys. */
+  keyPoolSnapshot(now = Date.now()): GeminiKeyPoolSnapshot {
+    return this.pool.snapshot(now);
   }
 
   async embed(texts: string[], purpose: "query" | "passage" = "passage"): Promise<number[][]> {

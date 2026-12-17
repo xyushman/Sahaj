@@ -1,4 +1,5 @@
 import {
+  GeminiChatProvider,
   MULTILINGUAL_E5,
   MockChatProvider,
   MockEmbeddingProvider,
@@ -78,6 +79,11 @@ if (resolved.chatProvider === "gemini" || resolved.embeddingProvider === "gemini
   }
 }
 export const ai = createAiProviders(resolved);
+
+/** Gemini pool state for admin diagnostics; null for other providers. */
+export function geminiPoolSnapshot() {
+  return ai.chat instanceof GeminiChatProvider ? ai.chat.keyPoolSnapshot() : null;
+}
 export const usesMultilingualE5 =
   resolved.embeddingProvider === "e5" ||
   (resolved.embeddingProvider === "openai" && resolved.openaiEmbeddingModel === MULTILINGUAL_E5);

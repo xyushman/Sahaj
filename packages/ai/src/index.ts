@@ -36,6 +36,7 @@ export {
   deterministicVector,
 } from "./mock";
 export { GeminiChatProvider, GeminiEmbeddingProvider, GeminiKeyPool } from "./gemini";
+export type { GeminiKeyPoolSnapshot } from "./gemini";
 export { OpenAiCompatibleChatProvider, OpenAiEmbeddingProvider } from "./openai-compatible";
 
 export function createAiProviders(cfg: AiConfig): AiProviders {

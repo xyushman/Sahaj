@@ -329,6 +329,14 @@ describe("Gemini key rotation", () => {
     expect(fetch).toHaveBeenCalledTimes(3);
     expect((second as Error).message).toContain("Gemini chat failed (429)");
     expect((second as Error).message).toContain("PerDay");
+
+    const snapshot = provider.keyPoolSnapshot();
+    expect(snapshot.total).toBe(3);
+    expect(snapshot.ready).toBe(0);
+    expect(snapshot.cooldowns).toHaveLength(3);
+    expect(snapshot.lastFailure?.status).toBe(429);
+    expect(snapshot.lastFailure?.detail).toContain("PerDay");
+    expect(JSON.stringify(snapshot)).not.toContain("key-a");
   });
 
   it("retires a key rejected with API_KEY_INVALID", async () => {

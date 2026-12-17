@@ -10,7 +10,7 @@ import {
   CORPUS_VERSION,
   allChunks,
 } from "@sahaj/corpus";
-import { ai } from "../ai";
+import { ai, chatModelId, geminiPoolSnapshot } from "../ai";
 import { env, officialHosts } from "../config";
 import { getIndexVersion, pingDb } from "../db";
 import { AppError } from "../lib/errors";
@@ -196,6 +196,12 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     }
     return publishConfig(version, "admin");
   });
+
+  app.get("/v1/admin/provider", async () => ({
+    provider: ai.chat.name,
+    model: chatModelId,
+    geminiPool: geminiPoolSnapshot(),
+  }));
 
   app.get("/v1/admin/eval/latest", async () => ({
     ...getBenchmarkState(),
