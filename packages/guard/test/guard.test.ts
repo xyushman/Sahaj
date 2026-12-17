@@ -46,7 +46,7 @@ describe("output guard", () => {
   });
 
   it("accepts an au.bank.in link", () => {
-    const result = checkOutput("See https://www.au.bank.in/contact-us", ["au.bank.in"]);
+    const result = checkOutput("See https://www.au.bank.in/support/contact-us", ["au.bank.in"]);
     expect(result.ok).toBe(true);
   });
 

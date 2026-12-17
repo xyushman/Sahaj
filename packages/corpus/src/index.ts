@@ -69,7 +69,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "savings-overview",
     title: "Savings Accounts — Features, Balance and Interest",
-    url: "https://www.au.bank.in/personal-banking/accounts/savings-account",
+    url: "https://www.au.bank.in/personal-banking/savings-account",
     pageType: "html",
     section: "Accounts",
     lastVerified: VERIFIED,
@@ -118,14 +118,13 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "savings-digital",
     title: "Digital Savings Account — Video KYC",
-    url: "https://www.au.bank.in/personal-banking/accounts/digital-savings-account",
+    url: "https://www.au.bank.in/personal-banking/savings-account/digital-savings-account",
     pageType: "html",
     section: "Accounts",
     lastVerified: VERIFIED,
     summary:
       "The digital savings account is opened through video KYC, has no minimum balance requirement in the demo snapshot, and includes a virtual debit card while the physical card is dispatched.",
-    summaryHi:
-      "डिजिटल बचत खाता वीडियो KYC से खुलता है और इस डेमो स्नैपशॉट में न्यूनतम बैलेंस की आवश्यकता नहीं है।",
+    summaryHi: "डिजिटल बचत खाता वीडियो KYC से खुलता है और इस डेमो स्नैपशॉट में न्यूनतम बैलेंस की आवश्यकता नहीं है।",
     summaryHinglish:
       "Digital savings account video KYC se khulta hai aur is demo snapshot mein minimum balance ki zaroorat nahi hai.",
     keywords: ["digital", "video kyc", "instant", "zero balance", "virtual debit card"],
@@ -159,7 +158,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "salary",
     title: "Salary Account — Zero Balance with Salary Credit",
-    url: "https://www.au.bank.in/personal-banking/accounts/salary-account",
+    url: "https://www.au.bank.in/personal-banking/savings-account/salary-account",
     pageType: "html",
     section: "Accounts",
     lastVerified: VERIFIED,
@@ -192,7 +191,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "documents",
     title: "Documents Required to Open an Account",
-    url: "https://www.au.bank.in/personal-banking/accounts/documents",
+    url: "https://www.au.bank.in/officially-valid-documents-for-kyc",
     pageType: "html",
     section: "Accounts",
     lastVerified: VERIFIED,
@@ -210,7 +209,16 @@ export const CORPUS_PAGES: CorpusPage[] = [
         "Resident individual checklist",
         "resident",
         "For a resident individual savings account, carry a PAN card, an accepted address proof such as a passport, driving licence, electricity bill or rent agreement, one recent passport-size photograph, and your signature on the account-opening form. Aadhaar is accepted for e-KYC where the customer consents.",
-        ["documents required", "pan card", "aadhaar", "address proof", "passport", "driving licence", "photo", "rent agreement"],
+        [
+          "documents required",
+          "pan card",
+          "aadhaar",
+          "address proof",
+          "passport",
+          "driving licence",
+          "photo",
+          "rent agreement",
+        ],
       ),
       chunk(
         "documents.proofs",
@@ -233,16 +241,16 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "fees",
     title: "Schedule of Charges",
-    url: "https://www.au.bank.in/content/dam/au/schedule-of-charges.pdf",
-    pageType: "pdf",
+    url: "https://www.au.bank.in/service-fee",
+    pageType: "html",
     section: "Pricing",
     lastVerified: VERIFIED,
     summary:
-      "The demo schedule lists charges for balance shortfall, cash handling, card replacement, duplicate statements and digital transfers. The latest official schedule is the PDF linked on this page.",
+      "The demo schedule lists charges for balance shortfall, cash handling, card replacement, duplicate statements and digital transfers. The latest official schedule is on the Service Fees and Charges page.",
     summaryHi:
-      "इस डेमो शुल्क सूची में न्यूनतम बैलेंस की कमी, नकद जमा, कार्ड बदलने, डुप्लिकेट स्टेटमेंट और डिजिटल ट्रांसफर के शुल्क दिए गए हैं।",
+      "इस डेमो शुल्क सूची में न्यूनतम बैलेंस की कमी, नकद जमा, कार्ड बदलने, डुप्लिकेट स्टेटमेंट और डिजिटल ट्रांसफर के शुल्क दिए गए हैं। नवीनतम आधिकारिक सूची Service Fees and Charges पृष्ठ पर है।",
     summaryHinglish:
-      "Is demo schedule mein minimum balance shortfall, cash deposit, card replacement, duplicate statement aur digital transfer ke charges diye gaye hain.",
+      "Is demo schedule mein minimum balance shortfall, cash deposit, card replacement, duplicate statement aur digital transfer ke charges diye gaye hain. Latest official schedule Service Fees and Charges page par hai.",
     keywords: ["charges", "fees", "shulk", "pricing", "penalty", "statement"],
     chunks: [
       chunk(
@@ -274,7 +282,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "fd",
     title: "Fixed Deposit — Tenure and Interest Rates",
-    url: "https://www.au.bank.in/personal-banking/deposits/fixed-deposit",
+    url: "https://www.au.bank.in/personal-banking/term-deposits/fixed-deposits",
     pageType: "html",
     section: "Deposits",
     lastVerified: VERIFIED,
@@ -323,7 +331,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "rd",
     title: "Recurring Deposit — Monthly Savings",
-    url: "https://www.au.bank.in/personal-banking/deposits/recurring-deposit",
+    url: "https://www.au.bank.in/personal-banking/term-deposits/recurring-deposits",
     pageType: "html",
     section: "Deposits",
     lastVerified: VERIFIED,
@@ -356,7 +364,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "current",
     title: "Current Account for Businesses",
-    url: "https://www.au.bank.in/business-banking/current-account",
+    url: "https://www.au.bank.in/personal-banking/current-account",
     pageType: "html",
     section: "Business",
     lastVerified: VERIFIED,
@@ -389,7 +397,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "debit-card",
     title: "Debit Cards — Limits and Controls",
-    url: "https://www.au.bank.in/personal-banking/cards/debit-card",
+    url: "https://www.au.bank.in/personal-banking/debit-cards",
     pageType: "html",
     section: "Cards",
     lastVerified: VERIFIED,
@@ -430,7 +438,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "credit-card",
     title: "Credit Cards — Eligibility and Fees",
-    url: "https://www.au.bank.in/personal-banking/cards/credit-card",
+    url: "https://www.au.bank.in/personal-banking/credit-cards",
     pageType: "html",
     section: "Cards",
     lastVerified: VERIFIED,
@@ -471,7 +479,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "loans-home",
     title: "Home Loans — Eligibility and Documents",
-    url: "https://www.au.bank.in/personal-banking/loans/home-loan",
+    url: "https://www.au.bank.in/personal-banking/home-loan",
     pageType: "html",
     section: "Loans",
     lastVerified: VERIFIED,
@@ -481,7 +489,14 @@ export const CORPUS_PAGES: CorpusPage[] = [
       "होम लोन डेमो स्नैपशॉट में 8.50% प्रति वर्ष से शुरू होते हैं, संपत्ति मूल्य का 90% तक और 30 साल तक की अवधि के लिए। वेतनभोगी के लिए ₹25,000 मासिक आय और स्व-नियोजित के लिए दो साल का ITR चाहिए।",
     summaryHinglish:
       "Home loan demo snapshot mein 8.50% per annum se shuru hota hai, property value ke 90% tak aur 30 saal tak. Salaried ke liye ₹25,000 monthly income aur self-employed ke liye 2 saal ka ITR chahiye.",
-    keywords: ["home loan", "housing loan", "interest", "eligibility", "documents", "processing fee"],
+    keywords: [
+      "home loan",
+      "housing loan",
+      "interest",
+      "eligibility",
+      "documents",
+      "processing fee",
+    ],
     chunks: [
       chunk(
         "home.eligibility",
@@ -512,7 +527,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "loans-personal",
     title: "Personal Loans — Amount, Tenure and Cost",
-    url: "https://www.au.bank.in/personal-banking/loans/personal-loan",
+    url: "https://www.au.bank.in/personal-banking/personal-loan",
     pageType: "html",
     section: "Loans",
     lastVerified: VERIFIED,
@@ -545,7 +560,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "loans-gold",
     title: "Gold Loans — Valuation and Repayment",
-    url: "https://www.au.bank.in/personal-banking/loans/gold-loan",
+    url: "https://www.au.bank.in/personal-banking/gold-loan",
     pageType: "html",
     section: "Loans",
     lastVerified: VERIFIED,
@@ -578,7 +593,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "upi-security",
     title: "UPI and Digital Banking — Limits and Safety",
-    url: "https://www.au.bank.in/digital-banking/upi",
+    url: "https://www.au.bank.in/personal-banking/digital-banking/payments/upi",
     pageType: "html",
     section: "Digital",
     lastVerified: VERIFIED,
@@ -619,7 +634,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "support",
     title: "Contact Us and Grievance Redressal",
-    url: "https://www.au.bank.in/contact-us",
+    url: "https://www.au.bank.in/support/contact-us",
     pageType: "html",
     section: "Support",
     lastVerified: VERIFIED,
@@ -652,7 +667,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "security",
     title: "Stay Safe from Phishing and Fraud",
-    url: "https://www.au.bank.in/security",
+    url: "https://www.au.bank.in/safe-banking-page",
     pageType: "html",
     section: "Security",
     lastVerified: VERIFIED,
@@ -718,7 +733,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "fastag",
     title: "FASTag — Issuance and Recharge",
-    url: "https://www.au.bank.in/personal-banking/fastag",
+    url: "https://www.au.bank.in/personal-banking/digital-banking/payments/fastag",
     pageType: "html",
     section: "Payments",
     lastVerified: VERIFIED,
@@ -751,7 +766,7 @@ export const CORPUS_PAGES: CorpusPage[] = [
   {
     id: "insurance",
     title: "Insurance Distribution",
-    url: "https://www.au.bank.in/insurance",
+    url: "https://www.au.bank.in/personal-banking/insurance-service/apply-for-insurance",
     pageType: "html",
     section: "Insurance",
     lastVerified: VERIFIED,

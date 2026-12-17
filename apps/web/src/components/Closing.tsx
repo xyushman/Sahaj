@@ -82,7 +82,7 @@ export function Closing({ onAsk }: { onAsk: (question: string, lang: string) => 
               <a href="https://www.au.bank.in/" target="_blank" rel="noreferrer">
                 AU Bank <ArrowUpRight size={11} />
               </a>
-              <a href="https://www.au.bank.in/contact-us" target="_blank" rel="noreferrer">
+              <a href="https://www.au.bank.in/support/contact-us" target="_blank" rel="noreferrer">
                 Contact AU <ArrowUpRight size={11} />
               </a>
               <a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">

@@ -81,8 +81,8 @@ export interface AnswerOptions {
   };
 }
 
-const SUPPORT_LINK = "https://www.au.bank.in/contact-us";
-const SECURITY_LINK = "https://www.au.bank.in/security";
+const SUPPORT_LINK = "https://www.au.bank.in/support/contact-us";
+const SECURITY_LINK = "https://www.au.bank.in/safe-banking-page";
 const ALLOWED_HOSTS = [...officialHosts];
 /** Safety questions may contain colloquial words that are absent from the corpus. */
 const SAFETY_QUERY =

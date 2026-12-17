@@ -131,7 +131,7 @@ describe("citation and numeric verifier", () => {
   const citation: Citation = {
     id: "fd.rates",
     title: "Fixed Deposit — Rate card",
-    url: "https://www.au.bank.in/personal-banking/deposits/fixed-deposit#interest-rates",
+    url: "https://www.au.bank.in/personal-banking/term-deposits/fixed-deposits#interest-rates",
     snippet: "7.50% for 2 to 3 years. Senior citizens receive an additional 0.50%.",
     lastVerified: "2026-12-10T02:14:00.000Z",
     pageType: "html",

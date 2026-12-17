@@ -131,7 +131,7 @@ function AnswerPreview(): ReactNode {
             <FileText size={13} />
             <span>
               <strong>{citation.title.split("—")[0]}</strong>
-              <small>au.bank.in / personal-banking / accounts</small>
+              <small>au.bank.in / KYC documents</small>
             </span>
           </a>
         </div>

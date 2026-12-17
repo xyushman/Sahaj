@@ -61,7 +61,7 @@ export const DEMO_SCRIPTS: DemoScript[] = [
       {
         id: "documents.resident",
         title: "Documents Required to Open an Account — Resident individual checklist",
-        url: "https://www.au.bank.in/personal-banking/accounts/documents#resident",
+        url: "https://www.au.bank.in/officially-valid-documents-for-kyc#resident",
         snippet:
           "For a resident individual savings account, carry a PAN card, an accepted address proof such as a passport, driving licence, electricity bill or rent agreement, one recent passport-size photograph, and your signature on the account-opening form.",
         lastVerified: VERIFIED,
@@ -118,7 +118,7 @@ export const DEMO_SCRIPTS: DemoScript[] = [
       {
         id: "savings.balance",
         title: "Savings Accounts — Average monthly balance",
-        url: "https://www.au.bank.in/personal-banking/accounts/savings-account#minimum-balance",
+        url: "https://www.au.bank.in/personal-banking/savings-account#minimum-balance",
         snippet:
           "The standard AU Savings Account requires an average monthly balance of ₹2,500 in metro branches and ₹1,000 in semi-urban and rural branches. The digital savings account is offered with a zero-balance requirement.",
         lastVerified: VERIFIED,
@@ -130,7 +130,7 @@ export const DEMO_SCRIPTS: DemoScript[] = [
       chunks: [
         { title: "Savings Accounts — Average monthly balance", score: 0.94, pageType: "html" },
         { title: "Digital Savings Account — Limits", score: 0.71, pageType: "html" },
-        { title: "Schedule of Charges — Balance shortfall", score: 0.66, pageType: "pdf" },
+        { title: "Schedule of Charges — Balance shortfall", score: 0.66, pageType: "html" },
       ],
       citationAccuracy: 1,
       numericFidelity: 1,
@@ -165,7 +165,7 @@ export const DEMO_SCRIPTS: DemoScript[] = [
       {
         id: "debit.controls",
         title: "Debit Cards — Card controls and blocking",
-        url: "https://www.au.bank.in/personal-banking/cards/debit-card#controls",
+        url: "https://www.au.bank.in/personal-banking/debit-cards#controls",
         snippet:
           "Customers can lock a debit card instantly in the AU Bank app or by calling customer care. A locked card can be unlocked by the customer; a lost card should be blocked permanently and replaced. Replacement costs ₹200.",
         lastVerified: VERIFIED,
@@ -174,7 +174,7 @@ export const DEMO_SCRIPTS: DemoScript[] = [
       {
         id: "support.channels",
         title: "Contact Us — Customer-care channels",
-        url: "https://www.au.bank.in/contact-us#channels",
+        url: "https://www.au.bank.in/support/contact-us#channels",
         snippet:
           "AU Bank customer care is available on 1800 1200 1200 and at customercare@aubank.in. The bank does not ask for OTP, PIN or CVV on any support channel.",
         lastVerified: VERIFIED,
@@ -186,7 +186,7 @@ export const DEMO_SCRIPTS: DemoScript[] = [
       chunks: [
         { title: "Debit Cards — Card controls and blocking", score: 0.93, pageType: "html" },
         { title: "Contact Us — Customer-care channels", score: 0.78, pageType: "html" },
-        { title: "Schedule of Charges — Cards", score: 0.69, pageType: "pdf" },
+        { title: "Schedule of Charges — Cards", score: 0.69, pageType: "html" },
       ],
       citationAccuracy: 1,
       numericFidelity: 1,
@@ -221,7 +221,7 @@ export const DEMO_SCRIPTS: DemoScript[] = [
       {
         id: "fd.rates",
         title: "Fixed Deposit — Rate card",
-        url: "https://www.au.bank.in/personal-banking/deposits/fixed-deposit#interest-rates",
+        url: "https://www.au.bank.in/personal-banking/term-deposits/fixed-deposits#interest-rates",
         snippet:
           "Illustrative fixed-deposit rates are 7.25% for 1 to 2 years and 7.50% for 2 to 3 years. Senior citizens receive an additional 0.50% per annum. Rates are subject to change.",
         lastVerified: VERIFIED,
@@ -363,7 +363,7 @@ export const FALLBACK_SOURCES: SourcePage[] = [
   {
     id: "savings-overview",
     title: "Savings Accounts — Features, Balance and Interest",
-    url: "https://www.au.bank.in/personal-banking/accounts/savings-account",
+    url: "https://www.au.bank.in/personal-banking/savings-account",
     pageType: "html",
     section: "Accounts",
     chunks: 4,
@@ -375,7 +375,7 @@ export const FALLBACK_SOURCES: SourcePage[] = [
   {
     id: "documents",
     title: "Documents Required to Open an Account",
-    url: "https://www.au.bank.in/personal-banking/accounts/documents",
+    url: "https://www.au.bank.in/officially-valid-documents-for-kyc",
     pageType: "html",
     section: "Accounts",
     chunks: 3,
@@ -386,8 +386,8 @@ export const FALLBACK_SOURCES: SourcePage[] = [
   {
     id: "fees",
     title: "Schedule of Charges",
-    url: "https://www.au.bank.in/content/dam/au/schedule-of-charges.pdf",
-    pageType: "pdf",
+    url: "https://www.au.bank.in/service-fee",
+    pageType: "html",
     section: "Pricing",
     chunks: 3,
     lastVerified: VERIFIED,
@@ -397,7 +397,7 @@ export const FALLBACK_SOURCES: SourcePage[] = [
   {
     id: "fd",
     title: "Fixed Deposit — Tenure and Interest Rates",
-    url: "https://www.au.bank.in/personal-banking/deposits/fixed-deposit",
+    url: "https://www.au.bank.in/personal-banking/term-deposits/fixed-deposits",
     pageType: "html",
     section: "Deposits",
     chunks: 4,
@@ -408,7 +408,7 @@ export const FALLBACK_SOURCES: SourcePage[] = [
   {
     id: "rd",
     title: "Recurring Deposit — Monthly Savings",
-    url: "https://www.au.bank.in/personal-banking/deposits/recurring-deposit",
+    url: "https://www.au.bank.in/personal-banking/term-deposits/recurring-deposits",
     pageType: "html",
     section: "Deposits",
     chunks: 2,
@@ -419,7 +419,7 @@ export const FALLBACK_SOURCES: SourcePage[] = [
   {
     id: "debit-card",
     title: "Debit Cards — Limits and Controls",
-    url: "https://www.au.bank.in/personal-banking/cards/debit-card",
+    url: "https://www.au.bank.in/personal-banking/debit-cards",
     pageType: "html",
     section: "Cards",
     chunks: 3,
@@ -430,7 +430,7 @@ export const FALLBACK_SOURCES: SourcePage[] = [
   {
     id: "loans-home",
     title: "Home Loans — Eligibility and Documents",
-    url: "https://www.au.bank.in/personal-banking/loans/home-loan",
+    url: "https://www.au.bank.in/personal-banking/home-loan",
     pageType: "html",
     section: "Loans",
     chunks: 3,
@@ -441,7 +441,7 @@ export const FALLBACK_SOURCES: SourcePage[] = [
   {
     id: "upi-security",
     title: "UPI and Digital Banking — Limits and Safety",
-    url: "https://www.au.bank.in/digital-banking/upi",
+    url: "https://www.au.bank.in/personal-banking/digital-banking/payments/upi",
     pageType: "html",
     section: "Digital",
     chunks: 3,

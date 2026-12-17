@@ -9,7 +9,7 @@ export const DEMO_CITATIONS: Citation[] = [
   {
     id: "c1",
     title: "AU Small Finance Bank — Savings Account Fees",
-    url: "https://www.au.bank.in/personal-banking/accounts/savings-account",
+    url: "https://www.au.bank.in/personal-banking/savings-account",
     snippet:
       "Maintenance charges may apply when the average monthly balance falls below the prescribed minimum.",
     lastVerified: "2026-12-10T02:14:00.000Z",
@@ -17,16 +17,16 @@ export const DEMO_CITATIONS: Citation[] = [
   },
   {
     id: "c2",
-    title: "Schedule of Charges (PDF)",
-    url: "https://www.au.bank.in/content/dam/au/schedule-of-charges.pdf",
+    title: "Service Fees and Charges",
+    url: "https://www.au.bank.in/service-fee",
     snippet: "Senior citizen concessions, where applicable, are listed in the schedule of charges.",
     lastVerified: "2026-12-10T02:14:00.000Z",
-    pageType: "pdf",
+    pageType: "html",
   },
   {
     id: "c3",
     title: "Fixed Deposit — Interest Rates",
-    url: "https://www.au.bank.in/personal-banking/deposits/fixed-deposit",
+    url: "https://www.au.bank.in/personal-banking/term-deposits/fixed-deposits",
     snippet:
       "Published fixed-deposit rates by tenure, including the senior-citizen rate where applicable.",
     lastVerified: "2026-12-10T02:14:00.000Z",
@@ -35,7 +35,7 @@ export const DEMO_CITATIONS: Citation[] = [
   {
     id: "c4",
     title: "Documents Required to Open an Account",
-    url: "https://www.au.bank.in/personal-banking/accounts/documents",
+    url: "https://www.au.bank.in/officially-valid-documents-for-kyc",
     snippet: "KYC documents accepted for resident individuals opening a savings account.",
     lastVerified: "2026-12-10T02:14:00.000Z",
     pageType: "html",
@@ -43,7 +43,7 @@ export const DEMO_CITATIONS: Citation[] = [
   {
     id: "c5",
     title: "Contact Us & Support",
-    url: "https://www.au.bank.in/contact-us",
+    url: "https://www.au.bank.in/support/contact-us",
     snippet: "Official customer-care channels, secure banking support and branch locator.",
     lastVerified: "2026-12-10T02:14:00.000Z",
     pageType: "html",
@@ -53,31 +53,31 @@ export const DEMO_CITATIONS: Citation[] = [
 export const DEMO_SEARCH_RESULTS: SearchResult[] = [
   {
     title: "Savings Account — Features & Fees",
-    url: "https://www.au.bank.in/personal-banking/accounts/savings-account",
+    url: "https://www.au.bank.in/personal-banking/savings-account",
     snippet: "Interest rate, minimum balance, debit card and digital banking features.",
     score: 0.91,
   },
   {
     title: "Schedule of Charges",
-    url: "https://www.au.bank.in/content/dam/au/schedule-of-charges.pdf",
+    url: "https://www.au.bank.in/service-fee",
     snippet: "Fee schedule including SMS alerts, cash handling and account closure.",
     score: 0.87,
   },
   {
     title: "Fixed Deposit — Interest Rates",
-    url: "https://www.au.bank.in/personal-banking/deposits/fixed-deposit",
+    url: "https://www.au.bank.in/personal-banking/term-deposits/fixed-deposits",
     snippet: "Published FD rates by tenure, including senior-citizen rates.",
     score: 0.83,
   },
   {
     title: "Documents Required to Open an Account",
-    url: "https://www.au.bank.in/personal-banking/accounts/documents",
+    url: "https://www.au.bank.in/officially-valid-documents-for-kyc",
     snippet: "KYC documents accepted for resident individuals.",
     score: 0.78,
   },
   {
     title: "Contact Us & Support",
-    url: "https://www.au.bank.in/contact-us",
+    url: "https://www.au.bank.in/support/contact-us",
     snippet: "Official customer-care channels and branch locator.",
     score: 0.74,
   },
