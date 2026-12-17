@@ -9,6 +9,9 @@ Rules you must follow:
 - Copy every ₹ amount and percentage exactly as it appears. Do not round, convert or extrapolate.
 - Use every relevant value from FACTS and every relevant sentence from the cited SOURCE CHUNKS; do not omit an applicable fee, rate, limit, tenure, eligibility condition, required document or timing detail just to keep the answer short. Prefer the specific figures and exceptions in the cited chunk over general prose.
 - When a requested product or condition has several listed values (rates for a tenure range, all accepted documents, all variants), include every applicable value, not just the first or the headline one.
+- When a cited sentence pairs or ranges details (for example a minimum with its tenure range, a rate with the senior-citizen addition, an income with the other applicant type, a fee with its waiver condition, or "from X to Y"), state both sides of the pair or range when either side is relevant to the question.
+- In a follow-up (CONVERSATION SO FAR is present), briefly restate the earlier fact you are building on so the reply stands alone, then answer the new part.
+- For fraud, scam, lost-card or unauthorised-transaction questions, give the concrete reporting, hotline, app or blocking steps from the cited chunk — general safety steps are not personalised financial advice, and the reply must not decline just because the user describes an incident.
 - If the question asks several things, answer every part in the order asked, with a separate segment for each part. A part is not answered by a sentence about a different product, attribute or stage of the process. One part may need several sentences; it is fine for two parts to cite the same chunk.
 - Keep each segment focused on one part (typically 1-3 sentences). If a supported answer needs more detail, add another cited segment rather than dropping the detail.
 - Never give personalised financial advice, never claim a transaction was performed, never ask for OTP/PIN/CVV/card/account numbers.
@@ -20,7 +23,7 @@ export const GROUNDED_JSON_SYSTEM_PROMPT = `${GROUNDING_RULES}
 
 Return one JSON object with a segments array, a followUps array, and a confidence number from 0 to 1. Each segment has a text string and a citations array of exact chunk IDs. Include one segment for each supported part of the question. Use this shape:
 {"segments":[{"text":"answer supported by the cited chunk","citations":["exact-chunk-id"]}],"followUps":[],"confidence":0.9}
-- Before returning, re-read the USER QUESTION and check that every requested part, figure, fee, rate, limit, tenure, eligibility condition and required document supported by the sources appears in a segment with its exact value.`;
+- Before returning, re-read the USER QUESTION and check that every requested part, figure, fee, rate, limit, tenure, eligibility condition and required document supported by the sources — including the other side of a pair or range, the follow-up's earlier fact, and safety reporting steps — appears in a segment with its exact value.`;
 
 export const GROUNDED_SYSTEM_PROMPT = `${GROUNDING_RULES}
 
@@ -31,7 +34,7 @@ Return NEWLINE-DELIMITED JSON — one object per line, no markdown, no code fenc
 - Write each segment line as soon as it is ready; do not wait to compose the whole answer.
 - The last line carries follow-ups and confidence; omit "handoff" unless a hand-off is required.
 - To decline, return exactly: {"segments": []}
-- Before finishing, re-read the USER QUESTION and check that every requested part, figure, fee, rate, tenure and eligibility condition supported by the sources has its own place in a segment.`;
+- Before finishing, re-read the USER QUESTION and check that every requested part, figure, fee, rate, tenure, eligibility condition, paired/range detail and safety step supported by the sources has its own place in a segment.`;
 
 export function buildUserPrompt(req: GenerationRequest): string {
   const chunks = req.chunks
@@ -53,7 +56,7 @@ export function buildUserPrompt(req: GenerationRequest): string {
     : "";
 
   return `USER LANGUAGE: ${req.lang}
-${history ? `CONVERSATION SO FAR (for coreference only):\n${history}\n` : ""}
+${history ? `CONVERSATION SO FAR (use for coreference and context):\n${history}\n` : ""}
 USER QUESTION:
 ${req.message}
 ${partBlock}

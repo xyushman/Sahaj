@@ -240,8 +240,13 @@ export interface GoldPointScore {
 
 // Comma-grouped amounts first (1,00,000 or 2,500); otherwise a full decimal
 // number, never a partial run of digits from a larger number like 2500.
-const NUMBER =
-  /(?:₹|rs\.?|inr\s*)?(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)\s*(k|thousand|हजार|लाख|lakhs?|lacs?|crore|cr\b|%)?/giu;
+// A magnitude suffix must end at a word boundary: "₹50 ka charge" is fifty
+// rupees, not 50 * k = 50,000 ("k" is the first letter of a Hindi word).
+const MAGNITUDE = "(?:k|thousand|हजार|लाख|lakhs?|lacs?|crore|cr|करोड़)(?![\\p{L}\\p{N}])|%";
+const NUMBER = new RegExp(
+  `(?:₹|rs\\.?|inr\\s*)?(\\d{1,3}(?:,\\d{2,3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)(?!\\d)\\s*(${MAGNITUDE})?`,
+  "giu",
+);
 
 /**
  * Extract comparable numeric values. Indian digit grouping and a trailing

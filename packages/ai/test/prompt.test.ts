@@ -50,6 +50,9 @@ describe("grounded generation prompt", () => {
       expect(system).toContain("answer every part in the order asked");
       expect(system).toContain("Never invent rates");
       expect(system).toContain("If the sources do not support an answer");
+      expect(system).toContain("both sides of the pair or range");
+      expect(system).toContain("restate the earlier fact");
+      expect(system).toContain("fraud, scam, lost-card or unauthorised-transaction");
     }
   });
 });

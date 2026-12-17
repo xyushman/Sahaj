@@ -160,6 +160,13 @@ describe("gold point rubric", () => {
     expect(extractNumbers("PAN and address proof")).toEqual([]);
   });
 
+  it("does not read a Hindi word after an amount as a k-thousand suffix", () => {
+    expect(extractNumbers("₹50 ka charge aur ₹500 ki fee")).toEqual([50, 500]);
+    expect(extractNumbers("₹25,000 ka monthly balance")).toEqual([25000]);
+    expect(extractNumbers("₹50k or 2k")).toEqual([50000, 2000]);
+    expect(extractNumbers("1 crore or 2 cr or 3 करोड़")).toEqual([10000000, 20000000, 30000000]);
+  });
+
   it("requires every number and concept group in a point", () => {
     const full = scoreGoldPoints(
       ["₹2,500 metro", "Interest is calculated daily and credited quarterly"],
