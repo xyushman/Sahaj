@@ -728,7 +728,8 @@ function retryAfterMs(detail: string): number | null {
   if (structured) return Math.ceil(Number(structured[1]) * 1000);
   const prose = detail.match(/\bretry in ([0-9]+(?:\.[0-9]+)?)\s*(ms|s)\b/i);
   if (prose) {
-    return Math.ceil(Number(prose[1]) * (prose[2].toLowerCase() === "ms" ? 1 : 1000));
+    const unit = (prose[2] ?? "s").toLowerCase();
+    return Math.ceil(Number(prose[1]) * (unit === "ms" ? 1 : 1000));
   }
   return null;
 }
