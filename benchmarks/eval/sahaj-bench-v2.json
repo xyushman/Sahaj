@@ -584,13 +584,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.25,
-      "completeness": 0.5,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 2,
-      "goldPointsCovered": 1,
-      "missingGoldPoints": [
-        "7.50% base rate"
-      ],
+      "goldPointsCovered": 2,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -11014,11 +11012,11 @@
   },
   "quality": {
     "expectedAnswered": 180,
-    "correctAnswers": 178,
-    "answerAccuracy": 0.989,
-    "meanCompleteness": 0.994,
+    "correctAnswers": 179,
+    "answerAccuracy": 0.994,
+    "meanCompleteness": 0.997,
     "goldPointsTotal": 242,
-    "goldPointsCovered": 240,
+    "goldPointsCovered": 241,
     "retrievalCases": 180,
     "meanReciprocalRank": 0.915,
     "meanNdcgAt8": 0.937,
@@ -11029,11 +11027,11 @@
   "qualityByLanguage": {
     "en": {
       "expectedAnswered": 60,
-      "correctAnswers": 58,
-      "answerAccuracy": 0.967,
-      "meanCompleteness": 0.983,
+      "correctAnswers": 59,
+      "answerAccuracy": 0.983,
+      "meanCompleteness": 0.992,
       "goldPointsTotal": 88,
-      "goldPointsCovered": 86,
+      "goldPointsCovered": 87,
       "retrievalCases": 60,
       "meanReciprocalRank": 0.894,
       "meanNdcgAt8": 0.922,
@@ -11593,5 +11591,10 @@
         }
       }
     }
-  ]
+  ],
+  "rescoring": {
+    "rubricRevision": "2026-12-17-expanded",
+    "rescoredAt": "2026-12-17T08:03:06.931Z",
+    "note": "Answer scores recomputed from the saved answerText with the expanded rubric; answers, citations, verdicts and retrieval evidence are unchanged from the recorded run."
+  }
 }

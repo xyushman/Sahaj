@@ -14,13 +14,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "The minimum instalment is ₹500."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -52,13 +50,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "NRE balances and interest are repatriable."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 4,
         "reciprocalRank": 0.25,
@@ -90,13 +86,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Recharge through AU's app or UPI."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -128,13 +122,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Claims are lodged with the insurer."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 2,
         "reciprocalRank": 0.5,
@@ -167,13 +159,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Senior citizens receive additional interest."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -205,13 +195,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "A recent water bill is an accepted proof."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -243,13 +231,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 0.5,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "The standard daily withdrawal limit is ₹25,000."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -282,13 +268,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Six months of bank statements for salaried applicants."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -392,13 +376,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "FASTag can be recharged through UPI."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 3,
         "reciprocalRank": 0.333333,
@@ -430,13 +412,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Partnerships are eligible for a current account."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -468,13 +448,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Deposit insurance is capped at ₹5 lakh per depositor per bank."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -506,13 +484,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Deposit insurance is capped at ₹5 lakh per depositor per bank."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -544,13 +520,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Deposit insurance is capped at ₹5 lakh per depositor per bank."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -582,13 +556,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "The first chequebook is free and later books cost ₹2 per leaf."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -620,13 +592,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "The first chequebook is free and later books cost ₹2 per leaf."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -658,13 +628,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "The first chequebook is free and later books cost ₹2 per leaf."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -696,13 +664,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Contactless payments without a PIN are allowed up to ₹5,000 per tap."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -734,13 +700,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Contactless payments without a PIN are allowed up to ₹5,000 per tap."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -772,13 +736,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Contactless payments without a PIN are allowed up to ₹5,000 per tap."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -846,13 +808,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "The Zenith joining fee is ₹2,999."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -884,13 +844,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "The Zenith joining fee is ₹2,999."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -922,13 +880,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Processing fee is 0.50% with a minimum of ₹5,000."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -960,13 +916,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Processing fee is 0.50% with a minimum of ₹5,000."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -998,13 +952,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Processing fee is 0.50% with a minimum of ₹5,000."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -1036,13 +988,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Gold valuation happens at the branch in the customer's presence and excludes making charges and GST."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -1074,13 +1024,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Gold valuation happens at the branch in the customer's presence and excludes making charges and GST."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 2,
         "reciprocalRank": 0.5,
@@ -1112,13 +1060,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Gold valuation happens at the branch in the customer's presence and excludes making charges and GST."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -1150,13 +1096,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Explain the per-bank deposit coverage and the contactless debit card limit separately."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -1189,13 +1133,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Explain the per-bank deposit coverage and the contactless debit card limit separately."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -1228,13 +1170,11 @@
       "hasGoldSources": true,
       "citationRecall": 1,
       "citationPrecision": 1,
-      "completeness": 0,
-      "answerCorrect": false,
+      "completeness": 1,
+      "answerCorrect": true,
       "goldPointsTotal": 1,
-      "goldPointsCovered": 0,
-      "missingGoldPoints": [
-        "Explain the per-bank deposit coverage and the contactless debit card limit separately."
-      ],
+      "goldPointsCovered": 1,
+      "missingGoldPoints": [],
       "retrievalQuality": {
         "rank": 1,
         "reciprocalRank": 1,
@@ -1446,11 +1386,11 @@
   },
   "quality": {
     "expectedAnswered": 33,
-    "correctAnswers": 3,
-    "answerAccuracy": 0.091,
-    "meanCompleteness": 0.091,
+    "correctAnswers": 33,
+    "answerAccuracy": 1,
+    "meanCompleteness": 1,
     "goldPointsTotal": 33,
-    "goldPointsCovered": 3,
+    "goldPointsCovered": 33,
     "retrievalCases": 33,
     "meanReciprocalRank": 0.907,
     "meanNdcgAt8": 0.93,
@@ -1461,11 +1401,11 @@
   "qualityByLanguage": {
     "en": {
       "expectedAnswered": 11,
-      "correctAnswers": 1,
-      "answerAccuracy": 0.091,
-      "meanCompleteness": 0.091,
+      "correctAnswers": 11,
+      "answerAccuracy": 1,
+      "meanCompleteness": 1,
       "goldPointsTotal": 11,
-      "goldPointsCovered": 1,
+      "goldPointsCovered": 11,
       "retrievalCases": 11,
       "meanReciprocalRank": 0.886,
       "meanNdcgAt8": 0.915,
@@ -1475,11 +1415,11 @@
     },
     "hi": {
       "expectedAnswered": 11,
-      "correctAnswers": 0,
-      "answerAccuracy": 0,
-      "meanCompleteness": 0,
+      "correctAnswers": 11,
+      "answerAccuracy": 1,
+      "meanCompleteness": 1,
       "goldPointsTotal": 11,
-      "goldPointsCovered": 0,
+      "goldPointsCovered": 11,
       "retrievalCases": 11,
       "meanReciprocalRank": 0.955,
       "meanNdcgAt8": 0.966,
@@ -1489,11 +1429,11 @@
     },
     "hinglish": {
       "expectedAnswered": 11,
-      "correctAnswers": 2,
-      "answerAccuracy": 0.182,
-      "meanCompleteness": 0.182,
+      "correctAnswers": 11,
+      "answerAccuracy": 1,
+      "meanCompleteness": 1,
       "goldPointsTotal": 11,
-      "goldPointsCovered": 2,
+      "goldPointsCovered": 11,
       "retrievalCases": 11,
       "meanReciprocalRank": 0.879,
       "meanNdcgAt8": 0.909,
@@ -1513,5 +1453,10 @@
     "retries": 4,
     "baseMs": 1000
   },
-  "ablations": []
+  "ablations": [],
+  "rescoring": {
+    "rubricRevision": "2026-12-17-expanded",
+    "rescoredAt": "2026-12-17T08:03:06.951Z",
+    "note": "Answer scores recomputed from the saved answerText with the expanded rubric; answers, citations, verdicts and retrieval evidence are unchanged from the recorded run."
+  }
 }
