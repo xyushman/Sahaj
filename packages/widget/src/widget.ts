@@ -64,6 +64,8 @@ export class SahajWidget extends LitElement {
     apiBase: { type: String, attribute: "api-base" },
     siteKey: { type: String, attribute: "site-key" },
     lang: { type: String },
+    /** Landing pages can open the panel on load instead of waiting for a click. */
+    autoOpen: { type: Boolean, attribute: "auto-open" },
     open: { type: Boolean, state: true },
     messages: { state: true },
     input: { state: true },
@@ -81,6 +83,7 @@ export class SahajWidget extends LitElement {
   siteKey = "dev-site-key";
   lang: Lang = "en";
 
+  autoOpen = false;
   open = false;
   messages: ChatMessage[] = [];
   input = "";
@@ -863,6 +866,7 @@ export class SahajWidget extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    if (this.autoOpen && !this.open) this.open = true;
     void this.loadConfig();
   }
 

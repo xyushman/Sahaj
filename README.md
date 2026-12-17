@@ -173,12 +173,12 @@ The three browser surfaces can run as one static Vercel project while the Fastif
 stay on a persistent host. `vercel.json` pins the build to `pnpm build:vercel`
 (`scripts/build-vercel.mjs`), which assembles `dist/`:
 
-| Path               | Surface                                                 |
-| ------------------ | ------------------------------------------------------- |
-| `/` and `/app/*`   | `apps/web` product site and workspace                   |
-| `/console/`        | `apps/admin` operations console (Vite base `/console/`) |
-| `/widget/`         | HTML playground that mounts the shared widget component |
-| `/sahaj-widget.js` | `packages/widget` embeddable web component script       |
+| Path               | Surface                                                   |
+| ------------------ | --------------------------------------------------------- |
+| `/` and `/app/*`   | `apps/web` product site and workspace                     |
+| `/console/`        | `apps/admin` operations console (Vite base `/console/`)   |
+| `/widget/`         | HTML playground that mounts the widget panel open on load |
+| `/sahaj-widget.js` | `packages/widget` embeddable web component script         |
 
 The current deployment runs at `https://sahej.xyushman.qzz.io` with the API at
 `https://sahaj.go.altare.global`. Opening `/sahaj-widget.js` in a browser redirects to the
@@ -252,8 +252,9 @@ API so the boot-time CORS list and key origins both pick it up. On the current d
 ```
 
 `/sahaj-widget.js` is the web component script itself: in a browser tab the HTML navigation
-redirects to the mounted playground at `https://sahej.xyushman.qzz.io/widget/`, while the embed
-snippet receives JavaScript. The origin allowlist is exact — no wildcards — and changes require a
+redirects to the mounted playground at `https://sahej.xyushman.qzz.io/widget/`, where the widget
+panel opens automatically (`<sahaj-widget auto-open>`; embedders omit that attribute to start
+closed), while the embed snippet receives JavaScript. The origin allowlist is exact - no wildcards - and changes require a
 seed plus an API restart.
 
 `pnpm build:vercel` also works locally with the same variables
