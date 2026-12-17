@@ -45,7 +45,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
 
   app.get("/v1/admin/overview", async () => {
     const indexVersion = await getIndexVersion();
-    const benchmark = getLastBenchmark();
+    const benchmark = await getLastBenchmark();
     const db = await pingDb();
     const crawl = db === "ok" ? await activeCrawl().catch(() => null) : null;
     const live = crawl ? await listLiveSources(crawl.version) : null;
@@ -199,7 +199,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
 
   app.get("/v1/admin/eval/latest", async () => ({
     ...getBenchmarkState(),
-    report: getLastBenchmark(),
+    report: await getLastBenchmark(),
   }));
 
   app.post("/v1/admin/eval/run", async (_req, reply) => {

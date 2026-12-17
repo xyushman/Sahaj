@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
   BENCH_VERSION,
@@ -10,7 +11,8 @@ import {
   type BenchReport,
 } from "@sahaj/eval";
 import type { RequestedLang } from "@sahaj/types";
-import { getIndexVersion } from "../db";
+import { env } from "../config";
+import { getIndexVersion, query } from "../db";
 import { answerQuestion, type AnswerOptions } from "./answer";
 import { clearSession } from "./memory";
 
@@ -38,10 +40,58 @@ const variants = {
 type AblationResult = Pick<BenchReport, "summary" | "byLanguage" | "byCategory"> & {
   variant: string;
 };
+const SAVED_LIVE_REPORT_PATH = fileURLToPath(
+  new URL("../../../../benchmarks/eval/sahaj-live-gemini-bench-v2.json", import.meta.url),
+);
+
 let lastReport: BenchReport | null = null;
+let savedReport: BenchReport | null | undefined;
 let running = false;
 let lastStartedAt: string | null = null;
 let lastError: string | null = null;
+
+function isBenchReport(value: unknown): value is BenchReport {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Partial<BenchReport>;
+  return (
+    Array.isArray(record.cases) &&
+    record.summary !== undefined &&
+    typeof record.summary === "object" &&
+    record.summary !== null
+  );
+}
+
+/** The last completed live run committed with the repo, shown after a restart until a new run finishes. */
+async function readSavedLiveReport(): Promise<BenchReport | null> {
+  if (savedReport !== undefined) return savedReport;
+  try {
+    const parsed: unknown = JSON.parse(await readFile(SAVED_LIVE_REPORT_PATH, "utf8"));
+    savedReport = isBenchReport(parsed) ? parsed : null;
+  } catch {
+    savedReport = null;
+  }
+  return savedReport;
+}
+
+async function persistReport(report: BenchReport): Promise<void> {
+  try {
+    await query(
+      `INSERT INTO eval_runs (git_sha, dataset_version, started_at, finished_at, summary)
+       VALUES ($1, $2, $3, $4, $5::jsonb)`,
+      [
+        report.gitSha,
+        report.datasetVersion,
+        report.startedAt,
+        report.finishedAt,
+        JSON.stringify(report),
+      ],
+    );
+  } catch (error) {
+    console.warn(
+      `[bench] could not persist report to Postgres: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
 
 export async function runBenchmark(
   options: {
@@ -112,6 +162,8 @@ export async function runBenchmark(
       }
     }
     lastReport = report;
+    // Keep the mock CI/gate baseline out of the admin "latest live run" slot.
+    if (env.CHAT_PROVIDER !== "mock") await persistReport(report);
     return { report, ablations, ranAt: report.finishedAt };
   } catch (error) {
     lastError = error instanceof Error ? error.message : String(error);
@@ -146,8 +198,26 @@ export function startBenchmark(options: Parameters<typeof runBenchmark>[0] = {})
   return { startedAt: lastStartedAt ?? new Date().toISOString() };
 }
 
-export function getLastBenchmark(): BenchReport | null {
-  return lastReport;
+/**
+ * Latest completed report: this process first, then the last run persisted
+ * to Postgres, then the committed live-Gemini report (so a redeploy does not
+ * blank the Evaluation tab). A redeploy cannot erase a finished run.
+ */
+export async function getLastBenchmark(): Promise<BenchReport | null> {
+  if (lastReport) return lastReport;
+  try {
+    const result = await query<{ summary: unknown }>(
+      `SELECT summary FROM eval_runs
+       WHERE summary ? 'cases' AND finished_at IS NOT NULL
+       ORDER BY finished_at DESC
+       LIMIT 1`,
+    );
+    const candidate = result.rows[0]?.summary;
+    if (isBenchReport(candidate)) return candidate;
+  } catch {
+    // Postgres is optional; fall through to the committed report.
+  }
+  return readSavedLiveReport();
 }
 
 export function isBenchmarkRunning(): boolean {
