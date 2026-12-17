@@ -16,7 +16,12 @@ import { getIndexVersion, pingDb } from "../db";
 import { AppError } from "../lib/errors";
 import { assertAdmin } from "../lib/admin-auth";
 import { reindexCorpus, rollbackIndex } from "../services/corpus-index";
-import { getLastBenchmark, isBenchmarkRunning, runBenchmark } from "../services/eval-runner";
+import {
+  getBenchmarkState,
+  getLastBenchmark,
+  isBenchmarkRunning,
+  startBenchmark,
+} from "../services/eval-runner";
 import { listGaps } from "../services/gaps";
 import { activeCrawl, listLiveSources, liveFactCount } from "../services/live-sources";
 import { costSummary } from "../services/cost";
@@ -193,7 +198,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.get("/v1/admin/eval/latest", async () => ({
-    running: isBenchmarkRunning(),
+    ...getBenchmarkState(),
     report: getLastBenchmark(),
   }));
 
@@ -201,18 +206,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     if (isBenchmarkRunning()) {
       throw new AppError(429, "RATE_LIMITED", "A benchmark run is already in progress");
     }
-    const result = await runBenchmark();
-    reply.status(201);
-    return {
-      ranAt: result.ranAt,
-      datasetVersion: result.report.datasetVersion,
-      summary: result.report.summary,
-      byLanguage: result.report.byLanguage,
-      byCategory: result.report.byCategory,
-      cases: result.report.cases,
-      safety: result.report.safety,
-      quality: result.report.quality,
-      qualityByLanguage: result.report.qualityByLanguage,
-    };
+    const { startedAt } = startBenchmark();
+    reply.status(202);
+    return { running: true, startedAt };
   });
 }

@@ -230,26 +230,32 @@ export interface EvalReport {
 }
 
 export interface EvalRun {
-  ranAt: string;
-  datasetVersion: string;
-  summary: EvalSummary;
-  byLanguage: Record<Lang, EvalSummary>;
-  cases: EvalCase[];
-  safety?: SafetySummary;
-  quality?: EvalQuality;
-  qualityByLanguage?: Record<Lang, EvalQuality>;
+  running: true;
+  startedAt: string;
+}
+
+export interface EvalLatest {
+  running: boolean;
+  startedAt?: string | null;
+  error?: string | null;
+  report: EvalReport | null;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: {
-      accept: "application/json",
-      "x-admin-token": getAdminToken(),
-      ...(init?.body ? { "content-type": "application/json" } : {}),
-      ...(init?.headers ?? {}),
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: {
+        accept: "application/json",
+        "x-admin-token": getAdminToken(),
+        ...(init?.body ? { "content-type": "application/json" } : {}),
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new Error("Could not reach the control plane. Check your connection and try again.");
+  }
   if (res.status === 401 || res.status === 403) {
     throw new AdminAuthError();
   }
@@ -274,7 +280,7 @@ export async function runBenchmark(): Promise<EvalRun> {
   return request<EvalRun>("/v1/admin/eval/run", { method: "POST" });
 }
 
-export async function getLatestEval(): Promise<{ running: boolean; report: EvalReport | null }> {
+export async function getLatestEval(): Promise<EvalLatest> {
   return request("/v1/admin/eval/latest");
 }
 

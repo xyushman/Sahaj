@@ -40,6 +40,8 @@ type AblationResult = Pick<BenchReport, "summary" | "byLanguage" | "byCategory">
 };
 let lastReport: BenchReport | null = null;
 let running = false;
+let lastStartedAt: string | null = null;
+let lastError: string | null = null;
 
 export async function runBenchmark(
   options: {
@@ -56,6 +58,8 @@ export async function runBenchmark(
 ): Promise<{ report: BenchReport; ablations: AblationResult[]; ranAt: string }> {
   if (running) throw new Error("A benchmark run is already in progress");
   running = true;
+  lastError = null;
+  lastStartedAt = new Date().toISOString();
   try {
     const dataset = await loadDataset(
       options.extendedHeldOut
@@ -107,9 +111,28 @@ export async function runBenchmark(
     }
     lastReport = report;
     return { report, ablations, ranAt: report.finishedAt };
+  } catch (error) {
+    lastError = error instanceof Error ? error.message : String(error);
+    throw error;
   } finally {
     running = false;
+    lastStartedAt = null;
   }
+}
+
+/**
+ * Kick off a benchmark in the background so the admin HTTP request returns
+ * immediately. The full 360-case live run takes minutes and would otherwise be
+ * cut off by an upstream proxy timeout before the browser sees a response.
+ */
+export function startBenchmark(options: Parameters<typeof runBenchmark>[0] = {}): {
+  startedAt: string;
+} {
+  if (running) throw new Error("A benchmark run is already in progress");
+  void runBenchmark(options).catch((error: unknown) => {
+    console.error(`[bench] run failed: ${error instanceof Error ? error.message : String(error)}`);
+  });
+  return { startedAt: lastStartedAt ?? new Date().toISOString() };
 }
 
 export function getLastBenchmark(): BenchReport | null {
@@ -118,6 +141,14 @@ export function getLastBenchmark(): BenchReport | null {
 
 export function isBenchmarkRunning(): boolean {
   return running;
+}
+
+export function getBenchmarkState(): {
+  running: boolean;
+  startedAt: string | null;
+  error: string | null;
+} {
+  return { running, startedAt: lastStartedAt, error: lastError };
 }
 
 async function runCase(

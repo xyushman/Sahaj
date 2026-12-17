@@ -114,6 +114,10 @@ export function App(): ReactElement {
     void load(true);
   }, [load]);
 
+  const refreshAfterEval = useCallback(() => {
+    void load(true);
+  }, [load]);
+
   useEffect(() => {
     if (needsToken) return;
     void load();
@@ -273,11 +277,7 @@ export function App(): ReactElement {
         ) : tab === "gaps" ? (
           <GapsPanel gaps={gaps} />
         ) : tab === "eval" ? (
-          <EvalPanel
-            report={evalReport}
-            onReport={setEvalReport}
-            onRefresh={() => void load(true)}
-          />
+          <EvalPanel report={evalReport} onReport={setEvalReport} onRefresh={refreshAfterEval} />
         ) : (
           <SourcesPanel overview={overview} onRefresh={refreshOverview} />
         )}
@@ -741,20 +741,77 @@ function EvalPanel({
   onRefresh: () => void;
 }): ReactElement {
   const [busy, setBusy] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [startedAt, setStartedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pollError, setPollError] = useState<string | null>(null);
   const failures = useMemo(
     () => report?.cases.filter((item) => !item.verdictCorrect) ?? [],
     [report],
   );
 
+  useEffect(() => {
+    let active = true;
+    void getLatestEval()
+      .then((latest) => {
+        if (!active) return;
+        if (latest.report) onReport(latest.report);
+        setRunning(latest.running);
+        setStartedAt(latest.startedAt ?? null);
+        if (!latest.running && latest.error) setError(latest.error);
+      })
+      .catch(() => {
+        // The parent panel already reports connectivity errors on first load.
+      });
+    return () => {
+      active = false;
+    };
+  }, [onReport]);
+
+  useEffect(() => {
+    if (!running) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    async function poll(): Promise<void> {
+      try {
+        const latest = await getLatestEval();
+        if (!active) return;
+        setPollError(null);
+        setStartedAt(latest.startedAt ?? null);
+        if (!latest.running) {
+          setRunning(false);
+          if (latest.report) {
+            onReport(latest.report);
+            setError(null);
+            onRefresh();
+          } else if (latest.error) {
+            setError(latest.error);
+          }
+          return;
+        }
+      } catch (cause) {
+        if (active) setPollError(messageOf(cause));
+      }
+      if (active) timer = setTimeout(() => void poll(), 2500);
+    }
+
+    timer = setTimeout(() => void poll(), 2000);
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [running, onReport, onRefresh]);
+
   async function run(): Promise<void> {
-    if (busy) return;
+    if (busy || running) return;
     setBusy(true);
     setError(null);
+    setPollError(null);
     try {
-      await runBenchmark();
-      const latest = await getLatestEval();
-      if (latest.report) onReport(latest.report);
+      const started = await runBenchmark();
+      setRunning(true);
+      setStartedAt(started.startedAt ?? new Date().toISOString());
       onRefresh();
     } catch (cause) {
       setError(messageOf(cause));
@@ -779,12 +836,23 @@ function EvalPanel({
             type="button"
             className="solid solid--large"
             onClick={() => void run()}
-            disabled={busy}
+            disabled={busy || running}
           >
-            {busy ? <Loader2 size={16} className="spin" /> : <Play size={16} />}
-            {busy ? "Running…" : "Run benchmark"}
+            {busy || running ? <Loader2 size={16} className="spin" /> : <Play size={16} />}
+            {busy ? "Starting…" : running ? "Running…" : "Run benchmark"}
           </button>
         </div>
+        {running ? (
+          <div className="notice notice--ok" role="status">
+            <Loader2 size={15} className="spin" />
+            <span>
+              Running 360 cases in the background
+              {startedAt ? ` since ${new Date(startedAt).toLocaleTimeString()}` : ""}. This panel
+              checks for the finished report every few seconds — you can switch tabs and come back.
+              {pollError ? ` Status check failed: ${pollError} Retrying…` : ""}
+            </span>
+          </div>
+        ) : null}
         {error ? (
           <div className="alert alert--inline" role="alert">
             <AlertTriangle size={15} /> {error}
