@@ -11593,8 +11593,8 @@
     }
   ],
   "rescoring": {
-    "rubricRevision": "2026-12-17-expanded",
-    "rescoredAt": "2026-12-17T08:03:06.931Z",
-    "note": "Answer scores recomputed from the saved answerText with the expanded rubric; answers, citations, verdicts and retrieval evidence are unchanged from the recorded run."
+    "rubricRevision": "2026-12-17-expanded-v3",
+    "rescoredAt": "2026-12-17T09:10:51.808Z",
+    "note": "Answer scores recomputed from the saved answerText with the expanded rubric; answers, citations, verdicts and retrieval evidence are unchanged from the recorded mock run."
   }
 }
