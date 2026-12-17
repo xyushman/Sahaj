@@ -187,7 +187,9 @@ export function startBenchmark(options: Parameters<typeof runBenchmark>[0] = {})
   // retryDelay (usually ~10-20 s). Give background runs enough attempts to
   // wait out two windows before treating the provider as degraded.
   const runOptions: Parameters<typeof runBenchmark>[0] = {
-    providerRetries: 4,
+    // Free-tier per-minute windows can need several waits across a 360-case
+    // run; daily quota still aborts immediately via the failure classifier.
+    providerRetries: 8,
     providerRetryBaseMs: 500,
     ...options,
     abortOnProviderFailure: true,

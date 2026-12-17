@@ -138,7 +138,9 @@ export class GeminiKeyPool {
     let detail = this.lastFailure.detail;
     const wait = this.nextReadyMs(now);
     if (wait !== null) {
-      detail = withRetryDelay(detail, Math.max(1, Math.floor(wait / 1000)));
+      // Round up: reporting a floored second makes callers wake before the
+      // cooldown ends and burn another attempt on an all-benched pool.
+      detail = withRetryDelay(detail, Math.max(1, Math.ceil(wait / 1000)));
     }
     const note =
       this.entries.length > 1
@@ -253,9 +255,11 @@ function keyCooldownMs(status: number, detail: string): number | null {
   if (status === 429) {
     const wait = parseRetryWaitMs(detail);
     if (isDailyQuota(detail)) {
-      return wait !== null && wait > 0 ? wait + 1_000 : DEFAULT_DAILY_COOLDOWN_MS;
+      return wait !== null ? wait + 1_000 : DEFAULT_DAILY_COOLDOWN_MS;
     }
-    if (wait !== null && wait > 0) return wait + 250;
+    // A 429 can quote 0s in its structured detail while the prose carries a
+    // sub-second wait; always bench for the parsed hint plus a 1s margin.
+    if (wait !== null) return Math.max(1_000, wait + 1_000);
     return isPerMinuteLimit(detail)
       ? DEFAULT_PER_MINUTE_COOLDOWN_MS
       : DEFAULT_RATE_LIMIT_COOLDOWN_MS;
@@ -286,34 +290,39 @@ function isPerMinuteLimit(detail: string): boolean {
 /**
  * Read Google's retry hint from `retryDelay=11s` or prose such as
  * "Please retry in 22h49m20.123s" (daily quota) / "Please retry in 11.8s".
+ * Google's structured `retryDelay` is rounded down to whole seconds while the
+ * prose carries the fraction, so take the larger of both hints.
  */
 function parseRetryWaitMs(detail: string): number | null {
+  const candidates: number[] = [];
   const structured = detail.match(/\bretryDelay=([0-9]+(?:\.[0-9]+)?)(ms|s)\b/i);
   if (structured) {
     const value = Number(structured[1]);
     if (Number.isFinite(value)) {
-      return Math.ceil(value * (structured[2]?.toLowerCase() === "ms" ? 1 : 1_000));
+      candidates.push(Math.ceil(value * (structured[2]?.toLowerCase() === "ms" ? 1 : 1_000)));
     }
   }
   const prose = detail.match(
     /\bretry in\s+((?:\d+(?:\.\d+)?\s*(?:milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)\s*)+)/i,
   );
-  if (!prose?.[1]) return null;
-  const units =
-    /(\d+(?:\.\d+)?)\s*(milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)(?![a-z])/gi;
-  let total = 0;
-  let matched = false;
-  for (const match of prose[1].matchAll(units)) {
-    const value = Number(match[1]);
-    if (!Number.isFinite(value)) continue;
-    matched = true;
-    const unit = (match[2] ?? "s").toLowerCase();
-    if (unit.startsWith("ms") || unit.startsWith("milli")) total += value;
-    else if (unit.startsWith("h")) total += value * HOUR_MS;
-    else if (unit.startsWith("m")) total += value * MINUTE_MS;
-    else total += value * 1_000;
+  if (prose?.[1]) {
+    const units =
+      /(\d+(?:\.\d+)?)\s*(milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)(?![a-z])/gi;
+    let total = 0;
+    let matched = false;
+    for (const match of prose[1].matchAll(units)) {
+      const value = Number(match[1]);
+      if (!Number.isFinite(value)) continue;
+      matched = true;
+      const unit = (match[2] ?? "s").toLowerCase();
+      if (unit.startsWith("ms") || unit.startsWith("milli")) total += value;
+      else if (unit.startsWith("h")) total += value * HOUR_MS;
+      else if (unit.startsWith("m")) total += value * MINUTE_MS;
+      else total += value * 1_000;
+    }
+    if (matched) candidates.push(Math.ceil(total));
   }
-  return matched ? Math.ceil(total) : null;
+  return candidates.length > 0 ? Math.max(...candidates) : null;
 }
 
 /**

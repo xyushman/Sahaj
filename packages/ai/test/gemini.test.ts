@@ -183,7 +183,52 @@ describe("Gemini chat adapter", () => {
     expect(message).toContain("Gemini chat failed (429)");
     expect(message).toContain("RESOURCE_EXHAUSTED");
     expect(message).toContain("PerMinute");
-    expect(message).toContain("retryDelay=11s");
+    // The provider quoted 11s; the pool benches for 1s more and rounds up.
+    expect(message).toContain("retryDelay=12s");
+  });
+
+  it("benches briefly, not 30s, when retryDelay is 0s but prose quotes 0.78s", async () => {
+    let now = 1_700_000_000_000;
+    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => now);
+    try {
+      let calls = 0;
+      const fetch = stubFetch(() => {
+        calls += 1;
+        return calls === 1
+          ? quotaResponse(
+              "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+              "Quota exceeded. Please retry in 0.78s.",
+              "0s",
+            )
+          : chatOk();
+      });
+      const provider = new GeminiChatProvider(base);
+
+      const error = await provider.generate(request).catch((caught: unknown) => caught);
+      expect((error as Error).message).toContain("retryDelay=2s");
+
+      now += 1_900;
+      await provider.generate(request);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  it("uses the larger of the structured retryDelay and the fractional prose hint", async () => {
+    stubFetch(() =>
+      quotaResponse(
+        "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+        "Quota exceeded for metric: generate_content_free_tier_requests. Please retry in 55.783187152s.",
+        "55s",
+      ),
+    );
+
+    const provider = new GeminiChatProvider(base);
+    const error = await provider.generate(request).catch((caught: unknown) => caught);
+    const message = (error as Error).message;
+    // max(55s structured, 55.78s prose) + 1s safety margin, rounded up.
+    expect(message).toContain("retryDelay=57s");
   });
 });
 

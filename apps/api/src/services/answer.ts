@@ -724,17 +724,26 @@ function isPerMinuteLimit(detail: string): boolean {
 
 /** Google's `retryDelay=11s` detail, or the prose `Please retry in 11.8s`. */
 function retryAfterMs(detail: string): number | null {
-  const structured = detail.match(/\bretryDelay=([0-9]+(?:\.[0-9]+)?)s\b/i);
-  if (structured) return Math.ceil(Number(structured[1]) * 1000);
+  const candidates: number[] = [];
+  const structured = detail.match(/\bretryDelay=([0-9]+(?:\.[0-9]+)?)(ms|s)\b/i);
+  if (structured) {
+    const value = Number(structured[1]);
+    if (Number.isFinite(value)) {
+      candidates.push(Math.ceil(value * (structured[2]?.toLowerCase() === "ms" ? 1 : 1000)));
+    }
+  }
   const prose = detail.match(/\bretry in ([0-9]+(?:\.[0-9]+)?)\s*(ms|s)\b/i);
   if (prose) {
-    const unit = (prose[2] ?? "s").toLowerCase();
-    return Math.ceil(Number(prose[1]) * (unit === "ms" ? 1 : 1000));
+    const value = Number(prose[1]);
+    if (Number.isFinite(value)) {
+      const unit = (prose[2] ?? "s").toLowerCase();
+      candidates.push(Math.ceil(value * (unit === "ms" ? 1 : 1000)));
+    }
   }
-  return null;
+  return candidates.length > 0 ? Math.max(...candidates) : null;
 }
 
-const MAX_PROVIDER_RETRY_WAIT_MS = 60_000;
+const MAX_PROVIDER_RETRY_WAIT_MS = 70_000;
 
 function providerFailureReason(detail: string): ProviderFailureReason {
   if (/timed out/i.test(detail)) return "timeout";
