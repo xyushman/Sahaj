@@ -106,8 +106,8 @@ export default function slide02(T) {
   });
 
   const receipts = [
-    ["1", "Fixed Deposit — Interest Rates", "aubank.in/fixed-deposit#senior-citizen  ·  verified 12 Dec"],
-    ["2", "Schedule of Charges (PDF, p.4)", "aubank.in/content/dam/…/schedule-of-charges.pdf#page=4"],
+    ["1", "Fixed Deposit — Interest Rates", "aubank.in/personal-banking/term-deposits/fixed-deposits  ·  verified 10 Dec"],
+    ["2", "Service Fees and Charges", "aubank.in/service-fee  ·  verified 10 Dec"],
   ];
   receipts.forEach(([n, title, url], i) => {
     const y = 4.54 + i * 0.47;

@@ -553,7 +553,7 @@ function ProofScene() {
                 Savings Accounts — Features, Balance and Interest
               </div>
               <div style={{ marginTop: 4, fontFamily: FONT.mono, fontSize: 11, color: COLORS.dim }}>
-                au.bank.in/personal-banking/accounts/savings-account · verified 10 Dec 2026
+                au.bank.in/personal-banking/savings-account · verified 10 Dec 2026
               </div>
             </div>
             <div
