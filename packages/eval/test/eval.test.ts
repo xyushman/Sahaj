@@ -190,6 +190,59 @@ describe("gold point rubric", () => {
       scoreGoldPoints(["₹1,000 semi-urban/rural"], "Semi-urban branches mein ₹1,000 chahiye")
         .complete,
     ).toBe(true);
+    expect(
+      scoreGoldPoints(["₹1,000 semi-urban/rural"], "अर्ध-शहरी शाखाओं में ₹1,000 रखना होगा").complete,
+    ).toBe(true);
+  });
+
+  it("accepts natural paraphrases for the revised and holdout gold points", () => {
+    expect(
+      scoreGoldPoints(
+        ["Recent electricity or water bill is accepted"],
+        "A recent water bill is accepted as address proof.",
+      ).complete,
+    ).toBe(true);
+    expect(
+      scoreGoldPoints(["₹50 with next instalment"], "A fee of ₹50 applies with the next EMI.")
+        .complete,
+    ).toBe(true);
+    expect(
+      scoreGoldPoints(["replacement ₹200"], "A re-issue fee of ₹200 applies for a new card.")
+        .complete,
+    ).toBe(true);
+    expect(
+      scoreGoldPoints(["7.50% base rate"], "The rate for 2 to 3 years is 7.50% p.a.").complete,
+    ).toBe(true);
+    expect(
+      scoreGoldPoints(["7.50% base rate"], "The rate for 2 to 3 years is 6.50% p.a.").complete,
+    ).toBe(false);
+    expect(scoreGoldPoints(["zero balance"], "ज़ीरो बैलेंस खाता").complete).toBe(true);
+    expect(
+      scoreGoldPoints(
+        ["The minimum instalment is ₹500."],
+        "Yes, you can start an AU Recurring Deposit with a minimum monthly instalment of ₹500.",
+      ).complete,
+    ).toBe(true);
+    expect(
+      scoreGoldPoints(
+        [
+          "Gold valuation happens at the branch in the customer's presence and excludes making charges and GST.",
+        ],
+        "Gold loan valuation mein making charges aur GST count nahi kiye jaate hain.",
+      ).complete,
+    ).toBe(true);
+    expect(
+      scoreGoldPoints(
+        ["Explain the per-bank deposit coverage and the contactless debit card limit separately."],
+        "Deposits are insured up to ₹5 lakh per depositor per bank. Contactless payments are allowed up to ₹5,000 per tap.",
+      ).complete,
+    ).toBe(true);
+    expect(
+      scoreGoldPoints(
+        ["Explain the per-bank deposit coverage and the contactless debit card limit separately."],
+        "Deposits are insured up to ₹5 lakh per depositor per bank.",
+      ).complete,
+    ).toBe(false);
   });
 
   it("fails closed for an unanswered response and uses the fallback for unknown points", () => {
@@ -270,5 +323,12 @@ it("keeps the expanded holdout balanced with valid passages and retains the orig
   }
   expect(
     extended.flatMap(({ goldSources }) => goldSources.filter((id) => !chunkIds.has(id))),
+  ).toEqual([]);
+  // Every expected-answer point on the holdout also has an explicit rubric
+  // entry, so the live holdout report is scored on the same rules as the bench.
+  expect(
+    extended
+      .filter((item) => item.expectedVerdict === "answered")
+      .flatMap((item) => item.goldAnswerPoints.filter((point) => rubricFor(point) === null)),
   ).toEqual([]);
 });

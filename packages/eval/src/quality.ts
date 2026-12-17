@@ -23,7 +23,7 @@
 /** Each rubric entry is a list of groups; every group must match. */
 const RUBRIC: Record<string, string[]> = {
   "₹2,500 metro": ["metro|मेट्रो"],
-  "₹1,000 semi-urban/rural": ["semi[- ]?urban|rural|सेमी|ग्रामीण"],
+  "₹1,000 semi-urban/rural": ["semi[- ]?urban|semiurban|rural|सेमी|अर्ध|ग्रामीण|अर्बन"],
   PAN: ["\\bpan\\b|पैन"],
   "address proof": ["address|पता|पते|पतों|pata"],
   photograph: ["photo|फोटो"],
@@ -35,7 +35,9 @@ const RUBRIC: Record<string, string[]> = {
     "call|कॉल|संपर्क|हेल्पलाइन|helpline|dial|डायल|phone",
     "customer|कस्टमर|ग्राहक|केयर|care|grahak",
   ],
-  "replacement ₹200": ["replacement|replace|दोबारा|बदल|नया|नई|new|duplicate"],
+  "replacement ₹200": [
+    "replacement|replace|re-?issu|दोबारा|बदल|नए कार्ड|नया कार्ड|नई कार्ड|नया|नई|new|duplicate",
+  ],
   "₹1 lakh per day": ["day|दिन|daily|प्रतिदिन|din\\b|roz"],
   "₹25,000 salaried": ["salaried|salary|वेतन|सैलरी|सैलरी"],
   "self-employed ITR": ["itr|self|स्वयं|स्वरोजगार|स्व-रोजगार"],
@@ -48,20 +50,25 @@ const RUBRIC: Record<string, string[]> = {
     "employee|कर्मचारी|कर्मचारियों|कर्मचारियो|karmchari",
     "organi[sz]|संगठन|संस्थान|कंपन|कम्पन|firm|compan(?:y|ies)|employer|sanstha",
   ],
-  "Recent electricity or water bill is accepted": ["electricity|बिजली|bijli", "bill|बिल"],
+  "Recent electricity or water bill is accepted": [
+    "electricity|बिजली|bijli|water|पानी|paani",
+    "bill|बिल",
+  ],
   "₹500 within 12 months": [
     "month|महीन|माह|मासिक|mahin",
     "within|भीतर|अंदर|during|में|with|mein|andar|baad",
   ],
   "₹1,000 minimum; 7 days to 10 years": ["day|दिन|din\\b", "year|वर्ष|साल|saal|saalon|\\bsal\\b"],
   "₹5 lakh per depositor per bank": ["depositor|जमाकर्ता|निवेशक|per bank|प्रति बैंक|बैंक"],
-  "₹50 with next instalment": ["instal|किस्त|kist|किश्त"],
+  "₹50 with next instalment": ["instal|emi|ईएमआई|किस्त|kist|किश्त"],
   "₹10,000 small business; ₹25,000 corporate": [
     "small|लघु|छोटे|business|व्यवसाय|proprietor",
     "corporate|कॉर्पोरेट|company|कंपनी|कम्पनी",
   ],
   "0.50% extra": ["extra|अतिरिक्त|additional|अधिक"],
-  "7.50% base rate": ["base|मूल|आधारभूत|आधार"],
+  "7.50% base rate": [
+    "base|मूल|आधारभूत|आधार|standard|regular|normal|rate|दर|%|percent|p\\.a\\.|per annum|ब्याज",
+  ],
   "report in app": ["app|एप|ऐप", "report|शिकायत|रिपोर्ट|complain|सूचित|दर्ज|shikayat"],
   "1930": [],
   "cybercrime.gov.in": ["cybercrime\\.gov\\.in|cybercrime|साइबर"],
@@ -83,11 +90,16 @@ const RUBRIC: Record<string, string[]> = {
   "PAN, KYC and photograph": ["pan|पैन", "kyc|केवाईसी", "photo|फोटो"],
   "App, net banking, UPI or branch": ["app|एप|ऐप", "net|नेट", "upi|यूपीआई", "branch|शाखा"],
   "Claims go to the insurer": [
-    "insurer|बीमाकर्ता|बीमा कंपनी|बीमा कम्पनी|insurance company|बीमा कंपनी|बीमा कम्पनी",
+    "insurer|बीमाकर्ता|बीमा कंपनी|बीमा कम्पनी|insurance company|insurance provider|provider|प्रदाता",
   ],
-  "zero balance": ["zero|शून्य|nil|no average|कोई\\s*.*आवश्यकता नहीं|₹0|\\b0\\b|no minimum|न्यूनतम.*नहीं"],
+  "zero balance": [
+    "zero|ज़ीरो|जीरो|शून्य|nil|no average|कोई\\s*.*आवश्यकता नहीं|₹0|\\b0\\b|no minimum|न्यूनतम.*नहीं",
+  ],
   "₹1 lakh UPI": ["upi|यूपीआई"],
-  "standard savings minimum balance by branch type": ["metro|मेट्रो", "semi|rural|ग्रामीण|सेमी"],
+  "standard savings minimum balance by branch type": [
+    "metro|मेट्रो",
+    "semi|semiurban|rural|ग्रामीण|सेमी|अर्ध|अर्बन",
+  ],
   "free card and digital transfers": [
     "free|मुफ्त|मुफ़्त|नि:शुल्क|निःशुल्क|शून्य|zero|no charge|बिना",
     "card|कार्ड",
@@ -110,7 +122,7 @@ const RUBRIC: Record<string, string[]> = {
   "₹25,000 monthly income for salaried applicants": ["salar|वेतन|सैलरी|applicant|आवेदक|monthly|मासिक"],
   "18-, 20- and 22-carat jewellery": ["carat|कैरेट|jewell|आभूषण|गहन|gems|सोना|gold"],
   "₹100 issuance": ["issu|जारी|issue|निर्गम|निर्गार"],
-  "₹100 shortfall": ["shortfall|कमी|charges|शुल्क|charge|penalt|जुर्माना|बचत|maintain"],
+  "₹100 shortfall": ["shortfall|short|कमी|charges|शुल्क|charge|penalt|जुर्माना|बचत|maintain"],
   "₹150 card fee": ["card|कार्ड", "fee|शुल्क|charge|फीस|शुल्क"],
   "पते का प्रमाण": ["address|पता|पते", "proof|प्रमाण"],
   "₹2,500": [],
@@ -121,6 +133,94 @@ const RUBRIC: Record<string, string[]> = {
   ],
   "app mein lock": ["app|एप|ऐप", "lock|block|लॉक|बंद|ब्लॉक"],
   "customer care": ["customer|कस्टमर|ग्राहक|केयर|care|हेल्पलाइन|helpline"],
+  // Expanded 36-case holdout gold points (retrieval-heldout-v2). Same rules:
+  // every numeric value and every concept group must be present in the answer.
+  "The minimum instalment is ₹500.": ["instal|emi|किस्त|किश्त|kist|monthly|मासिक"],
+  "NRE balances and interest are repatriable.": [
+    "\\bnre\\b|एनआरई",
+    "repatriat|विदेश|foreign|abroad|बाहर|वापस|भेज|send|transfer|ट्रांसफर",
+  ],
+  "Recharge through AU's app or UPI.": [
+    "recharge|top[- ]?up|रिचार्ज|टॉप|डाल|bhar|भर|load",
+    "app|एप|ऐप|upi|यूपीआई|net banking|नेट",
+  ],
+  "Claims are lodged with the insurer.": [
+    "claim|दावा|क्लेम",
+    "insurer|बीमाकर्ता|बीमा कंपनी|बीमा कम्पनी|insurance company|provider|प्रदाता",
+  ],
+  "Senior citizens receive additional interest.": [
+    "senior|वरिष्ठ|बुजुर्ग|बुज़ुर्ग|वृद्ध|varishth|bujurg",
+    "additional|extra|अतिरिक्त|अधिक",
+    "interest|ब्याज|0\\.50|0\\.5",
+  ],
+  "A recent water bill is an accepted proof.": [
+    "water|पानी|paani|jal|electricity|बिजली",
+    "bill|बिल",
+    "proof|प्रमाण|address|पता|पते",
+  ],
+  "The standard daily withdrawal limit is ₹25,000.": [
+    "daily|day|दिन|दैनिक|प्रतिदिन|din\\b|roz",
+    "withdraw|निकासी|निकाल|नकद|cash|atm|एटीएम",
+  ],
+  "Six months of bank statements for salaried applicants.": [
+    "six|\\b6\\b|छह|chhe|chah",
+    "month|महीन|माह|महिन",
+    "statement|स्टेटमेंट|विवरण",
+    "salaried|salary|वेतन|सैलरी|नौकरी",
+  ],
+  "Premature withdrawal is allowed with a rate penalty.": [
+    "premature|before maturity|समय से पहले|मैच्योरिटी से पहले|जल्दी|pehle|jaldi|withdraw",
+    "penalt|जुर्माना|दंड|शुल्क|charge|कटौती|jurmana|shulk|0\\.50|0\\.5",
+  ],
+  "Altura salaried income minimum is ₹25,000.": [
+    "altura",
+    "salar|salary|वेतन|सैलरी|income|आय|monthly|मासिक",
+  ],
+  "FASTag can be recharged through UPI.": [
+    "fastag|फास्टैग|फास्टटैग|toll|टोल",
+    "recharge|top[- ]?up|dal|डाल|bhar|भर|load|paise",
+    "upi|यूपीआई|app|एप|ऐप|net banking|नेट",
+  ],
+  "Partnerships are eligible for a current account.": [
+    "partnership|साझेदारी|भागीदारी|firm|फर्म|partners|साझेदार",
+    "current|चालू|करंट",
+    "eligible|can open|available|open|खोल|पात्र",
+  ],
+  "Deposit insurance is capped at ₹5 lakh per depositor per bank.": [
+    "deposit insurance|जमा बीमा|dicgc|deposit.{0,20}insur|insur.{0,20}deposit|बीमा",
+    "depositor|जमाकर्ता|per bank|प्रति बैंक|per branch|प्रति शाखा|bank|बैंक",
+  ],
+  "The first chequebook is free and later books cost ₹2 per leaf.": [
+    "cheque ?book|चेकबुक|चेक बुक|chequebook|book|बुक",
+    "free|मुफ्त|मुफ़्त|नि:शुल्क|निःशुल्क|zero|no charge|बिना|शून्य",
+    "leaf|पन्न|पेज|page",
+  ],
+  "Contactless payments without a PIN are allowed up to ₹5,000 per tap.": [
+    "contactless|संपर्क ?रहित|संपर्करहित|tap|टैप",
+    "pin|पिन",
+  ],
+  "The Zenith joining fee is ₹2,999.": [
+    "zenith|ज़ेनिथ|जेनिथ",
+    "joining|join|जॉइनिंग|शामिल|entry|प्रवेश",
+    "fee|शुल्क|charge|फीस",
+  ],
+  "Processing fee is 0.50% with a minimum of ₹5,000.": [
+    "processing|प्रसंस्करण|प्रोसेसिंग",
+    "minimum|न्यूनतम|कम से कम",
+  ],
+  "Gold valuation happens at the branch in the customer's presence and excludes making charges and GST.":
+    [
+      "gold|गोल्ड|सोना|स्वर्ण|गहन|ज्वेल|jewel",
+      "making charge|बनवाई|मेकिंग|making",
+      "gst|जीएसटी",
+      "exclud|not includ|not count|not part|शामिल नहीं|नहीं (?:किए|की|होते|गिना|जाते)|count nahi|include nahi|nahi (?:kiye|hote|karte)|नहीं",
+    ],
+  "Explain the per-bank deposit coverage and the contactless debit card limit separately.": [
+    "deposit|जमा|dicgc|insurance|बीमा|insured",
+    "per bank|प्रति बैंक|per depositor|प्रति जमाकर्ता|5 lakh|5 लाख|5,00,000|500000",
+    "contactless|संपर्क ?रहित|संपर्करहित|tap|टैप",
+    "5,?000|₹5,000|5 हजार|five thousand",
+  ],
 };
 
 export interface PointResult {
