@@ -57,11 +57,11 @@ const EnvSchema = z.object({
     (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
     z.string().url().optional(),
   ),
-  GEMINI_CHAT_MODEL: z.string().default("gemini-2.5-flash"),
+  GEMINI_CHAT_MODEL: z.string().default("gemini-3.5-flash-lite"),
   GEMINI_EMBEDDING_MODEL: z.string().default("gemini-embedding-2"),
   /** Gemini 3.x reasoning level. Defaults to "low" for gemini-3 models. */
   GEMINI_THINKING_LEVEL: z.enum(["low", "high"]).optional(),
-  /** Gemini 2.5 reasoning budget; 0 disables thinking. */
+  /** Gemini 2.5 reasoning budget; 0 disables thinking. Ignored for gemini-3 models. */
   GEMINI_THINKING_BUDGET: z.coerce.number().int().min(0).optional(),
 
   XAI_API_KEY: z.string().optional(),
@@ -203,6 +203,25 @@ export function isOfficialHost(host: string): boolean {
   return officialHosts.some((candidate) => value === candidate || value.endsWith(`.${candidate}`));
 }
 
+function geminiThinkingConfig(
+  chatModel: string,
+  level: "low" | "high" | undefined,
+  budget: number | undefined,
+): Pick<AiConfig, "geminiThinkingLevel" | "geminiThinkingBudget"> {
+  // Gemini 3.x takes thinkingLevel and rejects/ignores the 2.5 budget shape;
+  // default to "low" so the first token is not held back by deep reasoning.
+  if (/^gemini-3/i.test(chatModel.trim())) {
+    return { geminiThinkingLevel: level ?? "low", geminiThinkingBudget: undefined };
+  }
+  return { geminiThinkingLevel: level, geminiThinkingBudget: budget };
+}
+
+const geminiThinking = geminiThinkingConfig(
+  env.GEMINI_CHAT_MODEL,
+  env.GEMINI_THINKING_LEVEL,
+  env.GEMINI_THINKING_BUDGET,
+);
+
 export const aiConfig: AiConfig = {
   chatProvider: env.CHAT_PROVIDER,
   embeddingProvider: env.EMBEDDING_PROVIDER,
@@ -214,8 +233,8 @@ export const aiConfig: AiConfig = {
   geminiBaseUrl: env.GEMINI_BASE_URL,
   geminiChatModel: env.GEMINI_CHAT_MODEL,
   geminiEmbeddingModel: env.GEMINI_EMBEDDING_MODEL,
-  geminiThinkingLevel: env.GEMINI_THINKING_LEVEL,
-  geminiThinkingBudget: env.GEMINI_THINKING_BUDGET,
+  geminiThinkingLevel: geminiThinking.geminiThinkingLevel,
+  geminiThinkingBudget: geminiThinking.geminiThinkingBudget,
   xaiApiKey: env.XAI_API_KEY,
   xaiBaseUrl: env.XAI_BASE_URL,
   xaiChatModel: env.XAI_CHAT_MODEL,

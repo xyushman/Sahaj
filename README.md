@@ -343,23 +343,28 @@ EMBEDDING_PROVIDER=mock   # mock | e5 | gemini | openai | bedrock
 RERANK_PROVIDER=lexical   # lexical | flashrank | none | mock | bedrock
 ```
 
-| Provider         | Chat | Embeddings | Notes                                                                              |
-| ---------------- | ---- | ---------- | ---------------------------------------------------------------------------------- |
-| `mock` (default) | ✅   | ✅         | Deterministic, offline, no keys. Used by tests and CI.                             |
-| `e5`             | ❌   | ✅         | Local multilingual embeddings. Set `EMBEDDING_PROVIDER=e5`.                        |
-| `gemini`         | ✅   | ✅         | Key pool rotates round-robin. Defaults: `gemini-2.5-flash` + `gemini-embedding-2`. |
-| `grok` (xAI)     | ✅   | ❌         | OpenAI-compatible chat only; pair with Gemini/OpenAI embeddings.                   |
-| `openai`         | ✅   | ✅         | Any OpenAI-compatible base URL.                                                    |
-| `bedrock`        | stub | stub       | Interface reserved for the AWS sandbox; throws until implemented.                  |
+| Provider         | Chat | Embeddings | Notes                                                                                   |
+| ---------------- | ---- | ---------- | --------------------------------------------------------------------------------------- |
+| `mock` (default) | ✅   | ✅         | Deterministic, offline, no keys. Used by tests and CI.                                  |
+| `e5`             | ❌   | ✅         | Local multilingual embeddings. Set `EMBEDDING_PROVIDER=e5`.                             |
+| `gemini`         | ✅   | ✅         | Key pool rotates round-robin. Defaults: `gemini-3.5-flash-lite` + `gemini-embedding-2`. |
+| `grok` (xAI)     | ✅   | ❌         | OpenAI-compatible chat only; pair with Gemini/OpenAI embeddings.                        |
+| `openai`         | ✅   | ✅         | Any OpenAI-compatible base URL.                                                         |
+| `bedrock`        | stub | stub       | Interface reserved for the AWS sandbox; throws until implemented.                       |
 
 If a real provider is selected without a key, the API logs a warning and falls back to `mock`
 instead of breaking local dev.
 
 Gemini details that matter in practice: the key travels in `x-goog-api-key`, never in a URL; the
 embedding path uses asymmetric `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task types; and thinking is
-pinned (`GEMINI_THINKING_LEVEL=low` for 3.x, `GEMINI_THINKING_BUDGET=0` for 2.5) because the default
-can hold the first token for a minute. `/v1/health` reports the exact chat model, embedding model and
-`geminiKeys` pool size the process is using.
+pinned (`GEMINI_THINKING_LEVEL=low`, automatic for `gemini-3*`; `GEMINI_THINKING_BUDGET=0` for 2.5)
+because the default can hold the first token for a minute. Google has retired
+`gemini-2.5-flash` for newly created API keys (`404 ... no longer available to new users ... use
+models/gemini-3.5-flash-lite`), so the default chat model is `gemini-3.5-flash-lite`. Deployments
+that explicitly export `GEMINI_CHAT_MODEL=gemini-2.5-flash` must update that variable when adding a
+new key. `/v1/health` reports the exact chat model, embedding model and `geminiKeys` pool size the
+process is using; `GET /v1/admin/provider` (admin token) shows per-key cooldown status and the last
+provider error without exposing key values.
 
 **Multiple Gemini keys.** Keep the primary key in `GEMINI_API_KEY` and list additional keys in
 `GEMINI_API_KEYS=key2,key3` (comma or whitespace separated; duplicates are dropped). Three free-tier

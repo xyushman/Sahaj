@@ -61,9 +61,9 @@ const providerBlock = hasGeminiKey
   ? `${geminiKeyLines}
 CHAT_PROVIDER=gemini
 EMBEDDING_PROVIDER=gemini
-GEMINI_CHAT_MODEL=${process.env.GEMINI_CHAT_MODEL ?? "gemini-2.5-flash"}
+GEMINI_CHAT_MODEL=${process.env.GEMINI_CHAT_MODEL ?? "gemini-3.5-flash-lite"}
 GEMINI_EMBEDDING_MODEL=${process.env.GEMINI_EMBEDDING_MODEL ?? "gemini-embedding-2"}
-GEMINI_THINKING_BUDGET=0
+GEMINI_THINKING_LEVEL=low
 `
   : `# No Gemini key found. Set a provider before starting the stack:
 # CHAT_PROVIDER=gemini

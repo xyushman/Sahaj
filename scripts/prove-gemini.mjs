@@ -51,8 +51,10 @@ const env = {
   HOST: "127.0.0.1",
   CHAT_PROVIDER: "gemini",
   EMBEDDING_PROVIDER: "mock",
-  GEMINI_CHAT_MODEL: process.env.GEMINI_CHAT_MODEL ?? "gemini-2.5-flash",
-  GEMINI_THINKING_BUDGET: process.env.GEMINI_THINKING_BUDGET ?? "0",
+  GEMINI_CHAT_MODEL: process.env.GEMINI_CHAT_MODEL ?? "gemini-3.5-flash-lite",
+  ...(/^gemini-3/i.test(process.env.GEMINI_CHAT_MODEL ?? "gemini-3.5-flash-lite")
+    ? { GEMINI_THINKING_LEVEL: process.env.GEMINI_THINKING_LEVEL ?? "low" }
+    : { GEMINI_THINKING_BUDGET: process.env.GEMINI_THINKING_BUDGET ?? "0" }),
   LLM_TIMEOUT_MS: process.env.LLM_TIMEOUT_MS ?? "45000",
   LLM_RETRIES: "1",
   LOG_LEVEL: "warn",
