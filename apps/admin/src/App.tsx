@@ -781,12 +781,12 @@ function EvalPanel({
         setStartedAt(latest.startedAt ?? null);
         if (!latest.running) {
           setRunning(false);
-          if (latest.report) {
-            onReport(latest.report);
+          if (latest.report) onReport(latest.report);
+          if (latest.error) {
+            setError(latest.error);
+          } else if (latest.report) {
             setError(null);
             onRefresh();
-          } else if (latest.error) {
-            setError(latest.error);
           }
           return;
         }

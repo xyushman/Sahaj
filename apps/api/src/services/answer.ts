@@ -352,7 +352,7 @@ export async function answerQuestion(
       : undefined;
 
   let generated: GenerationResult | null = null;
-  let failureReason: "timeout" | "upstream" | "circuit_open" | null = null;
+  let failureReason: ProviderFailureReason | null = null;
   let attempts = 0;
   // `LLM_BREAKER_FAILURES` counts failed attempts, and a failed turn can make
   // more than one, because a retry that also fails is still the provider
@@ -392,7 +392,7 @@ export async function answerQuestion(
           for (let i = 0; i < Math.max(turnFailures, 1); i += 1) recordProviderFailure();
           throw error;
         }
-        failureReason = /timed out/i.test(detail) ? "timeout" : "upstream";
+        failureReason = providerFailureReason(detail);
         if (attempt === maxAttempts || !isRetryableProviderError(detail)) {
           if (options.evaluation?.strictProvider) throw error;
           break;
@@ -699,12 +699,20 @@ function refused(
  * no invented number — and a distinct verdict so the console can tell this
  * apart from a content gap.
  */
+type ProviderFailureReason = "timeout" | "upstream" | "circuit_open" | "quota";
+
+function providerFailureReason(detail: string): "timeout" | "upstream" | "quota" {
+  if (/timed out/i.test(detail)) return "timeout";
+  if (/\b429\b/.test(detail) && /quota|resource_exhausted|exceeded/i.test(detail)) return "quota";
+  return "upstream";
+}
+
 function searchOnly(
   meta: MetaEvent,
   startedAt: number,
   lang: Lang,
   retrieval: RetrievalResult,
-  reason: "timeout" | "upstream" | "circuit_open",
+  reason: ProviderFailureReason,
   attempts: number,
 ): AnswerPayload {
   const nearest = [...retrieval.citations.values()].slice(0, 3);
@@ -973,6 +981,9 @@ function textFor(lang: Lang, variants: Record<Lang, string>): string {
 /** Exponential backoff with jitter, capped so a retry never blocks the request. */
 /** Permanent client errors (bad key, geo-blocked region) should not be retried. */
 function isRetryableProviderError(detail: string): boolean {
+  // A quota-exhausted 429 will not recover during this turn's short backoff;
+  // retrying only burns time and breaker budget.
+  if (providerFailureReason(detail) === "quota") return false;
   const match = detail.match(/\b(?:failed|HTTP)\s*\((\d{3})\)/i);
   if (!match) return true;
   const status = Number(match[1]);

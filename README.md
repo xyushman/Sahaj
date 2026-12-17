@@ -205,7 +205,10 @@ relay at `/api/gemini` (see below), pinned to `iad1`, which forwards requests wi
    Vercel origin changes. If the host's region is blocked by Gemini
    (`400 User location is not supported for the API use`), also set
    `GEMINI_BASE_URL=https://<your-vercel-host>/api/gemini`; the relay is deployed with the
-   frontends and needs no extra environment variables.
+   frontends and needs no extra environment variables. On a single-process host where only the
+   API service runs, the API supervises the crawl worker automatically in production (queued
+   crawls and the schedule run without a second process); set `CRAWL_WORKER_IN_API=off` when a
+   dedicated worker service is deployed, as `docker-compose.prod.yml` does.
 2. **Create one Vercel project from the repository root.** Keep the root directory as the repo
    root. `vercel.json` selects the `Other` framework, runs `pnpm install --frozen-lockfile` and
    `pnpm build:vercel`, and serves `dist/`. Set these build-time variables in Vercel:

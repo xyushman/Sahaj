@@ -519,6 +519,33 @@ describe("degradation to search-only", () => {
     }
   });
 
+  it("fails fast on an exhausted quota and labels the fallback as quota", async () => {
+    const generate = vi
+      .spyOn(ai.chat, "generate")
+      .mockRejectedValue(
+        new Error(
+          "Gemini chat failed (429): You exceeded your current quota. Quota exceeded for metric: generate_content_free_tier_requests",
+        ),
+      );
+    try {
+      const payload = await answerQuestion("What is the minimum average monthly balance?", {
+        useCache: false,
+        lang: "en",
+        evaluation: {
+          indexVersion: await getIndexVersion(),
+          providerRetries: 2,
+          providerRetryBaseMs: 1,
+        },
+      });
+      expect(generate).toHaveBeenCalledTimes(1);
+      expect(payload.done.verdict).toBe("search_only");
+      expect(payload.done.fallback).toEqual({ reason: "quota", attempts: 1 });
+    } finally {
+      generate.mockRestore();
+      resetBreaker();
+    }
+  });
+
   it("returns ranked official pages when the provider is unavailable", async () => {
     const failure = vi.spyOn(ai.chat, "generate").mockRejectedValue(new Error("upstream 503"));
     try {

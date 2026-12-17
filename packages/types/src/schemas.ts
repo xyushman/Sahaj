@@ -205,7 +205,7 @@ export const DoneEventSchema = z.object({
   /** Present only when the model was skipped or gave up and pages were ranked instead. */
   fallback: z
     .object({
-      reason: z.enum(["timeout", "upstream", "circuit_open"]),
+      reason: z.enum(["timeout", "upstream", "circuit_open", "quota"]),
       attempts: z.number().int().nonnegative(),
     })
     .optional(),

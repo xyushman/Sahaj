@@ -76,6 +76,8 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: redis://redis:6379
       TRUST_PROXY: "true"
+      # The dedicated worker service below consumes crawl runs in Compose.
+      CRAWL_WORKER_IN_API: "off"
     depends_on:
       migrate:
         condition: service_completed_successfully

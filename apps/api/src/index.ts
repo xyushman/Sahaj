@@ -1,9 +1,11 @@
 import { buildServer } from "./server";
 import { env } from "./config";
+import { startEmbeddedCrawlWorker, stopEmbeddedCrawlWorker } from "./crawl-worker";
 import { closeDb } from "./db";
 import { closeRedis } from "./redis";
 
 const app = await buildServer({ logger: true });
+startEmbeddedCrawlWorker();
 
 let closing = false;
 
@@ -21,6 +23,7 @@ async function shutdown(signal: string): Promise<void> {
   }, 15_000);
   watchdog.unref();
   try {
+    stopEmbeddedCrawlWorker();
     await app.close();
     await closeDb();
     await closeRedis();

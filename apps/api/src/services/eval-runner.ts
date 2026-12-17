@@ -54,6 +54,8 @@ export async function runBenchmark(
     strictProvider?: boolean;
     providerRetries?: number;
     providerRetryBaseMs?: number;
+    /** Stop the run when the provider degrades instead of scoring search-only fallbacks. */
+    abortOnProviderFailure?: boolean;
   } = {},
 ): Promise<{ report: BenchReport; ablations: AblationResult[]; ranAt: string }> {
   if (running) throw new Error("A benchmark run is already in progress");
@@ -90,7 +92,7 @@ export async function runBenchmark(
     };
     const report = await runBench(
       dataset,
-      (item) => runCase(item, evaluation, options.recordErrors),
+      (item) => runCase(item, evaluation, options.recordErrors, options.abortOnProviderFailure),
       meta,
     );
     const ablations: AblationResult[] = [];
@@ -129,7 +131,7 @@ export function startBenchmark(options: Parameters<typeof runBenchmark>[0] = {})
   startedAt: string;
 } {
   if (running) throw new Error("A benchmark run is already in progress");
-  void runBenchmark(options).catch((error: unknown) => {
+  void runBenchmark({ abortOnProviderFailure: true, ...options }).catch((error: unknown) => {
     console.error(`[bench] run failed: ${error instanceof Error ? error.message : String(error)}`);
   });
   return { startedAt: lastStartedAt ?? new Date().toISOString() };
@@ -151,10 +153,32 @@ export function getBenchmarkState(): {
   return { running, startedAt: lastStartedAt, error: lastError };
 }
 
+function providerAbortMessage(testCase: BenchCase, reason: string): string {
+  if (reason === "quota") {
+    return (
+      `Gemini quota exhausted at case ${testCase.id}. The free-tier limit is per day; ` +
+      "wait for it to reset (or switch to a key/project with quota) and run the benchmark again. " +
+      "The previous report was left untouched."
+    );
+  }
+  if (reason === "circuit_open") {
+    return (
+      `The writing model circuit breaker tripped at case ${testCase.id}. ` +
+      "The provider is cooling down; wait briefly and run the benchmark again. " +
+      "The previous report was left untouched."
+    );
+  }
+  return (
+    `The writing model failed at case ${testCase.id} (${reason}). ` +
+    "The previous report was left untouched; run the benchmark again once the provider recovers."
+  );
+}
+
 async function runCase(
   testCase: BenchCase,
   evaluation: NonNullable<AnswerOptions["evaluation"]>,
   recordErrors = false,
+  abortOnProviderFailure = false,
 ): Promise<BenchAnswer> {
   const sessionId = randomUUID();
   const startedAt = Date.now();
@@ -174,6 +198,9 @@ async function runCase(
           },
         },
       });
+    }
+    if (abortOnProviderFailure && last?.done.fallback) {
+      throw new Error(providerAbortMessage(testCase, last.done.fallback.reason));
     }
     return {
       verdict: last?.done.verdict ?? "error",
